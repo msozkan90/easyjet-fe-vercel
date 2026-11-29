@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import Link from "next/link";
 import dayjs from "dayjs";
 import moment from "moment";
 import {
@@ -150,6 +151,15 @@ export default function CompanyUserMetricsPage() {
   const tStatus = useTranslations("common.status");
   const tActions = useTranslations("common.actions");
   const tRoles = useTranslations("forms.common.roles");
+  // Request types share the order activity wording (create/update/replace/delete).
+  const tAudit = useTranslations("dashboard.orders.audit");
+  const translateOr = useCallback(
+    (key, fallback) => {
+      const translated = t(key);
+      return translated === `dashboard.userMetrics.${key}` ? fallback : translated;
+    },
+    [t],
+  );
   const detailTableRef = useRef(null);
   const summaryRequestIdRef = useRef(0);
   const dateBoundsRef = useRef(createDateBounds());
@@ -345,6 +355,25 @@ export default function CompanyUserMetricsPage() {
         render: (value) => (value ? moment(value).format("LLL") : "-"),
       },
       {
+        title: t("detail.columns.order"),
+        dataIndex: "order",
+        key: "order",
+        width: 170,
+        render: (order) => {
+          if (!order?.number) return order?.id ? <Typography.Text type="secondary">{order.id.slice(0, 8)}</Typography.Text> : "-";
+          const href =
+            order.kind === "transfer_order"
+              ? `/dashboard/transfer-orders/orders/${encodeURIComponent(order.number)}`
+              : `/dashboard/order/detail/${encodeURIComponent(order.number)}`;
+          return (
+            <Space size={4}>
+              <Link href={href}>{order.number}</Link>
+              {order.kind === "transfer_order" ? <Tag>{t("detail.orderKinds.transfer")}</Tag> : null}
+            </Space>
+          );
+        },
+      },
+      {
         title: t("detail.columns.metric"),
         dataIndex: "metric_key",
         key: "metric_key",
@@ -363,7 +392,9 @@ export default function CompanyUserMetricsPage() {
         sorter: true,
         filter: { type: "text", placeholder: t("detail.filters.searchTitle") },
         render: (_, record) => (
-          <Typography.Text strong>{record?.title || "-"}</Typography.Text>
+          <Typography.Text strong>
+            {translateOr(`detail.events.${record?.event_key}.title`, record?.title || "-")}
+          </Typography.Text>
         ),
       },
       {
@@ -375,8 +406,10 @@ export default function CompanyUserMetricsPage() {
           type: "text",
           placeholder: t("detail.filters.searchDescription"),
         },
-        render: (value) => (
-          <Typography.Text type="secondary">{value || "-"}</Typography.Text>
+        render: (value, record) => (
+          <Typography.Text type="secondary">
+            {translateOr(`detail.events.${record?.event_key}.description`, value || "-")}
+          </Typography.Text>
         ),
       },
       {
@@ -384,7 +417,6 @@ export default function CompanyUserMetricsPage() {
         dataIndex: "status",
         key: "status",
         width: 120,
-        sorter: true,
         render: () => <Tag color="green">{t("detail.status.success")}</Tag>,
       },
       {
@@ -397,14 +429,14 @@ export default function CompanyUserMetricsPage() {
           type: "select",
           placeholder: t("detail.filters.selectRequestType"),
           options: [
-            { value: "create", label: tActions("create") },
-            { value: "update", label: tActions("update") },
-            { value: "replace", label: tActions("replace") },
-            { value: "delete", label: tActions("delete") },
+            { value: "create", label: tAudit("actions.create") },
+            { value: "update", label: tAudit("actions.update") },
+            { value: "replace", label: tAudit("actions.replace") },
+            { value: "delete", label: tAudit("actions.delete") },
           ],
           width: 220,
         },
-        render: (value) => <Tag>{value ? tActions(value) : "-"}</Tag>,
+        render: (value) => <Tag>{value ? tAudit(`actions.${value}`) : "-"}</Tag>,
       },
       {
         title: t("detail.columns.route"),
@@ -422,7 +454,7 @@ export default function CompanyUserMetricsPage() {
         render: (value) => value || "-",
       },
     ],
-    [t, tActions],
+    [t, tAudit, translateOr],
   );
 
   const summaryRequest = useCallback(

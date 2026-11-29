@@ -1053,6 +1053,7 @@
         },
         "columns": {
           "date": "Tarih",
+          "order": "Sipariş",
           "metric": "Metrik",
           "title": "Aktivite",
           "description": "Açıklama",
@@ -1069,6 +1070,35 @@
           "searchDescription": "Açıklama ara",
           "selectRequestType": "Aksiyon seç",
           "searchRoute": "Route ara"
+        },
+        "orderKinds": {
+          "transfer": "Transfer"
+        },
+        "events": {
+          "order_items_complete": {
+            "title": "Sipariş kalemleri tamamlandı",
+            "description": "Sipariş kalemleri tamamlandı olarak işaretlendi"
+          },
+          "order_items_ship": {
+            "title": "Sipariş kalemleri kargolandı",
+            "description": "Sipariş kalemleri kargolandı olarak işaretlendi"
+          },
+          "order_scrap_record": {
+            "title": "Fire kaydı oluşturuldu",
+            "description": "Üretim firesi kaydedildi"
+          },
+          "transfer_order_items_print": {
+            "title": "Transfer kalemleri basıldı",
+            "description": "Transfer kalemleri basıldı olarak işaretlendi"
+          },
+          "refund_request_completed": {
+            "title": "Refund talebi tamamlandı",
+            "description": "Şirket sorumluluğundaki refund talebi tamamlandı"
+          },
+          "remake_request_completed": {
+            "title": "Remake talebi tamamlandı",
+            "description": "Şirket sorumluluğundaki remake talebi tamamlandı"
+          }
         }
       }
     },
