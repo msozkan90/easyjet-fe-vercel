@@ -1053,6 +1053,7 @@
         },
         "columns": {
           "date": "Date",
+          "order": "Order",
           "metric": "Metric",
           "title": "Activity",
           "description": "Description",
@@ -1069,6 +1070,35 @@
           "searchDescription": "Search description",
           "selectRequestType": "Select action",
           "searchRoute": "Search route"
+        },
+        "orderKinds": {
+          "transfer": "Transfer"
+        },
+        "events": {
+          "order_items_complete": {
+            "title": "Order Items Completed",
+            "description": "Marked order items as completed"
+          },
+          "order_items_ship": {
+            "title": "Order Items Shipped",
+            "description": "Marked order items as shipped"
+          },
+          "order_scrap_record": {
+            "title": "Scrap Recorded",
+            "description": "Recorded production scrap"
+          },
+          "transfer_order_items_print": {
+            "title": "Transfer Items Printed",
+            "description": "Marked transfer items as printed"
+          },
+          "refund_request_completed": {
+            "title": "Refund Request Completed",
+            "description": "Completed company-responsible refund request"
+          },
+          "remake_request_completed": {
+            "title": "Remake Request Completed",
+            "description": "Completed company-responsible remake request"
+          }
         }
       }
     },
