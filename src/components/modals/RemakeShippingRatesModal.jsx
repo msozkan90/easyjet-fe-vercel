@@ -24,7 +24,7 @@ import {
   PurchaseRecoveryNotice,
   useOrderPurchaseRecovery,
 } from "@/components/orders/PurchaseRecovery";
-import { NestShipperAPI, OrdersAPI, ShipStationAPI, WalletAPI } from "@/utils/api";
+import { OrdersAPI, ShipStationAPI, SystemLabelAPI, WalletAPI } from "@/utils/api";
 import { setBalance } from "@/redux/features/balanceSlice";
 import { useTranslations } from "@/i18n/use-translations";
 import { getQuotedShippingPrice, toProductionCarrierService } from "@/utils/productionCarrierService";
@@ -39,7 +39,9 @@ const FILE_TYPES = new Set(["application/pdf", "image/png", "image/jpeg", "image
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const idempotencyKey = () => crypto.randomUUID();
 const rateKey = (rate) =>
-  [rate?.rateId, rate?.carrier, rate?.serviceCode || rate?.serviceName].filter(Boolean).join(":");
+  [rate?.provider, rate?.rateId, rate?.carrier, rate?.serviceCode || rate?.serviceName]
+    .filter(Boolean)
+    .join(":");
 
 const initialMeasurements = (order) => {
   const weight = order?.weight || {};
@@ -158,7 +160,7 @@ export default function RemakeShippingRatesModal({ open, order, onClose, onCreat
       };
       const response =
         activeTab === "easyjet"
-          ? await NestShipperAPI.quoteRates(payload)
+          ? await SystemLabelAPI.quoteRates(payload)
           : await ShipStationAPI.quoteRates({
               ...payload,
               entity_type: activeTab,

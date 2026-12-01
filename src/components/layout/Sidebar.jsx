@@ -643,6 +643,22 @@ export default function Sidebar({ collapsed, variant = "sider", onNavigate }) {
               },
             ],
           },
+          {
+            key: "shipping-admin",
+            icon: <TagsOutlined />,
+            label: tSidebar("shippingAdmin.title"),
+            children: [
+              {
+                key: "shipping-admin-parkbey-manifests",
+                icon: <TagsOutlined />,
+                label: (
+                  <Link href="/dashboard/shipping-admin/parkbey-manifests">
+                    {tSidebar("shippingAdmin.parkbeyManifests")}
+                  </Link>
+                ),
+              },
+            ],
+          },
         ]
       : []),
     ...(isCompanyAdmin

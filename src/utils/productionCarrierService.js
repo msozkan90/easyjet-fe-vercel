@@ -19,6 +19,8 @@ const PRODUCTION_CARRIER_SERVICE_FIELDS = [
   "insuranceValue",
   "insurancePremium",
   "signatureConfirmation",
+  // Sistem etiketinin saglayicisi (nestshipper | parkbey); satin alma bu saglayicidan yapilir.
+  "provider",
 ];
 
 export const toProductionCarrierService = (rate) =>

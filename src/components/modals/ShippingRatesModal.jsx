@@ -30,9 +30,9 @@ import {
 } from "@/components/orders/PurchaseRecovery";
 import { GuardedPreviewImage } from "@/components/common/media/ImagePreviewGate";
 import {
-  NestShipperAPI,
   OrdersAPI,
   ShipStationAPI,
+  SystemLabelAPI,
   WalletAPI,
 } from "@/utils/api";
 import { useTranslations } from "@/i18n/use-translations";
@@ -151,6 +151,8 @@ const sanitizeQuotePayload = (payload = {}) => {
 const getRateKey = (rate) => {
   if (!rate) return undefined;
   return [
+    // Ayni tasiyici/servis iki saglayicidan gelebilir; anahtar saglayiciyi da icermeli.
+    rate.provider || "default",
     rate.carrier || "carrier",
     rate.carrierServiceId || rate.serviceCode || rate.serviceName || "service",
     rate.packageTypeId || "pkg",
@@ -495,18 +497,22 @@ const ShippingRatesModal = ({
       try {
         let resp;
         if (serviceKey === SERVICE_TABS.EASYJET) {
-          resp = await NestShipperAPI.quoteRates(payload);
+          resp = await SystemLabelAPI.quoteRates(payload);
         } else {
           resp = await ShipStationAPI.quoteRates({
             ...payload,
             entity_type: serviceKey,
           });
         }
-        const list = Array.isArray(resp?.data?.rates)
+        const fetchedRates = Array.isArray(resp?.data?.rates)
           ? resp.data.rates
           : Array.isArray(resp?.data)
             ? resp.data
             : [];
+        // Iade/remake onayi kurtarma kaydi tutmaz; idempotency'si olmayan Parkbey orada kullanilamaz.
+        const list = isApproval
+          ? fetchedRates.filter((rate) => !rate?.provider || rate.provider === "nestshipper")
+          : fetchedRates;
         const sortedRates = getSortedRates(list, serviceKey === SERVICE_TABS.EASYJET);
         const firstSortedRateKey = sortedRates.length
           ? getRateKey(sortedRates[0])
@@ -550,6 +556,7 @@ const ShippingRatesModal = ({
     },
     [
       fulfillmentAction,
+      isApproval,
       message,
       orderId,
       orderItemIds,
