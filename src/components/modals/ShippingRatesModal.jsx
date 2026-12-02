@@ -1371,6 +1371,12 @@ const ShippingRatesModal = ({
                                   )}
                                 </span>
                               </div>
+                              {typeof currentSelected.description === "string" &&
+                              currentSelected.description.trim() ? (
+                                <p className="mb-1 mt-2 text-xs leading-relaxed text-text-secondary">
+                                  {currentSelected.description.trim()}
+                                </p>
+                              ) : null}
                               {currentSelected.zone ? (
                                 <div className="text-xs text-text-secondary">
                                   {tShipping("service.zoneLabel", {
