@@ -457,6 +457,76 @@
         "noActions": "Bu durumda işlem yapılamaz."
       }
     },
+    "parkbeyManifests": {
+      "title": "Parkbey Manifestleri",
+      "subtitle": "Parkbey üzerinden alınan DHL etiketleri. Tek bir etiket için manifest oluşturun, indirin ve dosyası bekleyen etiketlere etiket dosyasını ekleyin.",
+      "columns": {
+        "createdAt": "Oluşturulma",
+        "order": "Sipariş / Gönderi",
+        "parkbeyShipment": "Parkbey gönderisi",
+        "tracking": "Takip",
+        "packageId": "Paket ID",
+        "service": "Servis",
+        "labelFile": "Etiket dosyası",
+        "lastManifest": "Son manifest",
+        "actions": "İşlemler"
+      },
+      "filters": {
+        "createdAt": "Oluşturulma tarihi",
+        "search": "Sipariş, gönderi, takip veya paket ID",
+        "labelStatus": "Etiket dosyası"
+      },
+      "labelStatus": {
+        "pending": "Dosya bekleniyor",
+        "ready": "Dosya hazır"
+      },
+      "tags": {
+        "test": "Test",
+        "manual": "Manuel"
+      },
+      "actions": {
+        "createManifest": "Manifest oluştur",
+        "downloadManifest": "Manifesti indir",
+        "refreshManifest": "Tekrar indir",
+        "openLabel": "Etiketi aç",
+        "uploadLabel": "Etiket dosyası yükle",
+        "replaceLabel": "Etiket dosyasını değiştir",
+        "uploading": "Yükleniyor..."
+      },
+      "manifests": {
+        "empty": "Bu etiket için henüz manifest istenmedi.",
+        "createdAt": "İstendi",
+        "downloadedAt": "Son indirme",
+        "requestId": "İstek ID",
+        "packageIds": "Paket ID'leri",
+        "fromPostalCode": "Çıkış posta kodu",
+        "file": "Manifest {index}"
+      },
+      "modal": {
+        "title": "Manifest oluştur: {shipment}",
+        "description": "Yalnızca bu etiket için Parkbey'e manifest isteği gönderir. Ardından manifesti etiketin satırından indirebilirsiniz.",
+        "packageId": "DHL paket ID",
+        "packageIdHelp": "Biliniyorsa etiketten doldurulur. Detayı dönmeyen etiketler için elle girin.",
+        "packageIdPlaceholder": "DHL paket ID",
+        "fromPostalCode": "Çıkış posta kodu",
+        "submit": "Manifest oluştur"
+      },
+      "messages": {
+        "manifestRequested": "Manifest isteği gönderildi.",
+        "manifestFailed": "Manifest oluşturulamadı.",
+        "downloadReady": "{count} manifest dosyası kaydedildi.",
+        "downloadNotReady": "Manifest henüz hazır değil (durum: {status}). Daha sonra tekrar deneyin.",
+        "downloadFailed": "Manifest indirilemedi.",
+        "labelAttached": "Etiket dosyası eklendi.",
+        "labelAttachFailed": "Etiket dosyası eklenemedi."
+      },
+      "validation": {
+        "required": "Bu alan zorunludur."
+      },
+      "table": {
+        "noData": "Parkbey etiketi bulunamadı."
+      }
+    },
     "fundingAccounts": {
       "title": "Fonlama Hesapları",
       "columns": {
@@ -2706,6 +2776,9 @@
           "printRoutingHelp": "İsteğe bağlıdır. Ürün Engraving olarak kalır; yalnızca bu sipariş satırı seçilen Print üretim akışını izler."
         },
         "positions": {
+          "customDesign": "Müşteriye özel tasarım",
+          "customDesignHelp": "Yüklenen tasarımlar yalnızca bu sipariş kaleminde kullanılır. Sonraki siparişler için varsa sabit tasarım korunur.",
+          "customDesignGroupHelp": "Bu kalemin tüm adetleri ve baskı pozisyonları için grupları yeniden oluşturun. Önceki tasarımlar bu kalemde ancak yükleme başarılı olunca değiştirilir.",
           "designUploadLabel": "Tasarım Yükle",
           "designUploadHelp": "Desteklenen dosyalar: PDF, PNG, JPG, JPEG, WEBP veya DST (en fazla 25 MB).",
           "invalidFileType": "Desteklenmeyen dosya türü. Lütfen PDF, DST ya da görsel yükleyin.",
@@ -2889,6 +2962,7 @@
         },
         "actions": {
           "viewLabel": "Etiketi Aç",
+          "labelFilePending": "Etiket satın alındı; etiket dosyası henüz hazır değil.",
           "voidLabel": "Etiketi İptal Et",
           "voidLabelConfirmTitle": "Bu etiketi iptal etmek istiyor musunuz?",
           "voidLabelConfirmOk": "Evet, iptal et"
@@ -3899,6 +3973,10 @@
           "processing": "İşlemde",
           "completed": "Tamamlananlar"
         }
+      },
+      "shippingAdmin": {
+        "title": "Kargo Yönetimi",
+        "parkbeyManifests": "Parkbey Manifestleri"
       },
       "partner": {
         "title": "Partnerler",

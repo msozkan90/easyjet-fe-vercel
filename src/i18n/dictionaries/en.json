@@ -457,6 +457,76 @@
         "noActions": "No actions available for this status."
       }
     },
+    "parkbeyManifests": {
+      "title": "Parkbey Manifests",
+      "subtitle": "DHL labels bought through Parkbey. Create a manifest for a single label, download it, and attach the label file to labels that are still pending.",
+      "columns": {
+        "createdAt": "Created",
+        "order": "Order / Shipment",
+        "parkbeyShipment": "Parkbey shipment",
+        "tracking": "Tracking",
+        "packageId": "Package ID",
+        "service": "Service",
+        "labelFile": "Label file",
+        "lastManifest": "Last manifest",
+        "actions": "Actions"
+      },
+      "filters": {
+        "createdAt": "Created date",
+        "search": "Order, shipment, tracking or package ID",
+        "labelStatus": "Label file"
+      },
+      "labelStatus": {
+        "pending": "File pending",
+        "ready": "File ready"
+      },
+      "tags": {
+        "test": "Test",
+        "manual": "Manual"
+      },
+      "actions": {
+        "createManifest": "Create manifest",
+        "downloadManifest": "Download manifest",
+        "refreshManifest": "Download again",
+        "openLabel": "Open label",
+        "uploadLabel": "Upload label file",
+        "replaceLabel": "Replace label file",
+        "uploading": "Uploading..."
+      },
+      "manifests": {
+        "empty": "No manifest has been requested for this label yet.",
+        "createdAt": "Requested",
+        "downloadedAt": "Last download",
+        "requestId": "Request ID",
+        "packageIds": "Package IDs",
+        "fromPostalCode": "Origin ZIP",
+        "file": "Manifest {index}"
+      },
+      "modal": {
+        "title": "Create manifest: {shipment}",
+        "description": "Sends a manifest request to Parkbey for this label only. Download the manifest afterwards from the label's row.",
+        "packageId": "DHL package ID",
+        "packageIdHelp": "Filled from the label when known. Enter it manually for labels whose details were not returned.",
+        "packageIdPlaceholder": "DHL package ID",
+        "fromPostalCode": "Origin ZIP code",
+        "submit": "Create manifest"
+      },
+      "messages": {
+        "manifestRequested": "Manifest request sent.",
+        "manifestFailed": "Manifest could not be created.",
+        "downloadReady": "{count} manifest file(s) saved.",
+        "downloadNotReady": "Manifest is not ready yet (status: {status}). Try again later.",
+        "downloadFailed": "Manifest could not be downloaded.",
+        "labelAttached": "Label file attached.",
+        "labelAttachFailed": "Label file could not be attached."
+      },
+      "validation": {
+        "required": "This field is required."
+      },
+      "table": {
+        "noData": "No Parkbey labels found."
+      }
+    },
     "fundingAccounts": {
       "title": "Funding Accounts",
       "columns": {
@@ -2926,6 +2996,9 @@
           "printRoutingHelp": "Optional. The product stays Engraving, while this order item follows the selected Print production flow."
         },
         "positions": {
+          "customDesign": "Customer-specific design",
+          "customDesignHelp": "Uploaded designs apply only to this order item. Any existing fixed design stays available for future orders.",
+          "customDesignGroupHelp": "Recreate the groups for every unit and print position on this order item. The new groups replace the previous designs when the upload succeeds.",
           "designUploadLabel": "Upload Design",
           "designUploadHelp": "Supported files: PDF, PNG, JPG, JPEG, WEBP or DST up to 25 MB.",
           "invalidFileType": "Unsupported file type. Please upload PDF, DST or image files.",
@@ -3109,6 +3182,7 @@
         },
         "actions": {
           "viewLabel": "Open label",
+          "labelFilePending": "Label purchased; the label file is not available yet.",
           "voidLabel": "Void label",
           "voidLabelConfirmTitle": "Void this label?",
           "voidLabelConfirmOk": "Yes, void"
@@ -4119,6 +4193,10 @@
           "processing": "Processing",
           "completed": "Completed"
         }
+      },
+      "shippingAdmin": {
+        "title": "Shipping Admin",
+        "parkbeyManifests": "Parkbey Manifests"
       },
       "partner": {
         "title": "Partners",

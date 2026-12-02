@@ -500,8 +500,20 @@ export const AuditLogsAPI = {
     api.get(`/audit-logs/user-metrics/${encodeURIComponent(userId)}`, params),
 };
 
-export const NestShipperAPI = {
-  quoteRates: (payload) => api.post("/nestshipper/rates/quote", payload),
+// Sistem (EasyJet) etiket fiyatlari: NestShipper + Parkbey, tek listede `provider` alaniyla.
+export const SystemLabelAPI = {
+  quoteRates: (payload) => api.post("/system-labels/rates/quote", payload),
+};
+
+// Parkbey (DHL) manifest ve bekleyen etiket yonetimi (yalnizca system admin).
+export const ParkbeyAPI = {
+  listLabels: (payload) => api.post("/parkbey/labels/list", payload),
+  createManifest: (labelId, payload = {}) =>
+    api.post(`/parkbey/labels/${labelId}/manifests`, payload),
+  downloadManifest: (manifestId) =>
+    api.post(`/parkbey/manifests/${manifestId}/download`, {}),
+  attachLabelFile: (labelId, formData, config = {}) =>
+    api.postMultipart(`/parkbey/labels/${labelId}/label-file`, formData, config),
 };
 
 // --- NEW: Companies

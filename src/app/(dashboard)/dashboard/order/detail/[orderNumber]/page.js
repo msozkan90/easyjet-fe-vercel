@@ -207,6 +207,11 @@ const LabelCard = ({
         />
         <InfoField label={tDesign("fields.labelCreatedAt")} value={createdAt} />
       </div>
+      {!labelUrl && detail?.label_pending ? (
+        <div className="px-4 pb-3 text-xs text-text-secondary">
+          {tDesign("actions.labelFilePending")}
+        </div>
+      ) : null}
       {labelUrl || canVoid ? (
         <div className="mt-auto flex flex-wrap justify-end gap-2 border-t border-line px-4 py-3">
           {canVoid ? (

@@ -127,6 +127,7 @@ export function OrderDesignUploadQueueProvider({ children }) {
             (entry) => entry.uploadSessionId,
           ),
           note: currentTask.note || "",
+          ...(currentTask.isCustom ? { is_custom: true } : {}),
           is_sub_category: Boolean(currentTask.isSubCategory),
           ...(currentTask.includeRoutingSubCategory
             ? {
@@ -227,6 +228,7 @@ export function OrderDesignUploadQueueProvider({ children }) {
       orderItemId,
       orderNumber,
       note,
+      isCustom,
       isSubCategory,
       includeRoutingSubCategory,
       routingSubCategoryId,
@@ -265,6 +267,7 @@ export function OrderDesignUploadQueueProvider({ children }) {
         orderItemId: String(orderItemId),
         orderNumber: orderNumber || "-",
         note: note || "",
+        isCustom: Boolean(isCustom),
         isSubCategory: Boolean(isSubCategory),
         includeRoutingSubCategory: Boolean(includeRoutingSubCategory),
         routingSubCategoryId: routingSubCategoryId
