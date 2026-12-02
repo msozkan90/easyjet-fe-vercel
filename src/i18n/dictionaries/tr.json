@@ -2776,6 +2776,9 @@
           "printRoutingHelp": "İsteğe bağlıdır. Ürün Engraving olarak kalır; yalnızca bu sipariş satırı seçilen Print üretim akışını izler."
         },
         "positions": {
+          "customDesign": "Müşteriye özel tasarım",
+          "customDesignHelp": "Yüklenen tasarımlar yalnızca bu sipariş kaleminde kullanılır. Sonraki siparişler için varsa sabit tasarım korunur.",
+          "customDesignGroupHelp": "Bu kalemin tüm adetleri ve baskı pozisyonları için grupları yeniden oluşturun. Önceki tasarımlar bu kalemde ancak yükleme başarılı olunca değiştirilir.",
           "designUploadLabel": "Tasarım Yükle",
           "designUploadHelp": "Desteklenen dosyalar: PDF, PNG, JPG, JPEG, WEBP veya DST (en fazla 25 MB).",
           "invalidFileType": "Desteklenmeyen dosya türü. Lütfen PDF, DST ya da görsel yükleyin.",

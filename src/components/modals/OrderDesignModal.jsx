@@ -127,12 +127,14 @@ const createDesignSnapshot = ({
   selectedPositionIds,
   designFiles,
   isSubCategory,
+  isCustomDraft,
   routingSubCategoryId,
   personalizedDesignEntries,
 }) =>
   JSON.stringify({
     note: note || "",
     isSubCategory: Boolean(isSubCategory),
+    isCustomDraft: Boolean(isCustomDraft),
     routingSubCategoryId: routingSubCategoryId
       ? String(routingSubCategoryId)
       : null,
@@ -187,6 +189,7 @@ export default function OrderDesignModal({
     [],
   );
   const [isSubCategory, setIsSubCategory] = useState(false);
+  const [isCustomDraft, setIsCustomDraft] = useState(false);
   const [routingSubCategoryId, setRoutingSubCategoryId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [shouldHydrateFromOrder, setShouldHydrateFromOrder] = useState(false);
@@ -203,6 +206,7 @@ export default function OrderDesignModal({
     setDesignFiles({});
     setPersonalizedDesignEntries([]);
     setIsSubCategory(false);
+    setIsCustomDraft(false);
     setRoutingSubCategoryId(null);
     setSaving(false);
     setShouldHydrateFromOrder(false);
@@ -251,8 +255,18 @@ export default function OrderDesignModal({
   }, [orderDetail]);
 
   const itemQuantity = Math.max(1, Number(orderDetail?.quantity || 1));
-  const isPersonalizedQuantityMode = Boolean(
+  const canMarkCustom = Boolean(
+    orderDetail?.product?.id &&
+      ["newOrder", "waitingForDesign"].includes(orderDetail.status) &&
+      !orderDetail.has_personalization &&
+      !orderDetail.is_custom,
+  );
+  const markCustomOnUpload = canMarkCustom && isCustomDraft;
+  const hasStoredPersonalizedQuantities = Boolean(
     orderDetail?.has_personalization && itemQuantity > 1,
+  );
+  const isPersonalizedQuantityMode = Boolean(
+    hasStoredPersonalizedQuantities || (markCustomOnUpload && itemQuantity > 1),
   );
 
   const existingDesignMap = useMemo(() => {
@@ -282,6 +296,7 @@ export default function OrderDesignModal({
 
   useEffect(() => {
     if (!shouldHydrateFromOrder) return;
+    setIsCustomDraft(false);
     if (!orderDetail) {
       setNote("");
       setRoutingSubCategoryId(null);
@@ -302,7 +317,7 @@ export default function OrderDesignModal({
     let nextDesignFiles = {};
     let nextPersonalizedEntries = [];
 
-    if (existingDesigns.length && isPersonalizedQuantityMode) {
+    if (existingDesigns.length && hasStoredPersonalizedQuantities) {
       const groups = new Map();
       existingDesigns.forEach((design) => {
         const key = design?.design_group_id
@@ -372,7 +387,7 @@ export default function OrderDesignModal({
           ),
         ),
       );
-    } else if (isPersonalizedQuantityMode) {
+    } else if (hasStoredPersonalizedQuantities) {
       nextPersonalizedEntries = [createPersonalizedDesignGroup()];
     } else if (existingDesigns.length) {
       nextSelectedPositionIds = Array.from(
@@ -421,7 +436,7 @@ export default function OrderDesignModal({
   }, [
     existingDesignMap,
     existingDesigns,
-    isPersonalizedQuantityMode,
+    hasStoredPersonalizedQuantities,
     itemQuantity,
     orderDetail,
     shouldHydrateFromOrder,
@@ -434,6 +449,7 @@ export default function OrderDesignModal({
     const currentSnapshot = createDesignSnapshot({
       note,
       isSubCategory,
+      isCustomDraft,
       routingSubCategoryId,
       selectedPositionIds,
       designFiles,
@@ -442,6 +458,7 @@ export default function OrderDesignModal({
     setIsDirty(currentSnapshot !== initialSnapshotRef.current);
   }, [
     designFiles,
+    isCustomDraft,
     isSubCategory,
     note,
     open,
@@ -451,6 +468,15 @@ export default function OrderDesignModal({
     selectedPositionIds,
     shouldHydrateFromOrder,
   ]);
+
+  const handleCustomDesignChange = (checked) => {
+    setIsCustomDraft(checked);
+    if (itemQuantity > 1) {
+      setPersonalizedDesignEntries(
+        checked ? [createPersonalizedDesignGroup()] : [],
+      );
+    }
+  };
 
   const derivedProductId = useMemo(() => {
     const candidate = orderDetail?.product_id ?? orderDetail?.product?.id;
@@ -825,6 +851,7 @@ export default function OrderDesignModal({
             "-",
           note,
           isSubCategory,
+          isCustom: markCustomOnUpload,
           includeRoutingSubCategory:
             canRouteToPrint || requiresProductSubCategoryRouting,
           routingSubCategoryId: selectedRouteId,
@@ -876,6 +903,7 @@ export default function OrderDesignModal({
             "-",
           note,
           isSubCategory,
+          isCustom: markCustomOnUpload,
           includeRoutingSubCategory:
             canRouteToPrint || requiresProductSubCategoryRouting,
           routingSubCategoryId: selectedRouteId,
@@ -892,6 +920,11 @@ export default function OrderDesignModal({
         onSaved?.({ queued: true, taskId });
         return;
       }
+    }
+
+    if (markCustomOnUpload) {
+      message.error(t("positions.noNewDesignError"));
+      return;
     }
 
     const formData = new FormData();
@@ -925,6 +958,7 @@ export default function OrderDesignModal({
     hasValidProductSubCategoryRouting,
     isSubCategory,
     isPersonalizedQuantityMode,
+    markCustomOnUpload,
     message,
     note,
     onSaved,
@@ -1050,7 +1084,7 @@ export default function OrderDesignModal({
     const positionId = String(position.id);
     const existingDesign = existingDesignMap.get(positionId);
     const canDeleteDesign = Boolean(
-      existingDesign?.id && existingDesign?.design_url,
+      !markCustomOnUpload && existingDesign?.id && existingDesign?.design_url,
     );
     const deleteLoading = existingDesign?.id
       ? Boolean(deletingDesignIds[existingDesign.id])
@@ -1604,6 +1638,36 @@ export default function OrderDesignModal({
                   <Typography.Text type="secondary" className="mt-2 block">
                     {t("fields.printRoutingHelp")}
                   </Typography.Text>
+                </div>
+              ) : null}
+              {canMarkCustom || orderDetail?.is_custom ? (
+                <div className="mb-4 rounded-lg border border-line bg-subtle p-3">
+                  <div className="flex items-center gap-2">
+                    <Switch
+                      checked={Boolean(
+                        orderDetail?.is_custom || markCustomOnUpload,
+                      )}
+                      disabled={Boolean(
+                        orderDetail?.is_custom ||
+                          Object.keys(deletingDesignIds).length,
+                      )}
+                      onChange={handleCustomDesignChange}
+                      aria-label={t("positions.customDesign")}
+                    />
+                    <Typography.Text strong>
+                      {t("positions.customDesign")}
+                    </Typography.Text>
+                  </div>
+                  <Typography.Text type="secondary" className="mt-2 block">
+                    {t("positions.customDesignHelp")}
+                  </Typography.Text>
+                  {markCustomOnUpload &&
+                  itemQuantity > 1 &&
+                  existingDesigns.length > 0 ? (
+                    <Typography.Text type="secondary" className="mt-2 block">
+                      {t("positions.customDesignGroupHelp")}
+                    </Typography.Text>
+                  ) : null}
                 </div>
               ) : null}
               {positionsLoading ? (

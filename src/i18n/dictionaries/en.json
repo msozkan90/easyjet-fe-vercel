@@ -2996,6 +2996,9 @@
           "printRoutingHelp": "Optional. The product stays Engraving, while this order item follows the selected Print production flow."
         },
         "positions": {
+          "customDesign": "Customer-specific design",
+          "customDesignHelp": "Uploaded designs apply only to this order item. Any existing fixed design stays available for future orders.",
+          "customDesignGroupHelp": "Recreate the groups for every unit and print position on this order item. The new groups replace the previous designs when the upload succeeds.",
           "designUploadLabel": "Upload Design",
           "designUploadHelp": "Supported files: PDF, PNG, JPG, JPEG, WEBP or DST up to 25 MB.",
           "invalidFileType": "Unsupported file type. Please upload PDF, DST or image files.",
