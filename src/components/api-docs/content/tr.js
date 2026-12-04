@@ -298,7 +298,7 @@ const tr = {
       blocks: [
         {
           steps: [
-            "`POST /orders/{id}/shipping/rates` paket ağırlığı ve ölçüleriyle EasyJet etiket ücretlerini döner. Her `rate_id` 15 dakika geçerlidir.",
+            "`POST /orders/{id}/shipping/rates` paket ağırlığı ve ölçüleriyle EasyJet etiket ücretlerini döner. Ağırlık veya ölçüleri göndermezseniz katalogdaki varyasyon paket tanımları kullanılır. Her `rate_id` 15 dakika geçerlidir.",
             "`POST /orders/{id}/shipping/quote` sipariş bedelini, kargo ücretini, toplamı ve bakiyenizin yetip yetmediğini gösterir.",
             '`POST /orders/{id}/fulfill` `{ "rate_id" }` ile etiketi satın alır ya da kendi etiketinizi multipart `label_file` olarak gönderirsiniz (kargo ücreti alınmaz). Bakiyeden düşülür ve satırlar `processing` olur.',
           ],
@@ -499,7 +499,7 @@ const tr = {
     "POST /orders/{id}/shipping/rates": {
       summary: "EasyJet etiket ücretlerini al",
       description:
-        "Üretime hazır satırlar için paket ağırlığı ve ölçülerinden EasyJet etiket ücretleri. Her `rate_id` 15 dakika geçerlidir. `shipping:read` gerekir.",
+        "Üretime hazır satırlar için paket ağırlığı ve ölçülerinden EasyJet etiket ücretleri. `weight` veya `dimensions` gönderilmezse katalogdaki varyasyon paket tanımlarından hesaplanır: ağırlık adet × birim ağırlık toplamı, ölçü en büyük paket. Tanımı olmayan satır varsa 422 döner. Kullanılan paket her ücretin `package` alanındadır. Her `rate_id` 15 dakika geçerlidir. `shipping:read` gerekir.",
     },
     "POST /orders/{id}/shipping/quote": {
       summary: "Üretim öncesi toplamı al",

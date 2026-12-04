@@ -3427,7 +3427,10 @@
             "widthIn": "Width (in)",
             "heightIn": "Height (in)"
           },
-          "warning": "Shipping quote is outdated. Please refresh to get updated rates."
+          "warning": "Shipping quote is outdated. Please refresh to get updated rates.",
+          "fromVariations": "Dimensions and weight were filled from the variation package specs. You can change them if needed.",
+          "multipleBoxedUnits": "This shipment has more than one boxed item. Dimensions use the largest box; please check them.",
+          "missingVariationPackages": "{count} item(s) have no variation package spec, so the order values were used:"
         },
         "service": {
           "title": "Carrier Service",
@@ -4217,7 +4220,8 @@
         "pricePackages": "Price Packages",
         "partnerToCustomerPrices": "Customer Prices",
         "partnerPrices": "Partner Prices",
-        "catalog": "Catalog"
+        "catalog": "Catalog",
+        "packages": "Package Sizes"
       },
       "transferProductVariation": {
         "title": "Transfer Products Variation",
@@ -4778,6 +4782,51 @@
       "selectCustomer": "Select customer",
       "selectCustomerToView": "Select a customer to view product prices.",
       "loadCustomersError": "Customers could not be loaded."
+    },
+    "productPackages": {
+      "title": "Package Sizes",
+      "breadcrumb": "Product Variations",
+      "description": "Define each variation's shipping package (bag/envelope or box, dimensions and weight) once. The shipping label form is filled from these values.",
+      "coverage": "{defined}/{total} variations have a package",
+      "typeHint": "Dimensions and weight are for one unit. On labels, weight is multiplied by quantity and summed; the largest package sets the dimensions.",
+      "bulkTitle": "Bulk package",
+      "scopeEmpty": "Only undefined variations",
+      "scopeAll": "All visible variations",
+      "apply": "Apply",
+      "onlyIncomplete": "Only incomplete",
+      "searchProduct": "Search products",
+      "noMatch": "No products match the search.",
+      "noVariations": "No active product variations. Define products, sizes and colors first.",
+      "productCoverage": "{defined}/{total}",
+      "productChanged": "{count} changed",
+      "productFill": "Apply to product",
+      "clearProduct": "Clear",
+      "columnFill": "Apply to all colors of this size",
+      "rowFill": "Apply to all sizes of this color",
+      "colorSize": "Color / Size",
+      "notDefined": "Not defined",
+      "remove": "Remove",
+      "fields": {
+        "packageType": "Package type",
+        "length_in": "Length (in)",
+        "width_in": "Width (in)",
+        "height_in": "Height (in)",
+        "weight_oz": "Weight (oz)"
+      },
+      "types": {
+        "flat": "Bag / Envelope",
+        "box": "Box"
+      },
+      "valuesRequired": "Dimensions and weight must be greater than 0.",
+      "changes": "{count} unsaved changes",
+      "discard": "Discard",
+      "save": "Save",
+      "discardTitle": "Discard {count} unsaved changes?",
+      "discardOk": "Discard",
+      "keepEditing": "Keep editing",
+      "saved": "{saved} saved, {removed} removed.",
+      "saveError": "Package specs could not be saved.",
+      "loadError": "Package specs could not be loaded."
     },
     "customerCatalog": {
       "title": "Product Catalog",

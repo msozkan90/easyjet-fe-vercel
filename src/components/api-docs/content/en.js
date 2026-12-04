@@ -297,7 +297,7 @@ const en = {
       blocks: [
         {
           steps: [
-            "`POST /orders/{id}/shipping/rates` with the package weight and dimensions returns EasyJet label rates. Each `rate_id` is valid for 15 minutes.",
+            "`POST /orders/{id}/shipping/rates` with the package weight and dimensions returns EasyJet label rates. Omit them to use the variation package specs from the catalog. Each `rate_id` is valid for 15 minutes.",
             "`POST /orders/{id}/shipping/quote` shows the order price, shipping price, total and whether your wallet covers it.",
             '`POST /orders/{id}/fulfill` with `{ "rate_id" }` buys the label, or send your own label as multipart `label_file` (no shipping charge). The wallet is charged and items move to `processing`.',
           ],

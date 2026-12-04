@@ -3207,7 +3207,10 @@
             "widthIn": "Genişlik (in)",
             "heightIn": "Yükseklik (in)"
           },
-          "warning": "Kargo fiyatı güncel değil. Lütfen yeni ölçülerle yeniden hesaplayın."
+          "warning": "Kargo fiyatı güncel değil. Lütfen yeni ölçülerle yeniden hesaplayın.",
+          "fromVariations": "Ölçü ve ağırlık varyasyon paket tanımlarından dolduruldu. Gerekirse değiştirebilirsiniz.",
+          "multipleBoxedUnits": "Bu gönderide birden fazla kutulu ürün var. Ölçüler en büyük kutuya göre dolduruldu, lütfen kontrol edin.",
+          "missingVariationPackages": "{count} kalemin varyasyon paket tanımı yok, sipariş verisindeki değerler kullanıldı:"
         },
         "service": {
           "title": "Kargo Servisi",
@@ -3997,7 +4000,8 @@
         "pricePackages": "Fiyat Paketleri",
         "partnerToCustomerPrices": "Müşteri Fiyatları",
         "partnerPrices": "Partner Fiyatları",
-        "catalog": "Catalog"
+        "catalog": "Catalog",
+        "packages": "Paket Ölçüleri"
       },
       "transferProductVariation": {
         "title": "Transfer Ürün Varyasyonları",
@@ -4778,6 +4782,51 @@
       "selectCustomer": "Müşteri seçin",
       "selectCustomerToView": "Ürün fiyatlarını görmek için bir müşteri seçin.",
       "loadCustomersError": "Müşteriler yüklenemedi."
+    },
+    "productPackages": {
+      "title": "Paket Ölçüleri",
+      "breadcrumb": "Ürün Varyasyonları",
+      "description": "Her varyasyonun kargo paketini (poşet/zarf veya kutu, ölçü ve ağırlık) bir kez tanımlayın. Kargo etiketi alırken bu değerler otomatik doldurulur.",
+      "coverage": "{defined}/{total} varyasyonun paket tanımı var",
+      "typeHint": "Ölçü ve ağırlık 1 adet içindir. Etikette ağırlık adetle çarpılıp toplanır, ölçü olarak en büyük paket alınır.",
+      "bulkTitle": "Toplu paket",
+      "scopeEmpty": "Sadece tanımsız olanlara",
+      "scopeAll": "Görünen tüm varyasyonlara",
+      "apply": "Uygula",
+      "onlyIncomplete": "Sadece eksik olanlar",
+      "searchProduct": "Ürün ara",
+      "noMatch": "Aramaya uyan ürün yok.",
+      "noVariations": "Aktif ürün varyasyonu bulunamadı. Önce ürün, beden ve renk tanımlayın.",
+      "productCoverage": "{defined}/{total}",
+      "productChanged": "{count} değişiklik",
+      "productFill": "Ürüne uygula",
+      "clearProduct": "Temizle",
+      "columnFill": "Bu bedenin tüm renklerine uygula",
+      "rowFill": "Bu rengin tüm bedenlerine uygula",
+      "colorSize": "Renk / Beden",
+      "notDefined": "Tanımsız",
+      "remove": "Kaldır",
+      "fields": {
+        "packageType": "Paket tipi",
+        "length_in": "Uzunluk (in)",
+        "width_in": "Genişlik (in)",
+        "height_in": "Yükseklik (in)",
+        "weight_oz": "Ağırlık (oz)"
+      },
+      "types": {
+        "flat": "Poşet / Zarf",
+        "box": "Kutu"
+      },
+      "valuesRequired": "Ölçü ve ağırlık 0'dan büyük olmalı.",
+      "changes": "{count} değişiklik kaydedilmedi",
+      "discard": "Vazgeç",
+      "save": "Kaydet",
+      "discardTitle": "{count} kaydedilmemiş değişiklik silinsin mi?",
+      "discardOk": "Sil",
+      "keepEditing": "Düzenlemeye devam et",
+      "saved": "{saved} tanım kaydedildi, {removed} tanım kaldırıldı.",
+      "saveError": "Paket tanımları kaydedilemedi.",
+      "loadError": "Paket tanımları yüklenemedi."
     },
     "customerCatalog": {
       "title": "Ürün Kataloğu",
