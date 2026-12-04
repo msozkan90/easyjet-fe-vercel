@@ -217,6 +217,8 @@ export const OrdersAPI = {
   deleteDesign: (id) => api.del(`/orders/items/designs/${id}`),
   sendToProduction: (data) => api.post("/orders/production", data),
   productionOptions: (data) => api.post("/orders/production/options", data),
+  // { order_id, items: [{ id, quantity? }] } → package suggested from the variation package specs
+  packageSuggestion: (data) => api.post("/orders/package-suggestion", data),
   sendToProductionWithLabel: (formData, config = {}) =>
     api.postMultipart("/orders/production", formData, config),
 
@@ -1024,6 +1026,12 @@ export const ProductCatalogAPI = {
   partnerPrices: (payload) => api.post("/product-prices/partner-catalog", payload),
   partnerCustomerGroupPrices: (payload, groupId) => api.post("/product-prices/partner-customer-group-catalog", { ...payload, customer_group_id: groupId }),
   partnerCustomerPrices: (payload, customerId) => api.post("/product-prices/partner-customer-catalog", { ...payload, customer_id: customerId }),
+};
+
+export const ProductPackagesAPI = {
+  list: () => api.get("/product-packages"),
+  // { changes: [{ product_id, size_id, color_id, package: { package_type, length_in, width_in, height_in, weight_oz } | null }] }
+  save: (payload) => api.put("/product-packages", payload),
 };
 
 export const ApiKeysAPI = {

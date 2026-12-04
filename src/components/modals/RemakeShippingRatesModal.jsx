@@ -71,6 +71,7 @@ export default function RemakeShippingRatesModal({ open, order, onClose, onCreat
   const [loadingRates, setLoadingRates] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [requestKey, setRequestKey] = useState(idempotencyKey);
+  const [packageSuggestion, setPackageSuggestion] = useState(null);
   const [recovery, setRecovery] = useOrderPurchaseRecovery(open, order?.order_number);
   const recoveryAction = recovery?.recovery_action;
   const recoveryActive = Boolean(recoveryAction && recoveryAction !== "retry");
@@ -119,6 +120,49 @@ export default function RemakeShippingRatesModal({ open, order, onClose, onCreat
     setLabelFiles([]);
     setRequestKey(idempotencyKey());
   }, [form, open, order]);
+
+  // A complete package from the variation package specs replaces the order's values.
+  useEffect(() => {
+    setPackageSuggestion(null);
+    const itemIds = (order?.items || []).map((item) => item?.id).filter(Boolean);
+    if (!open || !order?.id || !itemIds.length) return undefined;
+    let active = true;
+    OrdersAPI.packageSuggestion({ order_id: order.id, items: itemIds.map((id) => ({ id })) })
+      .then((response) => {
+        if (!active) return;
+        const suggestion = response?.data || null;
+        setPackageSuggestion(suggestion);
+        if (suggestion?.complete) {
+          form.setFieldsValue({
+            weightLb: null,
+            weightOz: suggestion.weight_oz,
+            lengthIn: suggestion.length_in,
+            widthIn: suggestion.width_in,
+            heightIn: suggestion.height_in,
+          });
+          setRates([]);
+          setSelectedRateKey(null);
+        }
+      })
+      .catch(() => {
+        // The order's values stay; the operator can still enter the package.
+      });
+    return () => {
+      active = false;
+    };
+  }, [form, open, order]);
+
+  const missingPackageItems = useMemo(() => {
+    if (!packageSuggestion || packageSuggestion.complete) return [];
+    const missing = new Set(packageSuggestion.missing_item_ids || []);
+    return (order?.items || [])
+      .filter((item) => missing.has(item?.id))
+      .map((item) =>
+        [item?.product?.name || item?.product_name, item?.size?.name || item?.size_name, item?.color?.name || item?.color_name]
+          .filter(Boolean)
+          .join(" / "),
+      );
+  }, [order, packageSuggestion]);
 
   useEffect(() => {
     if (tabs.length && !tabs.some((tab) => tab.key === activeTab)) setActiveTab(tabs[0].key);
@@ -302,6 +346,29 @@ export default function RemakeShippingRatesModal({ open, order, onClose, onCreat
           </Upload.Dragger>
         ) : (
           <>
+            {packageSuggestion?.complete ? (
+              <div className="mb-3 space-y-1 text-xs">
+                <div className="text-green-700">{t("package.fromVariations")}</div>
+                {packageSuggestion.warnings?.includes("multiple_boxed_units") ? (
+                  <div className="text-orange-500">{t("package.multipleBoxedUnits")}</div>
+                ) : null}
+              </div>
+            ) : packageSuggestion?.missing_item_ids?.length ? (
+              <div className="mb-3 space-y-1 text-xs text-text-secondary">
+                <div>
+                  {t("package.missingVariationPackages", {
+                    count: packageSuggestion.missing_item_ids.length,
+                  })}
+                </div>
+                {missingPackageItems.some(Boolean) ? (
+                  <ul className="m-0 pl-4">
+                    {missingPackageItems.filter(Boolean).map((name, index) => (
+                      <li key={`${name}-${index}`}>{name}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ) : null}
             <Form
               form={form}
               layout="vertical"

@@ -299,6 +299,10 @@ const ShippingRatesModal = ({
   const [labelFiles, setLabelFiles] = useState([]);
   const [sendingProduction, setSendingProduction] = useState(false);
   const [productionOptions, setProductionOptions] = useState(null);
+  // Package suggested from the variations' package specs, and the options
+  // request it belongs to (so auto quotes wait for it).
+  const [packageSuggestion, setPackageSuggestion] = useState(null);
+  const [settledOptionsKey, setSettledOptionsKey] = useState(null);
   const [optionsLoading, setOptionsLoading] = useState(false);
   const [fulfillmentAction, setFulfillmentAction] = useState(
     FULFILLMENT_ACTIONS.NEW,
@@ -413,6 +417,8 @@ const ShippingRatesModal = ({
       resetServiceState();
       setActiveLabelMode(LABEL_MODES.PURCHASE);
       setLabelFiles([]);
+      setPackageSuggestion(null);
+      setSettledOptionsKey(null);
     } else {
       setProductionRequestKey(createIdempotencyKey());
     }
@@ -435,14 +441,62 @@ const ShippingRatesModal = ({
     [orderItems],
   );
 
+  const optionsKey = useMemo(
+    () =>
+      open && !isApproval && orderId && orderItemIds.length
+        ? `${orderId}:${orderItemIds.join(",")}`
+        : null,
+    [open, isApproval, orderId, orderItemIds],
+  );
+  // Remake approvals do not load production options; they ask for the package alone,
+  // with the requested remake quantities.
+  const approvalPackageKey = useMemo(
+    () =>
+      open && isApproval && orderId && orderItemIds.length
+        ? `approval:${orderId}:${orderItemIds.join(",")}`
+        : null,
+    [open, isApproval, orderId, orderItemIds],
+  );
+  const suggestionKey = optionsKey ?? approvalPackageKey;
+  // Derived (not an effect flag), so the first auto quote cannot run before it.
+  const optionsSettled = !suggestionKey || settledOptionsKey === suggestionKey;
+
   useEffect(() => {
-    if (!open || isApproval || !orderId || !orderItemIds.length) return;
+    if (!approvalPackageKey) return;
+    let active = true;
+    OrdersAPI.packageSuggestion({
+      order_id: orderId,
+      items: orderItems
+        .filter((item) => item?.id)
+        .map((item) => ({
+          id: item.id,
+          ...(Number(item?.quantity) > 0 ? { quantity: Number(item.quantity) } : {}),
+        })),
+    })
+      .then((response) => {
+        if (active) setPackageSuggestion(response?.data || null);
+      })
+      .catch(() => {
+        // The ShipStation values stay; the operator can still enter the package.
+        if (active) setPackageSuggestion(null);
+      })
+      .finally(() => {
+        if (active) setSettledOptionsKey(approvalPackageKey);
+      });
+    return () => {
+      active = false;
+    };
+  }, [approvalPackageKey, orderId, orderItems]);
+
+  useEffect(() => {
+    if (!optionsKey) return;
     let active = true;
     setOptionsLoading(true);
     OrdersAPI.productionOptions({ order_id: orderId, item_ids: orderItemIds })
       .then((response) => {
         if (!active) return;
         setProductionOptions(response?.data || null);
+        setPackageSuggestion(response?.data?.package_suggestion || null);
         setFulfillmentAction(FULFILLMENT_ACTIONS.NEW);
         setTargetShipmentId(null);
         setReuseAcknowledged(false);
@@ -450,18 +504,58 @@ const ShippingRatesModal = ({
       .catch((error) => {
         if (!active) return;
         setProductionOptions(null);
+        setPackageSuggestion(null);
         message.error(
           error?.response?.data?.error?.message ||
             tShipping("fulfillment.optionsError"),
         );
       })
       .finally(() => {
-        if (active) setOptionsLoading(false);
+        if (!active) return;
+        setOptionsLoading(false);
+        setSettledOptionsKey(optionsKey);
       });
     return () => {
       active = false;
     };
-  }, [open, isApproval, orderId, orderItemIds, message, tShipping]);
+  }, [optionsKey, orderId, orderItemIds, message, tShipping]);
+
+  // A complete suggestion replaces the ShipStation values; otherwise they stay.
+  const suggestedQuoteValues = useMemo(() => {
+    if (!suggestionKey || !packageSuggestion?.complete) return null;
+    return {
+      weightLb: null,
+      weightOz: packageSuggestion.weight_oz,
+      lengthIn: packageSuggestion.length_in,
+      widthIn: packageSuggestion.width_in,
+      heightIn: packageSuggestion.height_in,
+    };
+  }, [suggestionKey, packageSuggestion]);
+  const initialQuoteValues = suggestedQuoteValues ?? quoteDefaults;
+
+  useEffect(() => {
+    if (suggestedQuoteValues) setQuoteValues(suggestedQuoteValues);
+  }, [suggestedQuoteValues]);
+
+  const missingPackageItems = useMemo(() => {
+    if (!suggestionKey || packageSuggestion?.complete) return [];
+    const missing = new Set(packageSuggestion?.missing_item_ids || []);
+    return orderItems
+      .filter((item) => missing.has(item?.id))
+      .map((item) =>
+        [
+          getProductName(item),
+          getVariationName(item, "size"),
+          getVariationName(item, "color"),
+        ]
+          .filter(Boolean)
+          .join(" / "),
+      )
+      .filter(Boolean);
+  }, [suggestionKey, packageSuggestion, orderItems]);
+  const missingPackageCount = packageSuggestion?.complete
+    ? 0
+    : (packageSuggestion?.missing_item_ids?.length ?? 0);
 
   const orderItemsTotal = useMemo(() => {
     const total = orderItems.reduce((sum, item) => {
@@ -578,15 +672,17 @@ const ShippingRatesModal = ({
       (tab) => tab.key === activeServiceTab,
     );
     if (!isTabAvailable) return;
+    if (!optionsSettled) return;
     const currentService = serviceState[activeServiceTab];
     if (currentService?.hasFetched || currentService?.loading) return;
-    fetchRates(activeServiceTab, quoteDefaults);
+    fetchRates(activeServiceTab, initialQuoteValues);
   }, [
     activeServiceTab,
     fetchRates,
+    initialQuoteValues,
     open,
+    optionsSettled,
     orderId,
-    quoteDefaults,
     record,
     serviceState,
     serviceTabs,
@@ -1219,6 +1315,35 @@ const ShippingRatesModal = ({
                   {tShipping("package.warning")}
                 </div>
               )}
+              {suggestedQuoteValues ? (
+                <div className="space-y-1 text-xs">
+                  <div className="text-green-700">
+                    {tShipping("package.fromVariations")}
+                  </div>
+                  {packageSuggestion?.warnings?.includes(
+                    "multiple_boxed_units",
+                  ) ? (
+                    <div className="text-orange-500">
+                      {tShipping("package.multipleBoxedUnits")}
+                    </div>
+                  ) : null}
+                </div>
+              ) : suggestionKey && missingPackageCount ? (
+                <div className="space-y-1 text-xs text-text-secondary">
+                  <div>
+                    {tShipping("package.missingVariationPackages", {
+                      count: missingPackageCount,
+                    })}
+                  </div>
+                  {missingPackageItems.length ? (
+                    <ul className="m-0 pl-4">
+                      {missingPackageItems.map((name, index) => (
+                        <li key={`${name}-${index}`}>{name}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              ) : null}
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-1">
                   <div className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
