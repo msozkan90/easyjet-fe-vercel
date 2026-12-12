@@ -1508,7 +1508,9 @@ export default function OrderDetailPage() {
                     onRetry={handleRetryLabelRecovery}
                     onResume={hasAnyRole(user, recovery.purchase_flow === "remake"
                       ? ["companyadmin", "companyshipmentworker"]
-                      : ["systemadmin", "companyadmin", "partneradmin", "customeradmin"])
+                      : recovery.purchase_flow === "label_replacement"
+                        ? ["companyadmin"]
+                        : ["systemadmin", "companyadmin", "partneradmin", "customeradmin"])
                       ? resumeRecovery : undefined}
                     onResolve={(attempt) => {
                       resolutionForm.resetFields();

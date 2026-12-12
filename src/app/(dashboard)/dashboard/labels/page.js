@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSelector } from "react-redux";
 import {
   Alert,
+  App as AntdApp,
   Button,
   Card,
   DatePicker,
+  Form,
   Input,
   InputNumber,
   Select,
@@ -18,8 +20,10 @@ import {
   Tag,
   Typography,
 } from "antd";
-import { FilePdfOutlined, ReloadOutlined } from "@ant-design/icons";
+import { FilePdfOutlined, ReloadOutlined, SwapOutlined } from "@ant-design/icons";
 import RequireRole from "@/components/common/Access/RequireRole";
+import ShippingRatesModal from "@/components/modals/ShippingRatesModal";
+import AddressEditorModal from "@/components/modals/AddressEditorModal";
 import { SelectFilterDropdown } from "@/components/common/table/CrudTable";
 import { useCustomerFilterOptions } from "@/hooks/useCustomerFilterOptions";
 import TextColumnFilter from "@/components/reports/TextColumnFilter";
@@ -27,6 +31,7 @@ import StatusTag from "@/components/ui/StatusTag";
 import PageHeader from "@/components/ui/PageHeader";
 import { useTranslations } from "@/i18n/use-translations";
 import { OrdersAPI } from "@/utils/api";
+import { formatAmount } from "@/utils/formatMoney";
 import { formatMoney } from "@/utils/formatMoney";
 import { normalizeListAndMeta } from "@/utils/normalizeListAndMeta";
 import { hasRole } from "@/utils/rbac";
@@ -121,6 +126,36 @@ const dateBounds = (dates) => [
   dates?.[1].add(1, "day").startOf("day").toISOString(),
 ];
 const statuses = ["active", "voided", "inactive", "pending", "blocked"];
+// Address fields the replacement modal edits, as the pending-orders address editor does.
+const ADDRESS_FIELDS = [
+  "bill_to_name",
+  "ship_to_street1",
+  "ship_to_street2",
+  "ship_to_street3",
+  "ship_to_city",
+  "ship_to_state",
+  "ship_to_postal_code",
+  "ship_to_country",
+];
+const ADDRESS_PICK_FIELDS = {
+  street1: "ship_to_street1",
+  street2: "ship_to_street2",
+  street3: "ship_to_street3",
+  city: "ship_to_city",
+  state: "ship_to_state",
+  postalCode: "ship_to_postal_code",
+  country: "ship_to_country",
+};
+const toNullableString = (value) => {
+  if (value === undefined || value === null) return null;
+  if (typeof value === "string") return value.trim() || null;
+  return value;
+};
+// Company admins can void these labels by buying a replacement first.
+const replaceableOrderStatuses = ["pdf", "completed", "shipped"];
+const canReplace = (row) =>
+  row.status === "active" &&
+  replaceableOrderStatuses.includes(row.order?.order_status);
 
 function PurchasedLabels({ company, initialKind, showTransfer }) {
   const actions = useTranslations("common.actions");
@@ -137,7 +172,117 @@ function PurchasedLabels({ company, initialKind, showTransfer }) {
     pageSize: 20,
   });
   const [result, setResult] = useState(null);
+  const [replacing, setReplacing] = useState(null);
+  const [replaceLoadingId, setReplaceLoadingId] = useState(null);
+  const { message } = AntdApp.useApp();
+  const tReplace = useTranslations("dashboard.labels.replace");
+  const tOrders = useTranslations("dashboard.orders");
+  const [addressForm] = Form.useForm();
+  const [addressEditorOpen, setAddressEditorOpen] = useState(false);
+  const [addressSaving, setAddressSaving] = useState(false);
   const loading = result?.query !== query;
+  const replaceEnabled = company && query.kind === "standard";
+
+  // The rate modal needs the order's address, package and the shipment's items.
+  const openReplacement = async (row) => {
+    setReplaceLoadingId(row.id);
+    try {
+      const response = await OrdersAPI.orderDetail(row.order.order_number);
+      const order = response?.data;
+      const items = (order?.items || []).filter(
+        (item) =>
+          item?.shipment_id === row.shipment_id && item?.status !== "cancel",
+      );
+      if (!order?.id || !items.length) throw new Error("Order not found");
+      setReplacing({
+        labelId: row.id,
+        shipmentId: row.shipment_id,
+        previousShippingAmount: Number(row.rate) || 0,
+        order,
+        items,
+      });
+    } catch (error) {
+      message.error(error?.response?.data?.error?.message || tReplace("loadError"));
+    } finally {
+      setReplaceLoadingId(null);
+    }
+  };
+  // Same record shape as the pending-orders modal: the order, and its items in the
+  // label's shipment (each carrying the order, so an address edit reaches them all).
+  const replacementRecord = useMemo(
+    () => (replacing ? { order: replacing.order } : null),
+    [replacing],
+  );
+  const replacementProps = useMemo(() => {
+    if (!replacing) return undefined;
+    const { labelId, order } = replacing;
+    return {
+      shipmentId: replacing.shipmentId,
+      previousShippingAmount: replacing.previousShippingAmount,
+      items: replacing.items.map((item) => ({ ...item, order })),
+      onReplace: (payload) =>
+        OrdersAPI.replacePurchasedLabel({
+          ...payload,
+          label_id: labelId,
+          order_id: order.id,
+        }),
+    };
+  }, [replacing]);
+
+  const openAddressEditor = () => {
+    const order = replacing?.order || {};
+    addressForm.setFieldsValue(
+      Object.fromEntries(ADDRESS_FIELDS.map((field) => [field, order[field] || ""])),
+    );
+    setAddressEditorOpen(true);
+  };
+  const closeAddressEditor = () => {
+    setAddressEditorOpen(false);
+    addressForm.resetFields();
+  };
+  const selectAddress = (picked) => {
+    if (!picked) return;
+    const updates = Object.fromEntries(
+      Object.entries(ADDRESS_PICK_FIELDS)
+        .filter(([key]) => picked[key] !== undefined)
+        .map(([key, field]) => [field, picked[key]]),
+    );
+    if (Object.keys(updates).length) addressForm.setFieldsValue(updates);
+  };
+  const saveAddress = async () => {
+    if (!replacing) return;
+    let values;
+    try {
+      values = await addressForm.validateFields();
+    } catch {
+      return;
+    }
+    const payload = Object.fromEntries(
+      ADDRESS_FIELDS.map((field) => [field, toNullableString(values[field])]),
+    );
+    setAddressSaving(true);
+    try {
+      const response = await OrdersAPI.updateReplacementLabelAddress({
+        ...payload,
+        label_id: replacing.labelId,
+        order_id: replacing.order.id,
+      });
+      const saved = response?.data || payload;
+      setReplacing((prev) =>
+        prev ? { ...prev, order: { ...prev.order, ...saved } } : prev,
+      );
+      message.success(tOrders("messages.addressUpdateSuccess"));
+      closeAddressEditor();
+    } catch (error) {
+      message.error(
+        error?.response?.data?.error?.message ||
+          tOrders("messages.addressUpdateError"),
+      );
+    } finally {
+      setAddressSaving(false);
+    }
+  };
+
   const changeFilters = (changes) =>
     setQuery((prev) => ({ ...prev, ...changes, page: 1 }));
 
@@ -349,42 +494,72 @@ function PurchasedLabels({ company, initialKind, showTransfer }) {
       ...column("status", statuses),
       title: t("status"),
       dataIndex: "status",
-      render: (status) => (
-        <Tag
-          color={
-            status === "voided"
-              ? "red"
-              : status === "active"
-                ? "green"
-                : "default"
-          }
-        >
-          {t(status)}
-        </Tag>
-      ),
+      render: (status, row) => {
+        const voidState = status === "inactive" && row.replacement_void_status;
+        return (
+          <Space size={4} wrap>
+            <Tag
+              color={
+                status === "voided"
+                  ? "red"
+                  : status === "active"
+                    ? "green"
+                    : "default"
+              }
+            >
+              {t(status)}
+            </Tag>
+            {voidState && voidState !== "voided" ? (
+              <Tooltip title={tReplace(`voidStatusHelp.${voidState}`)}>
+                <Tag color={voidState === "manual_review" ? "error" : "warning"}>
+                  {tReplace(`voidStatus.${voidState}`)}
+                </Tag>
+              </Tooltip>
+            ) : null}
+          </Space>
+        );
+      },
     },
     {
+      // Label file and, for company admins, the replacement action share one column.
       ...column("file", ["ready", "waiting", "unavailable"]),
-      title: t("file"),
+      title: t("actionsColumn"),
       fixed: "right",
-      width: 112,
+      width: replaceEnabled ? 140 : 112,
       align: "center",
-      render: (_, row) =>
-        row.status === "active" && /^https?:\/\//i.test(row.label_url) ? (
-          <Tooltip title={t("open")}>
-            <Button
-              aria-label={t("open")}
-              icon={<FilePdfOutlined />}
-              href={row.label_url}
-              target="_blank"
-              rel="noopener noreferrer"
-            />
-          </Tooltip>
-        ) : row.label_pending ? (
-          t("filePending")
-        ) : (
-          "—"
-        ),
+      render: (_, row) => {
+        const file =
+          row.status === "active" && /^https?:\/\//i.test(row.label_url) ? (
+            <Tooltip title={t("open")}>
+              <Button
+                aria-label={t("open")}
+                icon={<FilePdfOutlined />}
+                href={row.label_url}
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            </Tooltip>
+          ) : row.label_pending ? (
+            t("filePending")
+          ) : (
+            "—"
+          );
+        if (!replaceEnabled || !canReplace(row)) return file;
+        return (
+          <Space size={8}>
+            {file}
+            <Tooltip title={tReplace("action")}>
+              <Button
+                aria-label={tReplace("action")}
+                icon={<SwapOutlined />}
+                loading={replaceLoadingId === row.id}
+                disabled={Boolean(replaceLoadingId)}
+                onClick={() => void openReplacement(row)}
+              />
+            </Tooltip>
+          </Space>
+        );
+      },
     },
   ];
 
@@ -455,7 +630,7 @@ function PurchasedLabels({ company, initialKind, showTransfer }) {
             columns={columns}
             onChange={handleChange}
             loading={loading}
-            scroll={{ x: 1490 }}
+            scroll={{ x: replaceEnabled ? 1518 : 1490 }}
             dataSource={loading ? [] : result.list}
             locale={{ emptyText: t("empty") }}
             pagination={{
@@ -468,6 +643,38 @@ function PurchasedLabels({ company, initialKind, showTransfer }) {
           />
         )}
       </Card>
+      {replaceEnabled ? (
+        <ShippingRatesModal
+          open={Boolean(replacing)}
+          record={replacementRecord}
+          replacement={replacementProps}
+          formatAmount={formatAmount}
+          onEditAddress={openAddressEditor}
+          onClose={() => setReplacing(null)}
+          onSendSuccess={() => {
+            setReplacing(null);
+            setQuery((prev) => ({ ...prev }));
+          }}
+        />
+      ) : null}
+      {replaceEnabled ? (
+        <AddressEditorModal
+          open={addressEditorOpen}
+          loading={false}
+          saving={addressSaving}
+          onCancel={closeAddressEditor}
+          onSave={saveAddress}
+          editForm={addressForm}
+          editingOrder={replacing?.order ?? null}
+          onAddressSelect={selectAddress}
+          orderDateLabel={
+            replacing?.order?.order_date
+              ? dayjs(replacing.order.order_date).format("YYYY-MM-DD HH:mm")
+              : undefined
+          }
+          zIndex={1500}
+        />
+      ) : null}
     </>
   );
 }

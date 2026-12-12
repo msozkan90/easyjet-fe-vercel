@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   App as AntdApp,
@@ -277,6 +277,10 @@ const ShippingRatesModal = ({
   // remake request's order items; production options, fulfillment and self-label upload
   // do not apply because the remake order is created from the purchase.
   approval,
+  // Company admin replacing an active label: same modal, purchase only. The responsible
+  // entity is chosen here and the purchase is handed to replacement.onReplace(payload);
+  // the old label is voided by the backend after the new one is bought.
+  replacement,
 }) => {
   const { message } = AntdApp.useApp();
   const dispatch = useDispatch();
@@ -312,9 +316,14 @@ const ShippingRatesModal = ({
   const [productionRequestKey, setProductionRequestKey] = useState(() =>
     createIdempotencyKey(),
   );
+  const [responsibleEntity, setResponsibleEntity] = useState(null);
 
   const orderId = record?.order?.id ?? record?.order_id;
   const isApproval = Boolean(approval);
+  const isReplacement = Boolean(replacement);
+  // Approvals and replacements buy a label for items that are already produced: no
+  // production options, fulfillment choice or self-label upload.
+  const isLabelOnly = isApproval || isReplacement;
   const [recovery, setRecovery] = useOrderPurchaseRecovery(
     open && !isApproval,
     record?.order?.order_number ?? record?.order_number,
@@ -378,8 +387,16 @@ const ShippingRatesModal = ({
         }),
       });
     }
-    return tabs;
+    if (!isReplacement || !responsibleEntity) return tabs;
+    // A company-responsible label is paid by the company: EasyJet or its own ShipStation.
+    const allowed =
+      responsibleEntity === "company"
+        ? [SERVICE_TABS.EASYJET, SERVICE_TABS.COMPANY]
+        : [SERVICE_TABS.EASYJET, SERVICE_TABS.COMPANY, SERVICE_TABS.PARTNER];
+    return tabs.filter((tab) => allowed.includes(tab.key));
   }, [
+    isReplacement,
+    responsibleEntity,
     companyInfo?.name,
     hasCompanySSApi,
     hasPartnerSSApi,
@@ -406,6 +423,24 @@ const ShippingRatesModal = ({
     setQuoteValues(quoteDefaults);
   }, [quoteDefaults]);
 
+  // Quotes belong to the address they were fetched for: an address edit drops them,
+  // and the auto quote fetches again for the new address.
+  const shipToKey = [
+    record?.order?.ship_to_street1,
+    record?.order?.ship_to_street2,
+    record?.order?.ship_to_street3,
+    record?.order?.ship_to_city,
+    record?.order?.ship_to_state,
+    record?.order?.ship_to_postal_code,
+    record?.order?.ship_to_country,
+  ].join("|");
+  const shipToKeyRef = useRef(shipToKey);
+  useEffect(() => {
+    if (shipToKeyRef.current === shipToKey) return;
+    shipToKeyRef.current = shipToKey;
+    resetServiceState();
+  }, [shipToKey, resetServiceState]);
+
   useEffect(() => {
     resetServiceState();
     setActiveLabelMode(LABEL_MODES.PURCHASE);
@@ -419,6 +454,7 @@ const ShippingRatesModal = ({
       setLabelFiles([]);
       setPackageSuggestion(null);
       setSettledOptionsKey(null);
+      setResponsibleEntity(null);
     } else {
       setProductionRequestKey(createIdempotencyKey());
     }
@@ -433,8 +469,13 @@ const ShippingRatesModal = ({
   );
 
   const orderItems = useMemo(
-    () => (approval ? approval.items || [] : flattenOrderItems(record)),
-    [approval, record],
+    () =>
+      approval
+        ? approval.items || []
+        : replacement
+          ? replacement.items || []
+          : flattenOrderItems(record),
+    [approval, record, replacement],
   );
   const orderItemIds = useMemo(
     () => orderItems.map((item) => item?.id).filter(Boolean),
@@ -443,19 +484,19 @@ const ShippingRatesModal = ({
 
   const optionsKey = useMemo(
     () =>
-      open && !isApproval && orderId && orderItemIds.length
+      open && !isLabelOnly && orderId && orderItemIds.length
         ? `${orderId}:${orderItemIds.join(",")}`
         : null,
-    [open, isApproval, orderId, orderItemIds],
+    [open, isLabelOnly, orderId, orderItemIds],
   );
   // Remake approvals do not load production options; they ask for the package alone,
   // with the requested remake quantities.
   const approvalPackageKey = useMemo(
     () =>
-      open && isApproval && orderId && orderItemIds.length
+      open && isLabelOnly && orderId && orderItemIds.length
         ? `approval:${orderId}:${orderItemIds.join(",")}`
         : null,
-    [open, isApproval, orderId, orderItemIds],
+    [open, isLabelOnly, orderId, orderItemIds],
   );
   const suggestionKey = optionsKey ?? approvalPackageKey;
   // Derived (not an effect flag), so the first auto quote cannot run before it.
@@ -571,8 +612,10 @@ const ShippingRatesModal = ({
       const payload = {
         order_id: orderId,
         item_ids: orderItemIds,
-        fulfillment_action: fulfillmentAction,
-        ...(targetShipmentId
+        // A replacement keeps its shipment, which may already be shipped: quote it
+        // like a remake, without a fulfillment action.
+        ...(isReplacement ? {} : { fulfillment_action: fulfillmentAction }),
+        ...(targetShipmentId && !isReplacement
           ? { target_shipment_id: targetShipmentId }
           : {}),
         ...sanitizeQuotePayload(values),
@@ -651,6 +694,7 @@ const ShippingRatesModal = ({
     [
       fulfillmentAction,
       isApproval,
+      isReplacement,
       message,
       orderId,
       orderItemIds,
@@ -748,11 +792,14 @@ const ShippingRatesModal = ({
   const isUploadMode = activeLabelMode === LABEL_MODES.UPLOAD;
   const isReuseMode = fulfillmentAction === FULFILLMENT_ACTIONS.REUSE;
   const requiresTarget = fulfillmentAction !== FULFILLMENT_ACTIONS.NEW;
+  // A replacement only buys a label; the order items were paid for at production.
   const grandTotal =
-    orderItemsTotal + (isUploadMode || isReuseMode ? 0 : selectedRateAmount);
+    (isReplacement ? 0 : orderItemsTotal) +
+    (isUploadMode || isReuseMode ? 0 : selectedRateAmount);
   const canSendToProduction =
     Boolean(orderId) &&
     Boolean(orderItemIds.length) &&
+    (!isReplacement || Boolean(responsibleEntity)) &&
     (!requiresTarget || Boolean(targetShipmentId)) &&
     (isReuseMode
       ? reuseAcknowledged
@@ -777,15 +824,18 @@ const ShippingRatesModal = ({
     [message, tShipping],
   );
 
-  const finishProduction = useCallback(async () => {
-    message.success(tShipping("actions.sendSuccess"));
+  const finishProduction = useCallback(async (result) => {
+    if (!isReplacement) message.success(tShipping("actions.sendSuccess"));
+    else if (result?.old_label_void_status === "voided")
+      message.success(tShipping("replacement.success"));
+    else message.warning(tShipping("replacement.voidPending"));
     try {
       const response = await WalletAPI.getBalance();
       const balance = extractBalanceValue(response);
       if (balance !== null) dispatch(setBalance(balance));
     } catch {}
     onSendSuccess();
-  }, [dispatch, message, onSendSuccess, tShipping]);
+  }, [dispatch, isReplacement, message, onSendSuccess, tShipping]);
 
   const handleProductionError = useCallback((error) => {
     const details = !isApproval && labelRecoveryFromError(error);
@@ -801,8 +851,8 @@ const ShippingRatesModal = ({
   const resumeProduction = async () => {
     setSendingProduction(true);
     try {
-      await OrdersAPI.resumeProductionLabelRecovery(recovery.attempt_id);
-      await finishProduction();
+      const response = await OrdersAPI.resumeProductionLabelRecovery(recovery.attempt_id);
+      await finishProduction(response?.data);
     } catch (error) {
       handleProductionError(error);
     } finally {
@@ -827,8 +877,34 @@ const ShippingRatesModal = ({
       oz !== null && oz > 0 ? oz : lb !== null && lb > 0 ? lb * 16 : 0;
 
     setSendingProduction(true);
+    let result;
     try {
-      if (isApproval && isUploadMode) {
+      if (isReplacement) {
+        const response = await replacement.onReplace({
+          responsible_entity: responsibleEntity,
+          carrier_service: toProductionCarrierService(selectedRate),
+          idempotency_key: productionRequestKey,
+          shipping_price: selectedRateAmount,
+          weight: {
+            units: "ounces",
+            value: weightValue,
+            WeightUnits: 1,
+          },
+          dimensions: {
+            units: "inches",
+            width: normalizeNumber(quoteValues.widthIn) ?? 0,
+            height: normalizeNumber(quoteValues.heightIn) ?? 0,
+            length: normalizeNumber(quoteValues.lengthIn) ?? 0,
+          },
+          source: (() => {
+            if (activeServiceTab === SERVICE_TABS.EASYJET) return "easyjet";
+            if (activeServiceTab === SERVICE_TABS.COMPANY)
+              return "shipStationCompany";
+            return "shipStationPartner";
+          })(),
+        });
+        result = response?.data;
+      } else if (isApproval && isUploadMode) {
         const payload = new FormData();
         payload.append("idempotency_key", productionRequestKey);
         payload.append("source", "self_label");
@@ -915,7 +991,7 @@ const ShippingRatesModal = ({
         };
         await OrdersAPI.sendToProduction(payload);
       }
-      await finishProduction();
+      await finishProduction(result);
     } catch (error) {
       handleProductionError(error);
     } finally {
@@ -944,6 +1020,9 @@ const ShippingRatesModal = ({
     recoveryActive,
     finishProduction,
     handleProductionError,
+    isReplacement,
+    replacement,
+    responsibleEntity,
     dispatch,
     onClose,
     onSendSuccess,
@@ -981,26 +1060,40 @@ const ShippingRatesModal = ({
       open={open}
       onCancel={onClose}
       width={1280}
-      title={isApproval ? tShipping("actions.approvalTitle") : tShipping("title")}
+      title={
+        isApproval
+          ? tShipping("actions.approvalTitle")
+          : isReplacement
+            ? tShipping("replacement.title")
+            : tShipping("title")
+      }
       footer={[
         <Popconfirm
           key="send"
           title={tShipping(
-            isApproval
+            isReplacement
+              ? "replacement.confirmTitle"
+              : isApproval
               ? "actions.confirmApproveTitle"
               : isUploadMode
                 ? "actions.confirmUploadTitle"
                 : "actions.confirmSendTitle",
           )}
           description={tShipping(
-            isApproval
+            isReplacement
+              ? `replacement.confirmDescription.${responsibleEntity || "customer"}`
+              : isApproval
               ? "actions.confirmApproveDescription"
               : isUploadMode
                 ? "actions.confirmUploadDescription"
                 : "actions.confirmSendDescription",
           )}
           okText={tShipping(
-            isApproval ? "actions.confirmApproveOk" : "actions.confirmSendOk",
+            isReplacement
+              ? "replacement.confirmOk"
+              : isApproval
+                ? "actions.confirmApproveOk"
+                : "actions.confirmSendOk",
           )}
           cancelText={tCommonActions("cancel")}
           onConfirm={handleSendToProduction}
@@ -1012,7 +1105,13 @@ const ShippingRatesModal = ({
             loading={sendingProduction}
           >
             {tShipping(
-              recoveryAction === "retry" ? "actions.retryPurchase" : isApproval ? "actions.approveWithLabel" : "actions.sendToProduction",
+              recoveryAction === "retry"
+                ? "actions.retryPurchase"
+                : isReplacement
+                  ? "replacement.submit"
+                  : isApproval
+                    ? "actions.approveWithLabel"
+                    : "actions.sendToProduction",
             )}
           </Button>
         </Popconfirm>,
@@ -1181,7 +1280,45 @@ const ShippingRatesModal = ({
             </div>
           </div>
 
-          {isApproval ? null : (
+          {isReplacement ? (
+          <div className="rounded-xl border border-line bg-info-bg p-5 space-y-4">
+            <div>
+              <Typography.Title level={4} style={{ margin: 0 }}>
+                {tShipping("replacement.responsible.title")}
+              </Typography.Title>
+              <Typography.Text type="secondary">
+                {tShipping("replacement.responsible.subtitle")}
+              </Typography.Text>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Select
+                placeholder={tShipping("replacement.responsible.placeholder")}
+                value={responsibleEntity || undefined}
+                onChange={(value) => {
+                  setResponsibleEntity(value);
+                  resetServiceState();
+                }}
+                options={["company", "customer"].map((value) => ({
+                  value,
+                  label: tShipping(`replacement.responsible.${value}`),
+                }))}
+              />
+            </div>
+            {responsibleEntity ? (
+              <div className="rounded-xl border border-brand-100 bg-brand-50 p-3 text-sm text-brand-800 space-y-2">
+                <div>{tShipping(`replacement.responsible.${responsibleEntity}Help`)}</div>
+                <div className="grid gap-2 sm:grid-cols-4">
+                  <span>
+                    {tShipping("replacement.oldLabel")}: ${safeFormatAmount(replacement.previousShippingAmount, "0")}
+                  </span>
+                  <span>
+                    {tShipping("fulfillment.newShipping")}: ${safeFormatAmount(selectedRateAmount, "0")}
+                  </span>
+                </div>
+              </div>
+            ) : null}
+          </div>
+          ) : isApproval ? null : (
           <div className="rounded-xl border border-line bg-info-bg p-5 space-y-4">
             <div>
               <Typography.Title level={4} style={{ margin: 0 }}>
@@ -1528,7 +1665,7 @@ const ShippingRatesModal = ({
                   </div>
                 ),
               },
-              {
+              isReplacement ? null : {
                 key: LABEL_MODES.UPLOAD,
                 label: tShipping("modes.upload"),
                 children: (
@@ -1555,7 +1692,7 @@ const ShippingRatesModal = ({
                   </div>
                 ),
               },
-            ]}
+            ].filter(Boolean)}
           />
 
           <div className="grid gap-6 lg:grid-cols-2">
@@ -1579,6 +1716,7 @@ const ShippingRatesModal = ({
             </div>
 
             <div className="rounded-xl border border-line p-4 shadow-inner space-y-4 bg-subtle">
+              {isReplacement ? null : (
               <div className="flex items-center justify-between text-sm">
                 <span className="text-text-secondary">
                   {tShipping("summary.orderTotal")}
@@ -1587,6 +1725,7 @@ const ShippingRatesModal = ({
                   $ {safeFormatAmount(orderItemsTotal, tCommon("none"))}
                 </span>
               </div>
+              )}
               <div className="flex items-center justify-between text-sm">
                 <span className="text-text-secondary">
                   {tShipping("summary.shipping")}
