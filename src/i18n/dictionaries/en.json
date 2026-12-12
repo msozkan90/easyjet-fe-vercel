@@ -601,6 +601,38 @@
         "noData": "No data"
       }
     },
+    "labels": {
+      "title": "Purchased Labels",
+      "description": "Review shipping labels and track your shipments.",
+      "standard": "Standard orders",
+      "transfer": "Transfer orders",
+      "search": "Order number, tracking number or customer",
+      "status": "Label status",
+      "active": "Active",
+      "file": "File",
+      "ready": "Ready",
+      "waiting": "Waiting",
+      "unavailable": "Unavailable",
+      "min": "Minimum",
+      "max": "Maximum",
+      "filePending": "File pending",
+      "pending": "Pending",
+      "blocked": "Blocked",
+      "inactive": "Inactive",
+      "voided": "Voided",
+      "date": "Purchase date",
+      "order": "Order number",
+      "orderStatus": "Order Status",
+      "customer": "Customer",
+      "shipping": "Shipping service",
+      "tracking": "Tracking number",
+      "amount": "Amount",
+      "open": "Open label",
+      "refresh": "Refresh",
+      "empty": "No matching labels found.",
+      "error": "Unable to load labels. Please try again.",
+      "total": "{count} labels"
+    },
     "orderReport": {
       "title": "Order Report",
       "exportReport": "Export Report",
@@ -4162,6 +4194,7 @@
       }
     },
     "sidebar": {
+      "labels": "Purchased Labels",
       "dashboard": "Dashboard",
       "common": {
         "category": "Category",

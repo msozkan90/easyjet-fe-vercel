@@ -601,6 +601,38 @@
         "noData": "Veri bulunamadı"
       }
     },
+    "labels": {
+      "title": "Satın Alınan Etiketler",
+      "description": "Kargo etiketlerini inceleyin ve gönderilerinizi takip edin.",
+      "standard": "Standart siparişler",
+      "transfer": "Transfer siparişleri",
+      "search": "Sipariş no, takip no veya müşteri",
+      "status": "Etiket durumu",
+      "active": "Aktif",
+      "file": "Dosya",
+      "ready": "Hazır",
+      "waiting": "Beklemede",
+      "unavailable": "Kullanılamıyor",
+      "min": "En az",
+      "max": "En çok",
+      "filePending": "Dosya bekleniyor",
+      "pending": "Beklemede",
+      "blocked": "Engellendi",
+      "inactive": "Pasif",
+      "voided": "İptal edildi",
+      "date": "Satın alma tarihi",
+      "order": "Sipariş no",
+      "orderStatus": "Sipariş Durumu",
+      "customer": "Müşteri",
+      "shipping": "Kargo hizmeti",
+      "tracking": "Takip numarası",
+      "amount": "Tutar",
+      "open": "Etiketi aç",
+      "refresh": "Yenile",
+      "empty": "Eşleşen etiket bulunamadı.",
+      "error": "Etiketler yüklenemedi. Lütfen tekrar deneyin.",
+      "total": "{count} etiket"
+    },
     "orderReport": {
       "title": "Sipariş Raporu",
       "exportReport": "Raporu Dışa Aktar",
@@ -3942,6 +3974,7 @@
       }
     },
     "sidebar": {
+      "labels": "Satın Alınan Etiketler",
       "dashboard": "Kontrol Paneli",
       "common": {
         "category": "Kategori",

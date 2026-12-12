@@ -1099,6 +1099,15 @@ export default function Sidebar({ collapsed, variant = "sider", onNavigate }) {
             : []),
         ]
       : []),
+    ...(isCompanyAdmin || isCustomerAdmin
+      ? [
+          {
+            key: "labels",
+            icon: <TagsOutlined />,
+            label: <Link href="/dashboard/labels">{tSidebar("labels")}</Link>,
+          },
+        ]
+      : []),
     ...(showPartnerOrdersMenu || showCompanyOrdersMenu
       ? [
           {
