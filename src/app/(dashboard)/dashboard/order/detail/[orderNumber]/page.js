@@ -28,6 +28,7 @@ import RequireRole from "@/components/common/Access/RequireRole";
 import { GuardedPreviewImage } from "@/components/common/media/ImagePreviewGate";
 import { OrdersAPI, ProductPositionsAPI } from "@/utils/api";
 import { useParams } from "next/navigation";
+import { decodeOrderNumberParam } from "@/utils/orderDetailRoute.mjs";
 import { useTranslations } from "@/i18n/use-translations";
 import { resolveTrackingUrl } from "@/utils/trackingUrl";
 import { useSelector } from "react-redux";
@@ -787,7 +788,7 @@ export default function OrderDetailPage() {
   const tCommonActions = useTranslations("common.actions");
   const user = useSelector((state) => state.auth.user);
   const params = useParams();
-  const orderNumber = params?.orderNumber;
+  const orderNumber = decodeOrderNumberParam(params?.orderNumber);
   const canRecordScrap = hasAnyRole(user, ["companyadmin"]);
   const canViewAuditTimeline = hasAnyRole(user, [
     "companyadmin",

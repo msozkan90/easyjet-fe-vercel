@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import moment from "moment";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { decodeOrderNumberParam } from "@/utils/orderDetailRoute.mjs";
 import { useSelector } from "react-redux";
 import {
   Alert,
@@ -111,10 +112,7 @@ export default function TransferOrderDetailPage() {
   const tRefundRemake = useTranslations("dashboard.refundRemake");
   const user = useSelector((state) => state.auth.user);
   const params = useParams();
-  const orderNumber = useMemo(
-    () => String(params?.orderNumber || ""),
-    [params],
-  );
+  const orderNumber = decodeOrderNumberParam(params?.orderNumber);
 
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState(null);
