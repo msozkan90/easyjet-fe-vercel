@@ -439,7 +439,7 @@ export default function PendingOrdersPage() {
             !hasDesignImage &&
             Boolean(rowId);
           const detailHref = canViewDetail
-            ? `/dashboard/order/detail/${orderNumber}`
+            ? `/dashboard/order/detail/${encodeURIComponent(orderNumber)}`
             : "";
           const showShippingRatesAction =
             record?.status === "newOrder" && shouldShowShippingRates(record);

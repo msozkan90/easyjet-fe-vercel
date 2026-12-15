@@ -36,6 +36,7 @@ import GroupedOrderItemDesignPreview, {
   PositionDesignCard,
 } from "@/components/orders/OrderItemDesignPreview";
 import PageHeader from "@/components/ui/PageHeader";
+import RemakeOrderLinks from "@/components/orders/detail/RemakeOrderLinks";
 import StatusTag from "@/components/ui/StatusTag";
 import {
   AddressCard,
@@ -1677,6 +1678,10 @@ export default function OrderDetailPage() {
                   ]}
                 />
               }
+            />
+            <RemakeOrderLinks
+              links={orderDetail.remake_links}
+              detailPath="/dashboard/order/detail"
             />
             {progressStep !== null ? (
               <div className="rounded-xl border border-line px-5 py-4">

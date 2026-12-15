@@ -66,7 +66,7 @@ export default function AffiliatedOrdersStatusListPage({
               <Tooltip title={t("actions.viewDetail")}>
                 <Button
                   icon={<FileSearchOutlined />}
-                  href={`/dashboard/order/detail/${orderNumber}`}
+                  href={`/dashboard/order/detail/${encodeURIComponent(orderNumber)}`}
                 />
               </Tooltip>
             ) : null}

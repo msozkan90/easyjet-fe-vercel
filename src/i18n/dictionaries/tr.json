@@ -167,6 +167,10 @@
     }
   },
   "dashboard": {
+    "remakeOrderLinks": {
+      "source": "Ana sipariş #{orderNumber}",
+      "remake": "Yeniden üretim #{orderNumber}"
+    },
     "customerGroups": {
       "customerOrPartnerFilter": "Müşteri, müşteri grubu veya partner",
       "title": "Müşteri grupları",
@@ -3486,8 +3490,7 @@
           "notFound": "Transfer siparişi bulunamadı.",
           "noUploadedDesigns": "Yüklenmiş tasarım bulunamadı.",
           "poolIncomplete": "Pool eksik: kaynak pool siparişinde hâlâ {count} bekleyen kalem var.",
-          "noLabel": "Henüz kargo etiketi yok.",
-          "remakeOf": "#{orderNumber} siparişinin yeniden üretimi."
+          "noLabel": "Henüz kargo etiketi yok."
         },
         "checklistRequired": "Lütfen kargo kontrol listesini tamamlayın.",
         "breadcrumb": "Transfer siparişleri"

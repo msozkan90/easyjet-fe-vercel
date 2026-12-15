@@ -167,6 +167,10 @@
     }
   },
   "dashboard": {
+    "remakeOrderLinks": {
+      "source": "Original order #{orderNumber}",
+      "remake": "Remake order #{orderNumber}"
+    },
     "customerGroups": {
       "customerOrPartnerFilter": "Customer, customer group or partner",
       "title": "Customer groups",
@@ -3706,8 +3710,7 @@
           "notFound": "Transfer order not found",
           "noUploadedDesigns": "No uploaded designs",
           "poolIncomplete": "Pool incomplete: {count} items are still pending in the source pool order.",
-          "noLabel": "No shipping label yet.",
-          "remakeOf": "Remake of order #{orderNumber}."
+          "noLabel": "No shipping label yet."
         },
         "checklistRequired": "Please complete the shipping checklist.",
         "breadcrumb": "Transfer orders"

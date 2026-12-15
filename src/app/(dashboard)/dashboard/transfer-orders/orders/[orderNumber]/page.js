@@ -41,6 +41,7 @@ import { useTranslations } from "@/i18n/use-translations";
 import { hasAnyRole } from "@/utils/rbac";
 import StatusTag from "@/components/ui/StatusTag";
 import PageHeader from "@/components/ui/PageHeader";
+import RemakeOrderLinks from "@/components/orders/detail/RemakeOrderLinks";
 import { MetaChip, YesNoCell } from "@/components/ui/TableCells";
 import { formatAmount, formatCurrency } from "@/utils/formatMoney";
 
@@ -917,8 +918,6 @@ export default function TransferOrderDetailPage() {
       : []),
   ];
 
-  const sourceOrderNumber = remakeContext?.source_order?.order_number;
-
   return (
     <RequireRole
       anyOfRoles={[
@@ -970,15 +969,10 @@ export default function TransferOrderDetailPage() {
             />
           }
         />
-        {showRemakeTab && sourceOrderNumber ? (
-          <Alert
-            type="info"
-            showIcon
-            message={tDetail("messages.remakeOf", {
-              orderNumber: sourceOrderNumber,
-            })}
-          />
-        ) : null}
+        <RemakeOrderLinks
+          links={detail?.remake_links}
+          detailPath="/dashboard/transfer-orders/orders"
+        />
         {progressStep !== null ? (
           <div className="rounded-xl border border-line px-5 py-4">
             <Steps

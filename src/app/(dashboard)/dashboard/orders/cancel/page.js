@@ -502,7 +502,7 @@ export default function CancelOrdersPage() {
             record?.order?.order_number || record?.order_number;
           const canViewDetail = !record?.__isChild && Boolean(orderNumber);
           const detailHref = canViewDetail
-            ? `/dashboard/order/detail/${orderNumber}`
+            ? `/dashboard/order/detail/${encodeURIComponent(orderNumber)}`
             : "";
           return (
             <Space>
