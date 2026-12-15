@@ -25,7 +25,8 @@ import RequireRole from "@/components/common/Access/RequireRole";
 import ShippingRatesModal from "@/components/modals/ShippingRatesModal";
 import AddressEditorModal from "@/components/modals/AddressEditorModal";
 import { SelectFilterDropdown } from "@/components/common/table/CrudTable";
-import { useCustomerFilterOptions } from "@/hooks/useCustomerFilterOptions";
+import CustomerEntityFilter from "@/components/reports/CustomerEntityFilter";
+import { getCustomerEntityIds } from "@/components/reports/reportHelpers";
 import TextColumnFilter from "@/components/reports/TextColumnFilter";
 import StatusTag from "@/components/ui/StatusTag";
 import PageHeader from "@/components/ui/PageHeader";
@@ -161,15 +162,11 @@ function PurchasedLabels({ company, initialKind, showTransfer }) {
   const actions = useTranslations("common.actions");
   const t = useTranslations("dashboard.labels");
   const orderStatusText = useTranslations("dashboard.orders.status.values");
-  const { options: customers, loading: customersLoading } =
-    useCustomerFilterOptions({
-      enabled: company,
-      includePartnerCustomers: true,
-    });
   const [query, setQuery] = useState({
     kind: initialKind,
     page: 1,
     pageSize: 20,
+    entities: [],
   });
   const [result, setResult] = useState(null);
   const [replacing, setReplacing] = useState(null);
@@ -288,7 +285,8 @@ function PurchasedLabels({ company, initialKind, showTransfer }) {
 
   useEffect(() => {
     let cancelled = false;
-    OrdersAPI.purchasedLabels(query)
+    const { entities, ...filters } = query;
+    OrdersAPI.purchasedLabels({ ...filters, ...getCustomerEntityIds(entities) })
       .then((response) => {
         if (!cancelled) setResult({ query, ...normalizeListAndMeta(response) });
       })
@@ -304,6 +302,16 @@ function PurchasedLabels({ company, initialKind, showTransfer }) {
     query.kind === "transfer"
       ? "/dashboard/transfer-orders/orders/"
       : "/dashboard/order/detail/";
+  const sortableColumn = (key) => ({
+    key,
+    sorter: true,
+    sortOrder:
+      (query.sort ?? "date") === key
+        ? query.direction === "asc"
+          ? "ascend"
+          : "descend"
+        : null,
+  });
   const column = (key, values) => {
     const range =
       key === "amount"
@@ -317,14 +325,7 @@ function PurchasedLabels({ company, initialKind, showTransfer }) {
         : null
       : query[key];
     return {
-      key,
-      sorter: true,
-      sortOrder:
-        (query.sort ?? "date") === key
-          ? query.direction === "asc"
-            ? "ascend"
-            : "descend"
-          : null,
+      ...sortableColumn(key),
       filteredValue: value ? [value] : null,
       ...(values
         ? {
@@ -349,7 +350,7 @@ function PurchasedLabels({ company, initialKind, showTransfer }) {
     };
   };
 
-  const multiColumn = (key, options, selected, loading = false) => ({
+  const multiColumn = (key, options, selected) => ({
     ...column(key),
     filteredValue: selected?.length ? selected : null,
     filterDropdown: (props) => (
@@ -357,7 +358,6 @@ function PurchasedLabels({ company, initialKind, showTransfer }) {
         {...props}
         multiple
         width={300}
-        loading={loading}
         placeholder={t(key)}
         options={options}
         labels={{
@@ -385,7 +385,6 @@ function PurchasedLabels({ company, initialKind, showTransfer }) {
       orderStatus: filters.orderStatus?.length
         ? filters.orderStatus
         : undefined,
-      customerIds: filters.customer?.length ? filters.customer : undefined,
       shipping: filters.shipping?.[0],
       tracking: filters.tracking?.[0],
       status: filters.status?.[0],
@@ -443,14 +442,7 @@ function PurchasedLabels({ company, initialKind, showTransfer }) {
     ...(company
       ? [
           {
-            ...multiColumn(
-              "customer",
-              customers
-                .filter((option) => option.type === "customer")
-                .map(({ id, label }) => ({ value: id, label })),
-              query.customerIds,
-              customersLoading,
-            ),
+            ...sortableColumn("customer"),
             title: t("customer"),
             dataIndex: ["order", "customer", "name"],
           },
@@ -590,6 +582,13 @@ function PurchasedLabels({ company, initialKind, showTransfer }) {
           />
         )}
         <Space wrap className="mb-4">
+          {company && (
+            <CustomerEntityFilter
+              value={query.entities}
+              onChange={(entities) => changeFilters({ entities })}
+              style={{ width: 320, maxWidth: "75vw" }}
+            />
+          )}
           <Input.Search
             allowClear
             maxLength={150}

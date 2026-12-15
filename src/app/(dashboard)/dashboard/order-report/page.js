@@ -1,6 +1,5 @@
 "use client";
 
-import { useCustomerFilterOptions } from "@/hooks/useCustomerFilterOptions";
 import {
   startTransition,
   useCallback,
@@ -24,7 +23,6 @@ import {
   Space,
   Statistic,
   Table,
-  Tag,
   Typography,
 } from "antd";
 import {
@@ -37,11 +35,10 @@ import { useSelector } from "react-redux";
 import {
   CategoriesAPI,
   OrdersAPI,
-  PartnersAPI,
 } from "@/utils/api";
-import { normalizeListAndMeta } from "@/utils/normalizeListAndMeta";
 import { useLocaleInfo, useTranslations } from "@/i18n/use-translations";
 import { getBlobErrorMessage, saveBlobAsFile } from "@/utils/apiHelpers";
+import CustomerEntityFilter from "@/components/reports/CustomerEntityFilter";
 import ReportExportButton from "@/components/reports/ReportExportButton";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
@@ -51,10 +48,10 @@ import { useProductVariantFilterOptions } from "@/hooks/useProductVariantFilterO
 import { resetProductVariantFilters } from "@/utils/productVariantFilters.mjs";
 import TextColumnFilter from "@/components/reports/TextColumnFilter";
 import {
-  ALL_ENTITIES_VALUE,
   createDefaultRange,
   extractPayload,
   formatCount,
+  getCustomerEntityIds,
   getTextValue,
   isTransferCategory,
   normalizeCategoryList,
@@ -93,24 +90,14 @@ const createDefaultFilters = () => ({
 
 const formatMoney = (value) => formatMoneyShared(Number(value || 0));
 
-const buildReportPayload = (filters, entityOptionsMap) => {
+const buildReportPayload = (filters) => {
   const [from, to] = filters?.date_range || [];
-  const selectedEntities = (filters?.entity_ids || [])
-    .map((value) => entityOptionsMap.get(value))
-    .filter(Boolean);
-
-  const customer_ids = selectedEntities
-    .filter((entity) => entity.type === "customer")
-    .map((entity) => entity.id);
-  const customer_group_ids = selectedEntities.filter((entity) => entity.type === "customer_group").map((entity) => entity.id);
-  const partner_ids = selectedEntities
-    .filter((entity) => entity.type === "partner")
-    .map((entity) => entity.id);
+  const { customerIds, customerGroupIds, partnerIds } = getCustomerEntityIds(filters?.entity_ids);
 
   return {
-    customer_ids: customer_ids.length ? customer_ids : undefined,
-    customer_group_ids: customer_group_ids.length ? customer_group_ids : undefined,
-    partner_ids: partner_ids.length ? partner_ids : undefined,
+    customer_ids: customerIds,
+    customer_group_ids: customerGroupIds,
+    partner_ids: partnerIds,
     category_id: filters?.category_id || undefined,
     sub_category_id: filters?.sub_category_id || undefined,
     order_status:
@@ -127,6 +114,7 @@ export default function OrderReportPage() {
   const isCustomerAdmin = user?.roles?.includes("customeradmin");
   const { message } = AntdApp.useApp();
   const t = useTranslations("dashboard.orderReport");
+  const tGroups = useTranslations("dashboard.customerGroups");
   const tOrders = useTranslations("dashboard.orders");
   const tActions = useTranslations("common.actions");
   const { locale } = useLocaleInfo();
@@ -147,7 +135,6 @@ export default function OrderReportPage() {
   const [exportLoading, setExportLoading] = useState(false);
   const reportRequest = useRef(0);
   const [filterOptionsLoading, setFilterOptionsLoading] = useState(true);
-  const [partners, setPartners] = useState([]);
   const [categories, setCategories] = useState([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -159,19 +146,10 @@ export default function OrderReportPage() {
   });
   const deferredDailyRows = useDeferredValue(reportData.daily_rows);
 
-  const { options: customerOptions, loading: customerOptionsLoading } = useCustomerFilterOptions({
-    enabled: !isCustomerAdmin,
-  });
-
   const loadFilterOptions = useCallback(async () => {
     setFilterOptionsLoading(true);
     try {
-      const [partnersResp, categoriesResp] = await Promise.all([
-        isCustomerAdmin ? null : PartnersAPI.list({ pagination: { page: 1, pageSize: 500 } }),
-        CategoriesAPI.listWithSubCategories(),
-      ]);
-
-      setPartners(normalizeListAndMeta(partnersResp).list);
+      const categoriesResp = await CategoriesAPI.listWithSubCategories();
       setCategories(
         normalizeCategoryList(categoriesResp).filter(
           (category) => !isTransferCategory(category),
@@ -184,38 +162,14 @@ export default function OrderReportPage() {
     } finally {
       setFilterOptionsLoading(false);
     }
-  }, [isCustomerAdmin, message, t]);
-
-  const entityOptions = useMemo(() => {
-    const partnerRows = partners.map((partner) => ({
-      value: `partner:${partner.id}`,
-      id: partner.id,
-      type: "partner",
-      label: partner.name || partner.id,
-      searchText: `${partner.name || ""} partner`,
-    }));
-
-    const customerRows = customerOptions.map((option) => ({
-      ...option,
-      searchText: option.label,
-    }));
-
-    return [...partnerRows, ...customerRows].sort((left, right) =>
-      left.label.localeCompare(right.label, undefined, { sensitivity: "base" }),
-    );
-  }, [customerOptions, partners]);
-
-  const entityOptionsMap = useMemo(
-    () => new Map(entityOptions.map((option) => [option.value, option])),
-    [entityOptions],
-  );
+  }, [message, t]);
 
   const fetchReport = useCallback(
     async (nextFilters) => {
       const request = ++reportRequest.current;
       setLoading(true);
       try {
-        const payload = buildReportPayload(nextFilters, entityOptionsMap);
+        const payload = buildReportPayload(nextFilters);
         const response = await OrdersAPI.report(payload);
         if (request === reportRequest.current) startTransition(() => {
           setReportData(extractPayload(response));
@@ -229,7 +183,7 @@ export default function OrderReportPage() {
         if (request === reportRequest.current) setLoading(false);
       }
     },
-    [entityOptionsMap, message, t],
+    [message, t],
   );
 
   useEffect(() => {
@@ -277,33 +231,6 @@ export default function OrderReportPage() {
     [tOrders],
   );
 
-  const entitySelectOptions = useMemo(
-    () => [
-      {
-        value: ALL_ENTITIES_VALUE,
-        label: (
-          <Space size={8}>
-            <Text strong>{t("filters.selectAllEntities")}</Text>
-          </Space>
-        ),
-        searchText: t("filters.selectAllEntities"),
-      },
-      ...entityOptions.map((option) => ({
-        value: option.value,
-        label: (
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-            <span>{option.label}</span>
-            <Tag color={option.type === "customer" ? "blue" : "gold"}>
-              {t(`filters.entityTypes.${option.type}`)}
-            </Tag>
-          </div>
-        ),
-        searchText: option.searchText,
-      })),
-    ],
-    [entityOptions, t],
-  );
-
   const handleFilterChange = useCallback((key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value || undefined }));
   }, []);
@@ -315,24 +242,6 @@ export default function OrderReportPage() {
       sub_category_id: undefined,
     }));
   }, []);
-
-  const handleEntityChange = useCallback(
-    (value) => {
-      const nextValues = Array.isArray(value) ? value : [];
-      if (nextValues.includes(ALL_ENTITIES_VALUE)) {
-        setFilters((prev) => ({
-          ...prev,
-          entity_ids:
-            prev.entity_ids.length === entityOptions.length
-              ? []
-              : entityOptions.map((option) => option.value),
-        }));
-        return;
-      }
-      setFilters((prev) => ({ ...prev, entity_ids: nextValues }));
-    },
-    [entityOptions],
-  );
 
   const handleDateRangeChange = useCallback((value) => {
     setFilters((prev) => ({ ...prev, date_range: value || [] }));
@@ -746,22 +655,11 @@ export default function OrderReportPage() {
         >
           <Row gutter={[16, 16]}>
             {!isCustomerAdmin && <Col xs={24} lg={8}>
-              <Text strong>{t("filters.entities")}</Text>
-              <Select
-                allowClear
-                showSearch
-                mode="multiple"
+              <Text strong>{tGroups("customerOrPartnerFilter")}</Text>
+              <CustomerEntityFilter
                 value={filters.entity_ids}
-                onChange={handleEntityChange}
-                options={entitySelectOptions}
-                loading={filterOptionsLoading || customerOptionsLoading}
-                placeholder={t("filters.entitiesPlaceholder")}
+                onChange={(entity_ids) => setFilters((prev) => ({ ...prev, entity_ids }))}
                 style={{ width: "100%", marginTop: 8 }}
-                optionFilterProp="searchText"
-                maxTagCount="responsive"
-                filterOption={(input, option) =>
-                  getTextValue(option?.searchText).includes(getTextValue(input))
-                }
               />
             </Col>}
             <Col xs={24} md={12} lg={5}>
