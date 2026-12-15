@@ -714,7 +714,7 @@ export default function OrdersStatusListPage({
                 if (!orderNumber) {
                   return t("common.none");
                 }
-                const detailHref = `/dashboard/order/detail/${orderNumber}`;
+                const detailHref = `/dashboard/order/detail/${encodeURIComponent(orderNumber)}`;
                 return (
                   <Tooltip title={t("actions.viewDetail")}>
                     <Button icon={<FileSearchOutlined />} href={detailHref} />

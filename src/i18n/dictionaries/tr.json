@@ -167,6 +167,10 @@
     }
   },
   "dashboard": {
+    "remakeOrderLinks": {
+      "source": "Ana sipariş #{orderNumber}",
+      "remake": "Yeniden üretim #{orderNumber}"
+    },
     "customerGroups": {
       "customerOrPartnerFilter": "Müşteri, müşteri grubu veya partner",
       "title": "Müşteri grupları",
@@ -600,6 +604,53 @@
       "table": {
         "noData": "Veri bulunamadı"
       }
+    },
+    "labels": {
+      "title": "Satın Alınan Etiketler",
+      "description": "Kargo etiketlerini inceleyin ve gönderilerinizi takip edin.",
+      "standard": "Standart siparişler",
+      "transfer": "Transfer siparişleri",
+      "search": "Sipariş no, takip no veya müşteri",
+      "status": "Etiket durumu",
+      "active": "Aktif",
+      "file": "Dosya",
+      "ready": "Hazır",
+      "waiting": "Beklemede",
+      "unavailable": "Kullanılamıyor",
+      "min": "En az",
+      "max": "En çok",
+      "filePending": "Dosya bekleniyor",
+      "pending": "Beklemede",
+      "blocked": "Engellendi",
+      "inactive": "Pasif",
+      "voided": "İptal edildi",
+      "date": "Satın alma tarihi",
+      "order": "Sipariş no",
+      "orderStatus": "Sipariş Durumu",
+      "customer": "Müşteri",
+      "shipping": "Kargo hizmeti",
+      "tracking": "Takip numarası",
+      "amount": "Tutar",
+      "open": "Etiketi aç",
+      "refresh": "Yenile",
+      "empty": "Eşleşen etiket bulunamadı.",
+      "error": "Etiketler yüklenemedi. Lütfen tekrar deneyin.",
+      "total": "{count} etiket",
+      "replace": {
+        "action": "Void et ve yeni label al",
+        "loadError": "Bu label'ın siparişi yüklenemedi.",
+        "voidStatus": {
+          "pending": "Void bekliyor",
+          "retry": "Void yeniden deneniyor",
+          "manual_review": "Void başarısız"
+        },
+        "voidStatusHelp": {
+          "pending": "Bu label değiştirildi ve void ediliyor.",
+          "retry": "Bu label değiştirildi; void işlemi başarısız oldu ve otomatik olarak yeniden deneniyor.",
+          "manual_review": "Bu label değiştirildi ancak birkaç denemeye rağmen void edilemedi. Destek ile iletişime geçin."
+        }
+      },
+      "actionsColumn": "İşlemler"
     },
     "orderReport": {
       "title": "Sipariş Raporu",
@@ -3254,6 +3305,28 @@
         "errors": {
           "mustRefreshRates": "Fiyatlar güncel değil. Lütfen göndermeden önce yenileyin.",
           "weightRequired": "Yalnızca bir ağırlık değeri girin: lb veya oz."
+        },
+        "replacement": {
+          "title": "Label'ı void et ve yeni label al",
+          "submit": "Yeni label al ve eskisini void et",
+          "confirmTitle": "Yeni label alınıp mevcut label void edilsin mi?",
+          "confirmDescription": {
+            "company": "Yeni label company'ye yansıtılır, void edilen label'ın ücreti customer'a iade edilmez.",
+            "customer": "Yeni label customer'dan kesilir. Void edilen label'ın ücreti, kargo void'i onaylayınca customer'a iade edilir."
+          },
+          "confirmOk": "Satın al ve void et",
+          "success": "Yeni label alındı ve eski label void edildi.",
+          "voidPending": "Yeni label alındı. Eski label henüz void edilemedi; inactive durumda ve void otomatik olarak yeniden denenecek.",
+          "oldLabel": "Mevcut label",
+          "responsible": {
+            "title": "Sorumlu taraf",
+            "subtitle": "Yeni label'ı almadan önce ücreti kimin ödeyeceğini seçin.",
+            "placeholder": "Sorumlu tarafı seçin",
+            "company": "Company",
+            "customer": "Customer",
+            "companyHelp": "Void edilen label'ın ücreti customer'a iade edilmez. Yeni label company'ye yansıtılır (yalnızca EasyJet veya company ShipStation).",
+            "customerHelp": "Yeni label customer'dan kesilir. Void edilen label'ın ücreti, kargo void'i onaylayınca customer'a iade edilir."
+          }
         }
       },
       "workerPrinter": {
@@ -3417,8 +3490,7 @@
           "notFound": "Transfer siparişi bulunamadı.",
           "noUploadedDesigns": "Yüklenmiş tasarım bulunamadı.",
           "poolIncomplete": "Pool eksik: kaynak pool siparişinde hâlâ {count} bekleyen kalem var.",
-          "noLabel": "Henüz kargo etiketi yok.",
-          "remakeOf": "#{orderNumber} siparişinin yeniden üretimi."
+          "noLabel": "Henüz kargo etiketi yok."
         },
         "checklistRequired": "Lütfen kargo kontrol listesini tamamlayın.",
         "breadcrumb": "Transfer siparişleri"
@@ -3942,6 +4014,7 @@
       }
     },
     "sidebar": {
+      "labels": "Satın Alınan Etiketler",
       "dashboard": "Kontrol Paneli",
       "common": {
         "category": "Kategori",

@@ -932,7 +932,7 @@ export default function TransferOrdersStatusListPage({
                         <Button
                           size="small"
                           icon={<FileSearchOutlined />}
-                          href={`/dashboard/transfer-orders/orders/${orderNumber}`}
+                          href={`/dashboard/transfer-orders/orders/${encodeURIComponent(orderNumber)}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={t("actions.viewDetail")}

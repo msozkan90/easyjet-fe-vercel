@@ -87,7 +87,7 @@ export default function CategoryViewOrderPage({ params }) {
                 <Tooltip title={tDesignFlaws("actions.detail")}>
                   <Button
                     icon={<FileSearchOutlined />}
-                    href={`/dashboard/order/detail/${orderNumber}`}
+                    href={`/dashboard/order/detail/${encodeURIComponent(orderNumber)}`}
                   />
                 </Tooltip>
               ) : null}

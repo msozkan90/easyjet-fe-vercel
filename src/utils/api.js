@@ -195,6 +195,10 @@ export const OrdersAPI = {
   //order Details
   details: (id) => api.get(`/orders/items/${id}`),
   orderDetail: (orderNumber) => api.get(`/orders/${encodeURIComponent(orderNumber)}`),
+  purchasedLabels: (payload) => api.post("/orders/labels/list", payload),
+  replacePurchasedLabel: (data) => api.post("/orders/labels/replace", data),
+  updateReplacementLabelAddress: (data) =>
+    api.put("/orders/labels/replace/address", data),
   report: (payload) => api.post("/orders/report", payload),
   reportDayDetail: (payload) => api.post("/orders/report/day-detail", payload),
   reportExport: (payload) => fetchBlobFilePost('/orders/report/export', {

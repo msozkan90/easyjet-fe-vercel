@@ -148,7 +148,7 @@ export default function NormalProductionUrgencyDashboard() {
           return orderNumber ? (
             <Button
               icon={<FileSearchOutlined />}
-              href={`/dashboard/order/detail/${orderNumber}`}
+              href={`/dashboard/order/detail/${encodeURIComponent(orderNumber)}`}
               aria-label={t("table.viewDetail")}
             />
           ) : "—";

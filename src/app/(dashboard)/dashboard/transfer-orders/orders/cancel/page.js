@@ -171,7 +171,7 @@ export default function CancelTransferOrdersPage() {
                   label: t("actions.viewDetail"),
                   disabled: !orderNumber,
                   href: orderNumber
-                    ? `/dashboard/transfer-orders/orders/${orderNumber}`
+                    ? `/dashboard/transfer-orders/orders/${encodeURIComponent(orderNumber)}`
                     : undefined,
                   target: "_blank",
                 },

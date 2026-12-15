@@ -82,7 +82,7 @@ export default function DesignFlawItemsPage({ categoryId, subCategoryId }) {
             <Tooltip title={t("actions.detail")}>
               <Button
                 icon={<FileSearchOutlined />}
-                href={`/dashboard/order/detail/${orderNumber}`}
+                href={`/dashboard/order/detail/${encodeURIComponent(orderNumber)}`}
               />
             </Tooltip>
           ) : null;

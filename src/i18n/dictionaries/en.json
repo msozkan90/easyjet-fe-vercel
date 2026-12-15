@@ -167,6 +167,10 @@
     }
   },
   "dashboard": {
+    "remakeOrderLinks": {
+      "source": "Original order #{orderNumber}",
+      "remake": "Remake order #{orderNumber}"
+    },
     "customerGroups": {
       "customerOrPartnerFilter": "Customer, customer group or partner",
       "title": "Customer groups",
@@ -600,6 +604,53 @@
       "table": {
         "noData": "No data"
       }
+    },
+    "labels": {
+      "title": "Purchased Labels",
+      "description": "Review shipping labels and track your shipments.",
+      "standard": "Standard orders",
+      "transfer": "Transfer orders",
+      "search": "Order number, tracking number or customer",
+      "status": "Label status",
+      "active": "Active",
+      "file": "File",
+      "ready": "Ready",
+      "waiting": "Waiting",
+      "unavailable": "Unavailable",
+      "min": "Minimum",
+      "max": "Maximum",
+      "filePending": "File pending",
+      "pending": "Pending",
+      "blocked": "Blocked",
+      "inactive": "Inactive",
+      "voided": "Voided",
+      "date": "Purchase date",
+      "order": "Order number",
+      "orderStatus": "Order Status",
+      "customer": "Customer",
+      "shipping": "Shipping service",
+      "tracking": "Tracking number",
+      "amount": "Amount",
+      "open": "Open label",
+      "refresh": "Refresh",
+      "empty": "No matching labels found.",
+      "error": "Unable to load labels. Please try again.",
+      "total": "{count} labels",
+      "replace": {
+        "action": "Void & purchase a new label",
+        "loadError": "Could not load the order for this label.",
+        "voidStatus": {
+          "pending": "Void pending",
+          "retry": "Void retrying",
+          "manual_review": "Void failed"
+        },
+        "voidStatusHelp": {
+          "pending": "This label was replaced and is being voided.",
+          "retry": "This label was replaced; voiding it failed and is retried automatically.",
+          "manual_review": "This label was replaced but could not be voided after several attempts. Contact support."
+        }
+      },
+      "actionsColumn": "Actions"
     },
     "orderReport": {
       "title": "Order Report",
@@ -3474,6 +3525,28 @@
         "errors": {
           "mustRefreshRates": "Rates are outdated. Please refresh before sending.",
           "weightRequired": "Enter exactly one weight value: pounds or ounces."
+        },
+        "replacement": {
+          "title": "Void label and purchase a new one",
+          "submit": "Purchase new label & void old",
+          "confirmTitle": "Purchase a new label and void the current one?",
+          "confirmDescription": {
+            "company": "The new label is charged to the company and the voided label is not refunded to the customer.",
+            "customer": "The new label is charged to the customer. The voided label is refunded once the carrier confirms the void."
+          },
+          "confirmOk": "Purchase & void",
+          "success": "New label purchased and the old label was voided.",
+          "voidPending": "New label purchased. The old label could not be voided yet; it is inactive and the void will be retried automatically.",
+          "oldLabel": "Current label",
+          "responsible": {
+            "title": "Responsible entity",
+            "subtitle": "Choose who pays for the new label before purchasing it.",
+            "placeholder": "Select the responsible entity",
+            "company": "Company",
+            "customer": "Customer",
+            "companyHelp": "The voided label is not refunded to the customer. The new label is charged to the company (EasyJet or company ShipStation only).",
+            "customerHelp": "The new label is charged to the customer. The voided label is refunded to the customer once the carrier confirms the void."
+          }
         }
       },
       "workerPrinter": {
@@ -3637,8 +3710,7 @@
           "notFound": "Transfer order not found",
           "noUploadedDesigns": "No uploaded designs",
           "poolIncomplete": "Pool incomplete: {count} items are still pending in the source pool order.",
-          "noLabel": "No shipping label yet.",
-          "remakeOf": "Remake of order #{orderNumber}."
+          "noLabel": "No shipping label yet."
         },
         "checklistRequired": "Please complete the shipping checklist.",
         "breadcrumb": "Transfer orders"
@@ -4162,6 +4234,7 @@
       }
     },
     "sidebar": {
+      "labels": "Purchased Labels",
       "dashboard": "Dashboard",
       "common": {
         "category": "Category",

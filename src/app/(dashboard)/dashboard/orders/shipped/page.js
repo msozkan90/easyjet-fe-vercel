@@ -137,7 +137,7 @@ export default function ShippedOrdersPage() {
                   icon={<FileSearchOutlined />}
                   disabled={!orderNumber}
                   href={
-                    orderNumber ? `/dashboard/order/detail/${orderNumber}` : undefined
+                    orderNumber ? `/dashboard/order/detail/${encodeURIComponent(orderNumber)}` : undefined
                   }
                 />
               </Tooltip>
