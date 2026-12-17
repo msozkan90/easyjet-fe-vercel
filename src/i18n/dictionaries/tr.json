@@ -698,7 +698,8 @@
         "orderCount": "Sipariş Sayısı",
         "itemQuantity": "Ürün Adedi",
         "revenue": "Toplam Tutar",
-        "actions": "İşlemler"
+        "actions": "İşlemler",
+        "showTotal": "Toplamı Göster"
       },
       "detailTable": {
         "product": "Ürün",
@@ -709,6 +710,7 @@
       },
       "drawer": {
         "title": "{date} Detayı",
+        "totalTitle": "Toplam Detay: {from} - {to}",
         "fallbackTitle": "Gün Detayı",
         "totalOrders": "Sipariş Sayısı",
         "totalItems": "Ürün Adedi",

@@ -27,6 +27,7 @@ import {
 } from "antd";
 import {
   EyeOutlined,
+  FunctionOutlined,
   ReloadOutlined,
   SearchOutlined,
 } from "@ant-design/icons";
@@ -270,15 +271,17 @@ export default function OrderReportPage() {
     }
   }, [appliedPayload, locale, message, t]);
 
+  // With a record: that day's detail. Without: the same breakdown over the whole applied range.
   const handleOpenDetail = useCallback(
     async (record) => {
       setDetailFilters({ product: [], size: [], color: [] });
+      setDetailData(null);
       setDrawerOpen(true);
       setDetailLoading(true);
       try {
         const response = await OrdersAPI.reportDayDetail({
           ...appliedPayload,
-          date: record.date,
+          ...(record?.date ? { date: record.date } : {}),
         });
         startTransition(() => {
           setDetailData(extractPayload(response));
@@ -722,7 +725,15 @@ export default function OrderReportPage() {
         <Card
           title={t("table.title")}
           variant="borderless"
-          
+          extra={
+            <Button
+              icon={<FunctionOutlined />}
+              onClick={() => handleOpenDetail(null)}
+              disabled={!appliedPayload || loading || !deferredDailyRows?.length}
+            >
+              {t("table.showTotal")}
+            </Button>
+          }
         >
           <Table
             rowKey="date"
@@ -741,7 +752,12 @@ export default function OrderReportPage() {
           title={
             detailData?.date
               ? t("drawer.title", { date: dayjs(detailData.date).format("DD/MM/YYYY") })
-              : t("drawer.fallbackTitle")
+              : detailData?.applied_range
+                ? t("drawer.totalTitle", {
+                    from: dayjs(detailData.applied_range.date_from).format("DD/MM/YYYY"),
+                    to: dayjs(detailData.applied_range.date_to).format("DD/MM/YYYY"),
+                  })
+                : t("drawer.fallbackTitle")
           }
           width={860}
           open={drawerOpen}

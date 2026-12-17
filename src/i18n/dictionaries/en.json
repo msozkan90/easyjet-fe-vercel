@@ -698,7 +698,8 @@
         "orderCount": "Order Count",
         "itemQuantity": "Item Quantity",
         "revenue": "Total Amount",
-        "actions": "Actions"
+        "actions": "Actions",
+        "showTotal": "Show Total"
       },
       "detailTable": {
         "product": "Product",
@@ -709,6 +710,7 @@
       },
       "drawer": {
         "title": "{date} Detail",
+        "totalTitle": "Total Detail: {from} - {to}",
         "fallbackTitle": "Day Detail",
         "totalOrders": "Order Count",
         "totalItems": "Item Quantity",
