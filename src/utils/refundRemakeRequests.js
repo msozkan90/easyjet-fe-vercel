@@ -116,6 +116,14 @@ export const buildRefundRemakeListPayload = ({
       [orderFilterKey]: filters?.[orderFilterKey] ?? filters?.order_id,
       request_type: filters?.request_type,
       status: filters?.status,
+      responsible_entity: filters?.responsible_entity,
+      created_at:
+        filters?.created_at?.gte || filters?.created_at?.lte
+          ? cleanObject({
+              gte: filters.created_at.gte,
+              lte: filters.created_at.lte,
+            })
+          : undefined,
     }),
     pagination: {
       page: toPositiveInteger(page, 1),

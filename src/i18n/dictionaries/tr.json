@@ -3884,7 +3884,13 @@
       "filters": {
         "orderId": "Sipariş # / Sipariş ID",
         "requestType": "Talep tipi",
-        "status": "Durum"
+        "status": "Durum",
+        "responsibleEntity": "Sorumlu varlık",
+        "createdAtRange": "Oluşturulma tarihi"
+      },
+      "responsibleEntityType": {
+        "company": "Firma",
+        "customer": "Müşteri"
       },
       "requestType": {
         "refund": "İade",

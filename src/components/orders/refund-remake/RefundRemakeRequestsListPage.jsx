@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import { App as AntdApp, Button, Input, Select, Space, Tooltip } from "antd";
+import { App as AntdApp, Button, DatePicker, Input, Select, Space, Tooltip } from "antd";
 import { FileSearchOutlined, SearchOutlined, CloseCircleOutlined } from "@ant-design/icons";
 import moment from "moment";
+import dayjs from "dayjs";
 import CrudTable from "@/components/common/table/CrudTable";
 import RequireRole from "@/components/common/Access/RequireRole";
 import { useTranslations } from "@/i18n/use-translations";
@@ -18,7 +19,11 @@ const createDefaultFilters = () => ({
   order_id: "",
   request_type: undefined,
   status: undefined,
+  responsible_entity: undefined,
+  created_at: undefined,
 });
+
+const isSameRange = (a, b) => (a?.gte || null) === (b?.gte || null) && (a?.lte || null) === (b?.lte || null);
 
 const EMPTY_FIXED_FILTERS = Object.freeze({});
 
@@ -40,6 +45,8 @@ export default function RefundRemakeRequestsListPage({
   orderFilterKey = "order_id",
   orderResponseKey = "order",
   showResponsibleEntityColumn = false,
+  showResponsibleEntityFilter = false,
+  showCreatedAtFilter = false,
 }) {
   const { message } = AntdApp.useApp();
   const t = useTranslations("dashboard.refundRemake");
@@ -90,12 +97,39 @@ export default function RefundRemakeRequestsListPage({
     [t]
   );
 
+  const responsibleEntityOptions = useMemo(
+    () => [
+      { value: "company", label: t("responsibleEntityType.company") },
+      { value: "customer", label: t("responsibleEntityType.customer") },
+    ],
+    [t]
+  );
+
+  const createdAtRangeValue = useMemo(() => {
+    const range = quickFilters.created_at;
+    if (range?.gte && range?.lte) return [dayjs(range.gte), dayjs(range.lte)];
+    return null;
+  }, [quickFilters.created_at]);
+
+  const handleCreatedAtChange = useCallback((range) => {
+    const next =
+      range && range[0] && range[1]
+        ? {
+            gte: range[0].startOf("day").toISOString(),
+            lte: range[1].endOf("day").toISOString(),
+          }
+        : undefined;
+    setQuickFilters((prev) => ({ ...prev, created_at: next }));
+  }, []);
+
   const handleSearch = useCallback(() => {
     const nextFilters = cleanFilters({ ...quickFilters, ...fixedFilters });
     tableRef.current?.setFilters?.({
       [orderFilterKey]: nextFilters[orderFilterKey] || nextFilters.order_id || "",
       request_type: nextFilters.request_type,
       status: nextFilters.status,
+      responsible_entity: nextFilters.responsible_entity,
+      created_at: nextFilters.created_at,
     });
     tableRef.current?.setPage?.(1);
   }, [fixedFilters, orderFilterKey, quickFilters]);
@@ -107,6 +141,8 @@ export default function RefundRemakeRequestsListPage({
       [orderFilterKey]: next[orderFilterKey] || next.order_id || "",
       request_type: next.request_type,
       status: next.status,
+      responsible_entity: next.responsible_entity,
+      created_at: next.created_at,
     });
     tableRef.current?.setPage?.(1);
   }, [fixedFilters, orderFilterKey]);
@@ -122,11 +158,16 @@ export default function RefundRemakeRequestsListPage({
           "",
         request_type: filters?.request_type ?? fixedFilters?.request_type,
         status: filters?.status ?? fixedFilters?.status,
+        responsible_entity:
+          filters?.responsible_entity ?? fixedFilters?.responsible_entity,
+        created_at: filters?.created_at ?? fixedFilters?.created_at,
       };
       if (
         prev.order_id === next.order_id &&
         prev.request_type === next.request_type &&
-        prev.status === next.status
+        prev.status === next.status &&
+        prev.responsible_entity === next.responsible_entity &&
+        isSameRange(prev.created_at, next.created_at)
       ) {
         return prev;
       }
@@ -179,6 +220,14 @@ export default function RefundRemakeRequestsListPage({
         title: t("columns.createdAt"),
         dataIndex: "created_at",
         sorter: true,
+        ...(showCreatedAtFilter
+          ? {
+              filter: {
+                type: "dateRange",
+                placeholder: t("filters.createdAtRange"),
+              },
+            }
+          : {}),
         render: (value) => (value ? moment(value).format("LLL") : "-"),
       },
       {
@@ -207,8 +256,18 @@ export default function RefundRemakeRequestsListPage({
     if (showResponsibleEntityColumn) {
       baseColumns.splice(3, 0, {
         title: t("columns.responsibleEntity"),
-        dataIndex: "responsible_entity_name",
-        render: (value) => value || "-",
+        // Keyed by the filter name so the header filter maps to `responsible_entity`.
+        key: "responsible_entity",
+        ...(showResponsibleEntityFilter
+          ? {
+              filter: {
+                type: "select",
+                options: responsibleEntityOptions,
+                placeholder: t("filters.responsibleEntity"),
+              },
+            }
+          : {}),
+        render: (_, record) => record?.responsible_entity_name || "-",
       });
     }
 
@@ -218,7 +277,10 @@ export default function RefundRemakeRequestsListPage({
     orderFilterKey,
     orderResponseKey,
     requestTypeOptions,
+    responsibleEntityOptions,
+    showCreatedAtFilter,
     showResponsibleEntityColumn,
+    showResponsibleEntityFilter,
     statusOptions,
     t,
   ]);
@@ -267,6 +329,30 @@ export default function RefundRemakeRequestsListPage({
                 onChange={(value) =>
                   setQuickFilters((prev) => ({ ...prev, status: value }))
                 }
+              />
+            ) : null}
+            {showResponsibleEntityFilter ? (
+              <Select
+                allowClear
+                placeholder={t("filters.responsibleEntity")}
+                options={responsibleEntityOptions}
+                value={quickFilters.responsible_entity}
+                style={{ minWidth: 180 }}
+                onChange={(value) =>
+                  setQuickFilters((prev) => ({ ...prev, responsible_entity: value }))
+                }
+              />
+            ) : null}
+            {showCreatedAtFilter ? (
+              <DatePicker.RangePicker
+                allowClear
+                value={createdAtRangeValue}
+                onChange={handleCreatedAtChange}
+                placeholder={[
+                  t("filters.createdAtRange"),
+                  t("filters.createdAtRange"),
+                ]}
+                style={{ minWidth: 260 }}
               />
             ) : null}
             <Space>

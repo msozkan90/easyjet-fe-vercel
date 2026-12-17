@@ -4104,7 +4104,13 @@
       "filters": {
         "orderId": "Order # / Order ID",
         "requestType": "Request type",
-        "status": "Status"
+        "status": "Status",
+        "responsibleEntity": "Responsible entity",
+        "createdAtRange": "Created date"
+      },
+      "responsibleEntityType": {
+        "company": "Company",
+        "customer": "Customer"
       },
       "requestType": {
         "refund": "Refund",

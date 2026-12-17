@@ -7,6 +7,9 @@ export default function CompanyRefundRemakeRequestsPage() {
     <RefundRemakeRequestsListPage
       requireRoles={["companyAdmin"]}
       hideStatusFilter
+      showResponsibleEntityColumn
+      showResponsibleEntityFilter
+      showCreatedAtFilter
       basePath="/dashboard/orders/affiliated/refund-remake"
     />
   );
