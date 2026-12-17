@@ -698,7 +698,8 @@
         "orderCount": "Order Count",
         "itemQuantity": "Item Quantity",
         "revenue": "Total Amount",
-        "actions": "Actions"
+        "actions": "Actions",
+        "showTotal": "Show Total"
       },
       "detailTable": {
         "product": "Product",
@@ -709,6 +710,7 @@
       },
       "drawer": {
         "title": "{date} Detail",
+        "totalTitle": "Total Detail: {from} - {to}",
         "fallbackTitle": "Day Detail",
         "totalOrders": "Order Count",
         "totalItems": "Item Quantity",
@@ -4104,7 +4106,13 @@
       "filters": {
         "orderId": "Order # / Order ID",
         "requestType": "Request type",
-        "status": "Status"
+        "status": "Status",
+        "responsibleEntity": "Responsible entity",
+        "createdAtRange": "Created date"
+      },
+      "responsibleEntityType": {
+        "company": "Company",
+        "customer": "Customer"
       },
       "requestType": {
         "refund": "Refund",
