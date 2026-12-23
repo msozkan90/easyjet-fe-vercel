@@ -511,6 +511,22 @@ export const SystemLabelAPI = {
   quoteRates: (payload) => api.post("/system-labels/rates/quote", payload),
 };
 
+// Label-only shipments: customers buy shipping labels without any production order.
+export const LabelShipmentsAPI = {
+  list: (payload) => api.post("/label-shipments/list", payload),
+  get: (id) => api.get(`/label-shipments/${id}`),
+  create: (payload) => api.post("/label-shipments", payload),
+  update: (id, payload) => api.put(`/label-shipments/${id}`, payload),
+  remove: (id) => api.del(`/label-shipments/${id}`),
+  rates: (id) => api.post(`/label-shipments/${id}/rates`),
+  purchase: (id, payload) => api.post(`/label-shipments/${id}/purchase`, payload),
+  void: (id) => api.post(`/label-shipments/${id}/void`),
+  setShipped: (id, shipped) => api.put(`/label-shipments/${id}/shipped`, { shipped }),
+  // System Admin only.
+  resolve: (id, formData) => api.postMultipart(`/label-shipments/${id}/resolve`, formData),
+  addAdjustment: (id, payload) => api.post(`/label-shipments/${id}/adjustments`, payload),
+};
+
 // Parkbey (DHL) manifest ve bekleyen etiket yonetimi (yalnizca system admin).
 export const ParkbeyAPI = {
   listLabels: (payload) => api.post("/parkbey/labels/list", payload),

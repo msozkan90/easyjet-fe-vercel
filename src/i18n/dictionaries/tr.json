@@ -342,7 +342,7 @@
           "amount": "Tutar",
           "status": "Durum",
           "orderId": "Sipariş ID",
-          "orderNumber": "Sipariş Numarası",
+          "orderNumber": "Sipariş / Gönderi No",
           "createdAt": "Oluşturma Tarihi"
         },
         "filters": {
@@ -355,7 +355,9 @@
           "topup": "Bakiye Yükleme",
           "order": "Sipariş",
           "shipment": "Sevkiyat",
-          "refund": "İade"
+          "refund": "İade",
+          "balance_correction": "Bakiye Düzeltmesi",
+          "weight_adjustment": "Ağırlık Farkı"
         },
         "directions": {
           "credit": "Giriş",
@@ -771,7 +773,12 @@
       "resolved": "Eşleşen",
       "empty": "Bu aralıkta label işlemi bulunamadı.",
       "loadError": "Shipment raporu yüklenemedi.",
-      "loadOptionsError": "Filtre seçenekleri yüklenemedi."
+      "loadOptionsError": "Filtre seçenekleri yüklenemedi.",
+      "adjustment": "Ağırlık Farkı",
+      "adjustmentAmount": "Ağırlık Farkı",
+      "adjustmentBaseAmount": "Ham Ağırlık Farkı",
+      "labelOrder": "Label Gönderisi",
+      "allOrderTypes": "Tüm türler"
     },
     "transferOrderReport": {
       "title": "Transfer Sipariş Raporu",
@@ -4139,7 +4146,13 @@
       },
       "settings": "Ayarlar",
       "productCatalog": "Ürün Kataloğu",
-      "apiAccess": "API Erişimi"
+      "apiAccess": "API Erişimi",
+      "labelShipments": {
+        "list": "Gönderiler",
+        "new": "Yeni Gönderi",
+        "adminList": "Label Gönderileri",
+        "review": "İncelenecekler"
+      }
     },
     "settings": {
       "header": {
@@ -5006,6 +5019,206 @@
         "keysLoadError": "API anahtarları yüklenemedi.",
         "revokeSuccess": "API anahtarı iptal edildi.",
         "revokeError": "API anahtarı iptal edilemedi."
+      }
+    },
+    "labelShipments": {
+      "title": "Gönderiler",
+      "description": "Satın aldığınız kargo etiketleri.",
+      "adminDescription": "Müşterilerin üretim olmadan satın aldığı kargo etiketleri.",
+      "searchPlaceholder": "Gönderi no, referans, alıcı veya takip no ara",
+      "adminSearchPlaceholder": "Gönderi no, referans, alıcı, müşteri veya takip no ara",
+      "status": {
+        "draft": "Taslak",
+        "purchasing": "Satın alınıyor",
+        "label_ready": "Etiket hazır",
+        "shipped": "Gönderildi",
+        "void_pending": "İptal bekliyor",
+        "voided": "İptal edildi",
+        "review": "İnceleniyor"
+      },
+      "statusNotes": {
+        "purchasing": "Kargo firmasının yanıtı bekleniyor. Bu sayfayı kapatabilirsiniz.",
+        "void_pending": "İptal isteği kargo firmasına iletildi. Onaylandığında ücret cüzdana iade edilir.",
+        "missing_file": "Etiket dosyası gelmedi, bu yüzden etiket iptal ediliyor. Onaylandığında ücret cüzdana iade edilir.",
+        "review": "Sonuç kesinleşmedi. EasyJet ekibi kontrol ediyor.",
+        "void_rejected": "Kargo firması iptal isteğini kabul etmedi. Etiket hâlâ kullanılabilir."
+      },
+      "fields": {
+        "number": "Gönderi No",
+        "customer": "Müşteri",
+        "status": "Durum",
+        "reference": "Referans",
+        "recipient": "Alıcı",
+        "phone": "Telefon",
+        "email": "E-posta",
+        "weight": "Ağırlık",
+        "dimensions": "Ölçüler",
+        "service": "Servis",
+        "price": "Ücret",
+        "cost": "Maliyet",
+        "provider": "Sağlayıcı",
+        "providerLabelId": "Sağlayıcı Etiket ID",
+        "tracking": "Takip No",
+        "createdAt": "Oluşturma",
+        "purchasedAt": "Satın Alma",
+        "shippedAt": "Gönderilme",
+        "voidRequestedAt": "İptal İsteği",
+        "voidedAt": "İptal",
+        "actions": "İşlemler",
+        "note": "Not",
+        "review": "İnceleme Kararı"
+      },
+      "actions": {
+        "new": "Yeni gönderi",
+        "detail": "Detay",
+        "print": "Yazdır",
+        "continue": "Devam et",
+        "delete": "Sil",
+        "markShipped": "Gönderildi",
+        "undoShipped": "Gönderildi işaretini kaldır",
+        "void": "Etiketi iptal et",
+        "goToList": "Gönderilere git",
+        "resolve": "Sonuçlandır",
+        "adjust": "Ağırlık farkı gir"
+      },
+      "confirm": {
+        "deleteTitle": "Bu taslak silinsin mi?",
+        "voidTitle": "{number} etiketi iptal edilsin mi?",
+        "voidDescription": "Etiketi kullanamazsınız. Kargo firması iptali onayladığında ücret cüzdana iade edilir; bu birkaç hafta sürebilir.",
+        "cancel": "Vazgeç"
+      },
+      "messages": {
+        "deleted": "Taslak silindi.",
+        "shipped": "Gönderildi olarak işaretlendi.",
+        "unshipped": "Gönderildi işareti kaldırıldı.",
+        "voided": "Etiket iptal edildi, ücret cüzdana iade edildi.",
+        "voidRequested": "İptal isteği iletildi. Onaylandığında ücret iade edilir.",
+        "voidRejected": "Kargo firması iptal isteğini kabul etmedi. Etiket hâlâ kullanılabilir.",
+        "printFailed": "Etiket yazdırılamadı. Lütfen tekrar deneyin.",
+        "actionFailed": "İşlem tamamlanamadı. Lütfen tekrar deneyin.",
+        "resolved": "Gönderi sonuçlandırıldı.",
+        "adjusted": "Ağırlık farkı işlendi."
+      },
+      "new": {
+        "title": "Yeni Gönderi",
+        "draftTitle": "{number} Taslağı",
+        "description": "Adresi ve paketi girin, fiyatları karşılaştırın, etiketi satın alın. Yalnızca ABD içi gönderiler.",
+        "recipientTitle": "Alıcı",
+        "packageTitle": "Paket",
+        "searchAddress": "Adres ara",
+        "searchAddressPlaceholder": "Adresi yazmaya başlayın",
+        "name": "Ad soyad",
+        "street1": "Adres",
+        "street2": "Daire, kat",
+        "city": "Şehir",
+        "state": "Eyalet",
+        "postalCode": "ZIP kodu",
+        "phone": "Telefon",
+        "email": "E-posta",
+        "weightLb": "Ağırlık (lb)",
+        "weightOz": "Ağırlık (oz)",
+        "length_in": "Uzunluk (in)",
+        "width_in": "Genişlik (in)",
+        "height_in": "Yükseklik (in)",
+        "reference": "Referans",
+        "referenceHint": "Kendi sipariş numaranız. Boş bırakırsanız gönderi numarası kullanılır.",
+        "required": "Bu alan zorunludur.",
+        "postalCodeInvalid": "Geçerli bir ZIP kodu girin.",
+        "emailInvalid": "Geçerli bir e-posta girin.",
+        "weightInvalid": "0 ile 150 lb arasında bir ağırlık girin.",
+        "showPrices": "Fiyatları göster",
+        "ratesTitle": "Kargo servisi",
+        "ratesEmpty": "Adresi ve paketi doldurup fiyatları gösterin.",
+        "deliveryDays": "{count} gün",
+        "buy": "{price} öde ve etiketi al",
+        "buyDisabled": "Bir servis seçin"
+      },
+      "terms": {
+        "title": "Ağırlık ve ölçüleri doğru girdiğinizden emin olun.",
+        "body": "Etiket ücreti, girdiğiniz bilgilere göre hesaplanır. Kargo firması paketi yeniden tartıp ölçebilir. Gerçek değerler farklı çıkarsa oluşan ek ücret cüzdanınızdan otomatik olarak düşülür. Bu kesinti, etiket satın alındıktan günler veya haftalar sonra yapılabilir.",
+        "accept": "Ağırlık ve ölçülerin doğru olduğunu, oluşabilecek farkın bana yansıtılacağını kabul ediyorum."
+      },
+      "errors": {
+        "rates": "Fiyatlar alınamadı. Lütfen tekrar deneyin.",
+        "usOnly": "Şimdilik yalnızca ABD adreslerine gönderi yapılabiliyor.",
+        "rateExpired": "Fiyatların süresi doldu, yenileri getirildi. Lütfen fiyatı kontrol edip tekrar onaylayın.",
+        "balance": "Cüzdan bakiyesi bu etiket için yeterli değil. Bakiye yükledikten sonra tekrar deneyin.",
+        "termsOutdated": "Ağırlık koşulları güncellendi. Sayfayı yenileyip yeni metni onaylayın.",
+        "markupMissing": "Hesabınız için fiyatlar henüz ayarlanmadı. EasyJet ekibiyle iletişime geçin.",
+        "purchase": "Etiket satın alınamadı ve ücret alınmadı. Bilgileri kontrol edip tekrar deneyin.",
+        "unanswered": "Bağlantı kesildi. Aşağıda gönderinin güncel durumunu görüyorsunuz."
+      },
+      "result": {
+        "label_ready": {
+          "title": "{number} etiketi hazır"
+        },
+        "shipped": {
+          "title": "{number} gönderildi"
+        },
+        "purchasing": {
+          "title": "Etiket satın alınıyor",
+          "description": "Kargo firmasının yanıtı bekleniyor. Sayfayı kapatabilirsiniz, sonuç Gönderiler listesinde görünür."
+        },
+        "void_pending": {
+          "title": "İptal bekleniyor",
+          "description": "Kargo firması iptali onayladığında ücret cüzdana iade edilir."
+        },
+        "missing_file": {
+          "title": "Etiket dosyası gelmedi",
+          "description": "Bu etiketi kullanmayın. Etiket iptal ediliyor; onaylandığında ücret cüzdana iade edilir. Yeni bir gönderi oluşturabilirsiniz."
+        },
+        "voided": {
+          "title": "{number} iptal edildi",
+          "description": "Ücret cüzdana iade edildi."
+        },
+        "review": {
+          "title": "Satın alma sonucu kesinleşmedi",
+          "description": "EasyJet ekibi kontrol ediyor. Aynı gönderi için ikinci bir etiket almayın."
+        }
+      },
+      "resolve": {
+        "title": "{number} İncelemesi",
+        "unknownPurchase": "{provider} satın alma sonucunu bildirmedi. Müşteriden {price} düşüldü. Karar vermeden önce etiketi sağlayıcının panelinde arayın.",
+        "stuckVoid": "{provider} etiketin iptalini onaylamadı. Müşteriden alınan {price} iade edilmedi. Karar vermeden önce etiketin durumunu sağlayıcının panelinde kontrol edin.",
+        "decision": "Karar",
+        "confirmPurchase": "Etiket satın alınmış, müşteriye ver",
+        "refundPurchase": "Etiket alınmamış, parayı iade et ve gönderiyi taslağa döndür",
+        "keepLabel": "Etiket geçerli, müşteri kullanabilir",
+        "refundVoid": "Etiket iptal, parayı iade et",
+        "providerLabelIdHint": "Boş bırakılırsa müşteri bu etiketi kendisi iptal edemez.",
+        "cost": "Sağlayıcının aldığı tutar",
+        "costHint": "Boş bırakılırsa fiyat teklifi kullanılır: {cost}",
+        "file": "Etiket dosyası",
+        "fileHint": "PDF, PNG, JPEG, WEBP veya GIF.",
+        "fileRequired": "Etiket dosyasını seçin.",
+        "chooseFile": "Dosya seç",
+        "submitConfirm": "Etiketi onayla",
+        "submitRefund": "Parayı iade et",
+        "decisions": {
+          "confirm": "Etiket onaylandı",
+          "refund": "Para iade edildi"
+        }
+      },
+      "adjust": {
+        "title": "{number} Ağırlık Farkı",
+        "summary": "{customer} · Takip no: {tracking} · Girilen ağırlık: {weight}",
+        "reference": "Sağlayıcı kayıt no",
+        "referenceHint": "Fatura veya fark kaydının numarası. Aynı kayıt bu etikete ikinci kez işlenmez.",
+        "weightLb": "Gerçek ağırlık (lb)",
+        "weightOz": "Gerçek ağırlık (oz)",
+        "direction": "Fark",
+        "charge": "Ek ücret",
+        "refund": "İade",
+        "amount": "Sağlayıcının tutarı",
+        "amountHint": "Markup eklenmemiş tutarı girin.",
+        "noteHint": "Yalnızca EasyJet ekibi görür.",
+        "previewCharge": "Müşterinin cüzdanından {amount} düşülecek (çarpan {multiplier}). Bakiye yetmezse eksiye düşer. Müşteriye e-posta gider.",
+        "previewRefund": "Müşterinin cüzdanına {amount} eklenecek (çarpan {multiplier}). Müşteriye e-posta gider.",
+        "submit": "Farkı işle",
+        "listTitle": "Ağırlık farkları",
+        "date": "Tarih",
+        "declared": "Girilen",
+        "actual": "Gerçek"
       }
     }
   },

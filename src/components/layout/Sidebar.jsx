@@ -26,6 +26,9 @@ import {
   UserOutlined,
   ApiOutlined,
   InboxOutlined,
+  PlusCircleOutlined,
+  SendOutlined,
+  WarningOutlined,
 } from "@ant-design/icons";
 
 import Link from "next/link";
@@ -37,6 +40,7 @@ import Image from "next/image";
 import { useTranslations } from "@/i18n/use-translations";
 import { palette } from "@/theme/tokens";
 import { categoryRequiresSubCategory } from "@/utils/categorySubCategory";
+import { isLabelServiceCompanyAdmin, isLabelServiceUser } from "@/utils/labelService";
 import { findActiveNavItem } from "./navMatching";
 
 const { Sider } = Layout;
@@ -461,7 +465,77 @@ export default function Sidebar({ collapsed, variant = "sider", onNavigate }) {
     ],
   });
 
-  const items = [
+  const menuLink = (key, href, icon, label) => ({
+    key,
+    icon,
+    label: <Link href={href}>{label}</Link>,
+  });
+
+  // Label service users buy shipping labels only: no products, orders or production.
+  const buildLabelServiceItems = () => {
+    const shipments = menuLink(
+      "label-shipments",
+      "/dashboard/label-shipments",
+      <SendOutlined />,
+      tSidebar("labelShipments.list"),
+    );
+    if (isLabelServiceCompanyAdmin(user)) {
+      return [
+        shipments,
+        menuLink(
+          "customer-list",
+          "/dashboard/customer",
+          <ApartmentOutlined />,
+          tSidebar("customer.customers"),
+        ),
+        menuLink(
+          "customer-admins",
+          "/dashboard/customer/admins",
+          <TeamOutlined />,
+          tSidebar("customer.admins"),
+        ),
+        menuLink(
+          "my-company-users",
+          "/dashboard/company/users",
+          <TeamOutlined />,
+          tSidebar("myCompany.users"),
+        ),
+      ];
+    }
+    return [
+      menuLink(
+        "label-shipment-new",
+        "/dashboard/label-shipments/new",
+        <PlusCircleOutlined />,
+        tSidebar("labelShipments.new"),
+      ),
+      shipments,
+      ...(isCustomerAdmin
+        ? [
+            menuLink(
+              "wallet-topups",
+              "/dashboard/financial/topups",
+              <DollarOutlined />,
+              tSidebar("financial.topupList"),
+            ),
+            menuLink(
+              "wallet-transactions",
+              "/dashboard/wallet-transactions",
+              <LineChartOutlined />,
+              tSidebar("financial.walletTransactions"),
+            ),
+            menuLink(
+              "shipment-report",
+              "/dashboard/shipment-report",
+              <BankOutlined />,
+              tSidebar("financial.shipmentReport"),
+            ),
+          ]
+        : []),
+    ];
+  };
+
+  const items = isLabelServiceUser(user) ? buildLabelServiceItems() : [
     {
       key: "dashboard",
       icon: <DashboardOutlined />,
@@ -649,6 +723,18 @@ export default function Sidebar({ collapsed, variant = "sider", onNavigate }) {
             icon: <TagsOutlined />,
             label: tSidebar("shippingAdmin.title"),
             children: [
+              menuLink(
+                "label-shipments",
+                "/dashboard/label-shipments",
+                <SendOutlined />,
+                tSidebar("labelShipments.adminList"),
+              ),
+              menuLink(
+                "label-shipments-review",
+                "/dashboard/label-shipments?status=review",
+                <WarningOutlined />,
+                tSidebar("labelShipments.review"),
+              ),
               {
                 key: "shipping-admin-parkbey-manifests",
                 icon: <TagsOutlined />,
@@ -1378,7 +1464,14 @@ export default function Sidebar({ collapsed, variant = "sider", onNavigate }) {
     trail,
     parentKey,
     siblings,
-  } = findActiveNavItem(items, pathname, searchParams);
+  } = findActiveNavItem(
+    items,
+    // Their home page is the shipment list itself.
+    isLabelServiceUser(user) && pathname === "/dashboard"
+      ? "/dashboard/label-shipments"
+      : pathname,
+    searchParams,
+  );
   const dispatch = useDispatch();
   const trailSignature = trail.join("\u0000");
   const siblingsSignature = JSON.stringify(siblings);

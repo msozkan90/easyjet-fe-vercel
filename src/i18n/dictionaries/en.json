@@ -341,7 +341,7 @@
           "direction": "Direction",
           "amount": "Amount",
           "status": "Status",
-          "orderNumber": "Order Number",
+          "orderNumber": "Order / Shipment No",
           "orderId": "Order ID",
           "createdAt": "Created At"
         },
@@ -355,7 +355,9 @@
           "topup": "Top-Up",
           "order": "Order",
           "shipment": "Shipment",
-          "refund": "Refund"
+          "refund": "Refund",
+          "balance_correction": "Balance Correction",
+          "weight_adjustment": "Weight Adjustment"
         },
         "directions": {
           "credit": "Credit",
@@ -771,7 +773,12 @@
       "resolved": "Matched",
       "empty": "No label events in this range.",
       "loadError": "Failed to load shipment report.",
-      "loadOptionsError": "Failed to load filter options."
+      "loadOptionsError": "Failed to load filter options.",
+      "adjustment": "Weight Adjustment",
+      "adjustmentAmount": "Weight Adjustments",
+      "adjustmentBaseAmount": "Base Weight Adjustments",
+      "labelOrder": "Label Shipment",
+      "allOrderTypes": "All types"
     },
     "transferOrderReport": {
       "title": "Transfer Order Report",
@@ -4359,7 +4366,13 @@
       },
       "settings": "Settings",
       "productCatalog": "Product Catalog",
-      "apiAccess": "API Access"
+      "apiAccess": "API Access",
+      "labelShipments": {
+        "list": "Shipments",
+        "new": "New Shipment",
+        "adminList": "Label Shipments",
+        "review": "Needs Review"
+      }
     },
     "settings": {
       "header": {
@@ -5006,6 +5019,206 @@
         "keysLoadError": "API keys could not be loaded.",
         "revokeSuccess": "API key revoked.",
         "revokeError": "API key could not be revoked."
+      }
+    },
+    "labelShipments": {
+      "title": "Shipments",
+      "description": "Shipping labels you bought.",
+      "adminDescription": "Shipping labels customers bought without a production order.",
+      "searchPlaceholder": "Search shipment no, reference, recipient or tracking no",
+      "adminSearchPlaceholder": "Search shipment no, reference, recipient, customer or tracking no",
+      "status": {
+        "draft": "Draft",
+        "purchasing": "Buying",
+        "label_ready": "Label ready",
+        "shipped": "Shipped",
+        "void_pending": "Void pending",
+        "voided": "Voided",
+        "review": "In review"
+      },
+      "statusNotes": {
+        "purchasing": "Waiting for the carrier's answer. You can close this page.",
+        "void_pending": "The void request was sent to the carrier. Your wallet is refunded once it is approved.",
+        "missing_file": "The label file never arrived, so the label is being voided. Your wallet is refunded once it is approved.",
+        "review": "The result is not certain yet. The EasyJet team is checking it.",
+        "void_rejected": "The carrier did not accept the void request. The label can still be used."
+      },
+      "fields": {
+        "number": "Shipment No",
+        "customer": "Customer",
+        "status": "Status",
+        "reference": "Reference",
+        "recipient": "Recipient",
+        "phone": "Phone",
+        "email": "Email",
+        "weight": "Weight",
+        "dimensions": "Dimensions",
+        "service": "Service",
+        "price": "Price",
+        "cost": "Cost",
+        "provider": "Provider",
+        "providerLabelId": "Provider Label ID",
+        "tracking": "Tracking No",
+        "createdAt": "Created",
+        "purchasedAt": "Purchased",
+        "shippedAt": "Shipped",
+        "voidRequestedAt": "Void Requested",
+        "voidedAt": "Voided",
+        "actions": "Actions",
+        "note": "Note",
+        "review": "Review Decision"
+      },
+      "actions": {
+        "new": "New shipment",
+        "detail": "Details",
+        "print": "Print",
+        "continue": "Continue",
+        "delete": "Delete",
+        "markShipped": "Shipped",
+        "undoShipped": "Undo shipped",
+        "void": "Void label",
+        "goToList": "Go to shipments",
+        "resolve": "Resolve",
+        "adjust": "Add weight adjustment"
+      },
+      "confirm": {
+        "deleteTitle": "Delete this draft?",
+        "voidTitle": "Void label {number}?",
+        "voidDescription": "You can no longer use the label. Your wallet is refunded once the carrier approves the void, which can take a few weeks.",
+        "cancel": "Keep it"
+      },
+      "messages": {
+        "deleted": "Draft deleted.",
+        "shipped": "Marked as shipped.",
+        "unshipped": "Shipped mark removed.",
+        "voided": "Label voided and your wallet was refunded.",
+        "voidRequested": "Void requested. You are refunded once it is approved.",
+        "voidRejected": "The carrier did not accept the void request. The label can still be used.",
+        "printFailed": "The label could not be printed. Please try again.",
+        "actionFailed": "The action could not be completed. Please try again.",
+        "resolved": "Shipment resolved.",
+        "adjusted": "Weight adjustment booked."
+      },
+      "new": {
+        "title": "New Shipment",
+        "draftTitle": "Draft {number}",
+        "description": "Enter the address and package, compare prices and buy the label. US addresses only.",
+        "recipientTitle": "Recipient",
+        "packageTitle": "Package",
+        "searchAddress": "Search address",
+        "searchAddressPlaceholder": "Start typing an address",
+        "name": "Full name",
+        "street1": "Address",
+        "street2": "Apartment, suite",
+        "city": "City",
+        "state": "State",
+        "postalCode": "ZIP code",
+        "phone": "Phone",
+        "email": "Email",
+        "weightLb": "Weight (lb)",
+        "weightOz": "Weight (oz)",
+        "length_in": "Length (in)",
+        "width_in": "Width (in)",
+        "height_in": "Height (in)",
+        "reference": "Reference",
+        "referenceHint": "Your own order number. The shipment number is used if you leave it empty.",
+        "required": "This field is required.",
+        "postalCodeInvalid": "Enter a valid ZIP code.",
+        "emailInvalid": "Enter a valid email.",
+        "weightInvalid": "Enter a weight between 0 and 150 lb.",
+        "showPrices": "Show prices",
+        "ratesTitle": "Shipping service",
+        "ratesEmpty": "Fill in the address and package, then show prices.",
+        "deliveryDays": "{count} days",
+        "buy": "Pay {price} and buy label",
+        "buyDisabled": "Select a service"
+      },
+      "terms": {
+        "title": "Make sure the weight and dimensions are correct.",
+        "body": "The label price is based on the details you enter. The carrier may weigh and measure the package again. If the actual values are different, the extra charge is automatically deducted from your wallet. This can happen days or weeks after you buy the label.",
+        "accept": "I confirm the weight and dimensions are correct and accept any resulting charges."
+      },
+      "errors": {
+        "rates": "Prices could not be loaded. Please try again.",
+        "usOnly": "Only US addresses are supported for now.",
+        "rateExpired": "The prices expired and were refreshed. Please check the price and accept again.",
+        "balance": "Your wallet balance is too low for this label. Add funds and try again.",
+        "termsOutdated": "The weight terms were updated. Refresh the page and accept the new text.",
+        "markupMissing": "Prices are not set up for your account yet. Please contact the EasyJet team.",
+        "purchase": "The label could not be bought and you were not charged. Check the details and try again.",
+        "unanswered": "The connection was lost. The current state of the shipment is shown below."
+      },
+      "result": {
+        "label_ready": {
+          "title": "Label {number} is ready"
+        },
+        "shipped": {
+          "title": "{number} is shipped"
+        },
+        "purchasing": {
+          "title": "Buying the label",
+          "description": "Waiting for the carrier's answer. You can close this page; the result appears in Shipments."
+        },
+        "void_pending": {
+          "title": "Void pending",
+          "description": "Your wallet is refunded once the carrier approves the void."
+        },
+        "missing_file": {
+          "title": "The label file did not arrive",
+          "description": "Do not use this label. It is being voided and your wallet is refunded once that is approved. You can create a new shipment."
+        },
+        "voided": {
+          "title": "{number} is voided",
+          "description": "Your wallet was refunded."
+        },
+        "review": {
+          "title": "The purchase result is not certain",
+          "description": "The EasyJet team is checking it. Do not buy a second label for the same shipment."
+        }
+      },
+      "resolve": {
+        "title": "Review {number}",
+        "unknownPurchase": "{provider} never reported the purchase result. {price} was taken from the customer. Look the label up in the provider's portal before you decide.",
+        "stuckVoid": "{provider} did not confirm the void. The customer's {price} was not refunded. Check the label in the provider's portal before you decide.",
+        "decision": "Decision",
+        "confirmPurchase": "The label was bought, give it to the customer",
+        "refundPurchase": "No label was bought, refund and return the shipment to draft",
+        "keepLabel": "The label is valid, the customer can use it",
+        "refundVoid": "The label is void, refund the customer",
+        "providerLabelIdHint": "Without it the customer cannot void this label.",
+        "cost": "Amount the provider charged",
+        "costHint": "The quoted price is used if left empty: {cost}",
+        "file": "Label file",
+        "fileHint": "PDF, PNG, JPEG, WEBP or GIF.",
+        "fileRequired": "Choose the label file.",
+        "chooseFile": "Choose file",
+        "submitConfirm": "Confirm label",
+        "submitRefund": "Refund customer",
+        "decisions": {
+          "confirm": "Label confirmed",
+          "refund": "Refunded"
+        }
+      },
+      "adjust": {
+        "title": "Weight Adjustment for {number}",
+        "summary": "{customer} · Tracking no: {tracking} · Entered weight: {weight}",
+        "reference": "Provider record no",
+        "referenceHint": "Number of the invoice or adjustment. The same record is never booked twice for this label.",
+        "weightLb": "Actual weight (lb)",
+        "weightOz": "Actual weight (oz)",
+        "direction": "Difference",
+        "charge": "Extra charge",
+        "refund": "Refund",
+        "amount": "Provider amount",
+        "amountHint": "Enter the amount without markup.",
+        "noteHint": "Only the EasyJet team sees this.",
+        "previewCharge": "{amount} will be taken from the customer's wallet (multiplier {multiplier}). The balance can go below zero. The customer gets an email.",
+        "previewRefund": "{amount} will be added to the customer's wallet (multiplier {multiplier}). The customer gets an email.",
+        "submit": "Book adjustment",
+        "listTitle": "Weight adjustments",
+        "date": "Date",
+        "declared": "Entered",
+        "actual": "Actual"
       }
     }
   },

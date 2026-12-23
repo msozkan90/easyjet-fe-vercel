@@ -72,10 +72,14 @@ export default function WalletTransactionsPage() {
             { value: "order", label: t("types.order") },
             { value: "shipment", label: t("types.shipment") },
             { value: "refund", label: t("types.refund") },
+            { value: "balance_correction", label: t("types.balance_correction") },
           ],
         },
-        render: (value) => {
+        render: (value, row) => {
           if (!value) return "-";
+          if (value === "balance_correction" && row.label_shipment_number) {
+            return t("types.weight_adjustment");
+          }
           const label = t(`types.${value}`);
           return label === `types.${value}` ? value : label;
         },
@@ -132,8 +136,8 @@ export default function WalletTransactionsPage() {
       {
         title: t("columns.orderNumber"),
         dataIndex: "order_number",
-        render: (value) => {
-          if (!value) return "-";
+        render: (value, row) => {
+          if (!value) return row.label_shipment_number || "-";
           const detailHref = `/dashboard/order/detail/${encodeURIComponent(value)}`;
           return (
             <a href={detailHref} target="_blank" rel="noreferrer">

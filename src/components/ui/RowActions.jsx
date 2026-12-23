@@ -12,7 +12,7 @@ import { useTranslations } from "@/i18n/use-translations";
  *   primary, confirm }]
  * `menuItems`: antd Menu items for the "more" dropdown. Besides the usual
  * fields a menu item may carry:
- *   - `confirm: { title, description, okText }` — asks before `onClick` runs
+ *   - `confirm: { title, description, okText, cancelText }` — asks before `onClick` runs
  *     (replaces a Popconfirm, which cannot live inside a menu);
  *   - `pickFiles: { multiple, accept, onPick(files) }` — opens the file picker
  *     and passes the chosen File objects to `onPick` (replaces an Upload).
@@ -52,6 +52,7 @@ export default function RowActions({
           title: confirm.title,
           content: confirm.description,
           okText: confirm.okText,
+          cancelText: confirm.cancelText,
           okButtonProps: item.danger ? { danger: true } : undefined,
           onOk: () => onClick?.(info),
         });
@@ -107,6 +108,7 @@ export default function RowActions({
               title={action.confirm.title}
               description={action.confirm.description}
               okText={action.confirm.okText}
+              cancelText={action.confirm.cancelText}
               okButtonProps={action.danger ? { danger: true } : undefined}
               onConfirm={action.onClick}
               disabled={action.disabled}

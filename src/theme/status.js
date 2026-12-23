@@ -64,6 +64,13 @@ const TONE_BY_STATUS = {
   voided: T.NEUTRAL,
   autovoid: T.NEUTRAL,
   inactive: T.NEUTRAL,
+
+  // label-only shipments
+  draft: T.NEUTRAL,
+  purchasing: T.PRODUCTION,
+  labelready: T.SUCCESS,
+  voidpending: T.WAITING,
+  review: T.DANGER,
 };
 
 export const normalizeStatusKey = (status) =>
