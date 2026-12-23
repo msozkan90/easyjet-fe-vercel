@@ -5054,7 +5054,8 @@
         "cityLocality": "City / Locality",
         "stateProvince": "State / Province",
         "postalCode": "Postal Code",
-        "countryCode": "Country Code"
+        "countryCode": "Country Code",
+        "isLabelService": "Label Service Company"
       },
       "placeholders": {
         "name": "e.g. ACME Inc.",
@@ -5073,7 +5074,8 @@
         "countryCode": "Country code (e.g. US)"
       },
       "tooltips": {
-        "shipmentMultiplier": "Percentage profit added on top of shipping label costs (leave blank for none)."
+        "shipmentMultiplier": "Percentage profit added on top of shipping label costs (leave blank for none).",
+        "isLabelService": "Customers of this company only buy shipping labels, without production. Only one company can be selected; it cannot have partners or be the System company."
       }
     },
     "customer": {
@@ -5097,7 +5099,8 @@
       "tooltips": {
         "shipmentMultiplier": "Percentage profit added on top of shipping label costs (leave blank for none).",
         "productMultiplier": "Percentage profit added on top of product prices (leave blank for none).",
-        "isMine": "Exempts the customer from the company EasyJet shipment multiplier."
+        "isMine": "Exempts the customer from the company EasyJet shipment multiplier.",
+        "labelShipmentMultiplier": "Percentage profit added to the label price. Required; 0 sells labels at cost."
       },
       "info": {
         "categoryRestriction": "Transfer cannot be selected together with Apparel, Engraving, or Print."

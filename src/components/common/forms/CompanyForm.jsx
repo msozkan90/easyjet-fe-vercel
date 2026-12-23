@@ -2,7 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Form, Input, Select, InputNumber } from "antd";
+import { Form, Input, Select, InputNumber, Switch } from "antd";
 import GooglePlacesAutocomplete from "@/components/common/forms/GooglePlacesAutocomplete";
 import { useTranslations } from "@/i18n/use-translations";
 import FormActions from "@/components/ui/FormActions";
@@ -134,6 +134,15 @@ export default function CompanyForm({
               step={0.1}
               placeholder={tForm("placeholders.shipmentMultiplier")}
             />
+          </Form.Item>
+
+          <Form.Item
+            name="is_label_service"
+            label={tForm("labels.isLabelService")}
+            tooltip={tForm("tooltips.isLabelService")}
+            valuePropName="checked"
+          >
+            <Switch />
           </Form.Item>
 
           <Form.Item

@@ -43,6 +43,7 @@ export default function CustomerForm({
   productMarkupLimit,
   showShipmentMultiplier = false,
   showIsMine = false,
+  isLabelService = false,
   onDirtyChange,
 }) {
   const [submitHandler, submitting] = useSubmitHandler(onFinish);
@@ -215,40 +216,42 @@ export default function CustomerForm({
         <Input placeholder={tForm("placeholders.description")} />
       </Form.Item>
 
-      <Form.Item
-        name="categories"
-        label={tForm("labels.categories")}
-        rules={[
-          {
-            required: true,
-            message: tCommonForms("validation.multiRequired", {
-              field: tForm("labels.categories"),
-            }),
-          },
-          { validator: validateCategoryCombination },
-        ]}
-      >
-        <Select
-          placeholder={tForm("placeholders.categories")}
-          mode="multiple"
-          options={categoryOptions}
-          onChange={handleCategoryChange}
-          dropdownRender={(menu) => (
-            <>
-              <div className="p-2">
-                <Alert
-                  type="info"
-                  showIcon
-                  message={tForm("info.categoryRestriction")}
-                />
-              </div>
-              {menu}
-            </>
-          )}
-        />
-      </Form.Item>
+      {!isLabelService && (
+        <Form.Item
+          name="categories"
+          label={tForm("labels.categories")}
+          rules={[
+            {
+              required: true,
+              message: tCommonForms("validation.multiRequired", {
+                field: tForm("labels.categories"),
+              }),
+            },
+            { validator: validateCategoryCombination },
+          ]}
+        >
+          <Select
+            placeholder={tForm("placeholders.categories")}
+            mode="multiple"
+            options={categoryOptions}
+            onChange={handleCategoryChange}
+            dropdownRender={(menu) => (
+              <>
+                <div className="p-2">
+                  <Alert
+                    type="info"
+                    showIcon
+                    message={tForm("info.categoryRestriction")}
+                  />
+                </div>
+                {menu}
+              </>
+            )}
+          />
+        </Form.Item>
+      )}
 
-      {hasOwnKey && !has_api_key && (
+      {!isLabelService && hasOwnKey && !has_api_key && (
         <Form.Item
           name="store_id"
           label={tForm("labels.store")}
@@ -278,7 +281,19 @@ export default function CustomerForm({
         <Form.Item
           name="shipment_multiplier"
           label={tForm("labels.shipmentMultiplier")}
-          tooltip={tForm("tooltips.shipmentMultiplier")}
+          tooltip={tForm(
+            isLabelService
+              ? "tooltips.labelShipmentMultiplier"
+              : "tooltips.shipmentMultiplier",
+          )}
+          rules={[
+            {
+              required: isLabelService,
+              message: tCommonForms("validation.required", {
+                field: tForm("labels.shipmentMultiplier"),
+              }),
+            },
+          ]}
         >
           <InputNumber
             className="w-full"

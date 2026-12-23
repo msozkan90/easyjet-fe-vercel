@@ -32,7 +32,10 @@ export default function CustomersPage() {
   const t = useTranslations("dashboard.customer");
   const user = useSelector((s) => s.auth.user);
   const isPartnerEntity = user?.entity?.entity_type === "partner";
-  const isShippingOwner = user?.entity?.is_shipstation_shipping_owner || false;
+  const isLabelService = Boolean(user?.entity?.is_label_service);
+  // Label customers always carry a shipment markup, whoever owns the shipping account.
+  const hasShipmentMarkup =
+    isLabelService || Boolean(user?.entity?.is_shipstation_shipping_owner);
   const isMineControlEnabled = Boolean(
     user?.entity?.permissions?.IS_MINE_CONTROL,
   );
@@ -172,7 +175,7 @@ export default function CustomersPage() {
           ),
       },
 
-      isShippingOwner
+      hasShipmentMarkup
         ? {
             title: t("columns.shipmentMultiplier"),
             dataIndex: "shipment_multiplier",
@@ -306,7 +309,7 @@ export default function CustomersPage() {
       categories,
       isMineControlEnabled,
       isPartnerEntity,
-      isShippingOwner,
+      hasShipmentMarkup,
       isCompanyAdmin,
       onDelete,
       openPackageModal,
@@ -331,7 +334,7 @@ export default function CustomersPage() {
       delete payload.product_multiplier;
     }
 
-    if (isShippingOwner) {
+    if (hasShipmentMarkup) {
       const normalizedShipmentMultiplier = percentToMultiplier(
         values?.shipment_multiplier,
       );
@@ -370,7 +373,7 @@ export default function CustomersPage() {
         const createdResp = await CustomersAPI.create(payload);
         const created = createdResp?.data ?? createdResp;
         message.success(t("messages.createSuccess"));
-        if (isCompanyAdmin && hasPricePackages && created?.id && !created?.partner_id) {
+        if (isCompanyAdmin && !isLabelService && hasPricePackages && created?.id && !created?.partner_id) {
           openPackageModal(
             { type: "customer", id: created.id, name: created.name },
             tPackage("assign.afterCreate", { name: created.name }),
@@ -482,7 +485,7 @@ export default function CustomersPage() {
                           ),
                         }
                       : {}),
-                    ...(isShippingOwner
+                    ...(hasShipmentMarkup
                       ? {
                           shipment_multiplier: multiplierToPercent(
                             getPrimaryShipmentMultiplier(editingRow),
@@ -493,13 +496,17 @@ export default function CustomersPage() {
                 : {
                     status: "active",
                     ...(isPartnerEntity ? { product_multiplier: 0 } : {}),
-                    ...(isShippingOwner ? { shipment_multiplier: 0 } : {}),
+                    // Left empty for label customers so the markup is a deliberate choice.
+                    ...(hasShipmentMarkup && !isLabelService
+                      ? { shipment_multiplier: 0 }
+                      : {}),
                     ...(isMineControlEnabled ? { is_mine: false } : {}),
                   }
             }
             showProductMultiplier={isPartnerEntity}
             productMarkupLimit={productMarkupLimit}
-            showShipmentMultiplier={isShippingOwner}
+            showShipmentMultiplier={hasShipmentMarkup}
+            isLabelService={isLabelService}
             showIsMine={isMineControlEnabled}
           />
         </div>

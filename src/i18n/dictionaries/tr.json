@@ -5054,7 +5054,8 @@
         "cityLocality": "Şehir / İlçe",
         "stateProvince": "Eyalet / İl",
         "postalCode": "Posta Kodu",
-        "countryCode": "Ülke Kodu"
+        "countryCode": "Ülke Kodu",
+        "isLabelService": "Etiket Hizmeti Şirketi"
       },
       "placeholders": {
         "name": "örn. ACME Inc.",
@@ -5073,7 +5074,8 @@
         "countryCode": "Ülke kodu (örn. TR)"
       },
       "tooltips": {
-        "shipmentMultiplier": "Kargo etiket ücretine eklenecek kar yüzdesi. Boş bırakılırsa uygulanmaz."
+        "shipmentMultiplier": "Kargo etiket ücretine eklenecek kar yüzdesi. Boş bırakılırsa uygulanmaz.",
+        "isLabelService": "Bu şirketin müşterileri ürün ürettirmeden yalnızca kargo etiketi satın alır. Tek bir şirket seçilebilir; partneri olan veya System şirketi seçilemez."
       }
     },
     "customer": {
@@ -5097,7 +5099,8 @@
       "tooltips": {
         "shipmentMultiplier": "Kargo etiket ücretine eklenecek kar yüzdesi. Boş bırakılırsa uygulanmaz.",
         "productMultiplier": "Ürün fiyatlarına eklenecek kar yüzdesi. Boş bırakılırsa uygulanmaz.",
-        "isMine": "EasyJet kargo fiyatlarında şirket kargo katsayısından muaf tutar."
+        "isMine": "EasyJet kargo fiyatlarında şirket kargo katsayısından muaf tutar.",
+        "labelShipmentMultiplier": "Etiket fiyatına eklenecek kar yüzdesi. Zorunludur; 0 girilirse etiket maliyetine satılır."
       },
       "info": {
         "categoryRestriction": "Transfer kategorisi; Apparel, Engraving veya Print kategorileriyle birlikte seçilemez."

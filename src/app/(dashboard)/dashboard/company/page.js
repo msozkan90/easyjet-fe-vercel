@@ -210,6 +210,7 @@ export default function CompaniesPage() {
             description: editingRow?.description,
             categories: (editingRow?.company_categories || []).map((c) => c.id),
             status: editingRow?.status,
+            is_label_service: Boolean(editingRow?.is_label_service),
             shipment_multiplier: multiplierToPercent(
               getPrimaryShipmentMultiplier(editingRow),
             ),
@@ -228,7 +229,12 @@ export default function CompaniesPage() {
                 }
               : {},
           }
-        : { status: "active", shipment_multiplier: 0, address: {} },
+        : {
+            status: "active",
+            shipment_multiplier: 0,
+            is_label_service: false,
+            address: {},
+          },
     [editingRow],
   );
 
