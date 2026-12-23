@@ -38,7 +38,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useLanguageMenuItem } from "@/components/common/LanguageSwitcher";
 import { useTranslations } from "@/i18n/use-translations";
-import { isLabelServiceUser } from "@/utils/labelService";
+import { isLabelServiceCompanyAdmin, isLabelServiceUser } from "@/utils/labelService";
 import { hasAnyRole, isEntityAdmin } from "@/utils/rbac";
 import { useThemeMode } from "@/theme/ThemeModeProvider";
 import { THEME_MODES } from "@/theme/tokens";
@@ -55,8 +55,9 @@ export default function HeaderBar({ isMobile = false }) {
   const collapsed = useSelector((s) => s.ui.sidebarCollapsed);
   const user = useSelector((s) => s.auth.user);
   const balance = useSelector((s) => s.balance.value);
-  // Wallet balance belongs to the entity; only its admins may see it.
-  const canSeeBalance = isEntityAdmin(user);
+  // Wallet balance belongs to the entity; only its admins may see it. Label sales never
+  // touch the service company's wallet, so its admins would always see zero.
+  const canSeeBalance = isEntityAdmin(user) && !isLabelServiceCompanyAdmin(user);
   // Order search and store integrations belong to production customers.
   const labelServiceOnly = isLabelServiceUser(user);
   const languageMenuItem = useLanguageMenuItem();
