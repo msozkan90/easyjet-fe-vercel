@@ -9,10 +9,12 @@ import {
   ReloadOutlined,
 } from "@ant-design/icons";
 import Link from "next/link";
+import { useSelector } from "react-redux";
 import StatusTag from "@/components/ui/StatusTag";
 import { EmptyState, ErrorState } from "@/components/ui/StateView";
 import { useTranslations } from "@/i18n/use-translations";
 import { ApiKeysAPI } from "@/utils/api";
+import { isLabelServiceCustomer } from "@/utils/labelService";
 import ApiKeySecretModal from "./ApiKeySecretModal";
 import ApiKeyTable from "./ApiKeyTable";
 import CreateApiKeyModal from "./CreateApiKeyModal";
@@ -32,6 +34,7 @@ function Stat({ label, children }) {
 
 export default function ApiKeysSection() {
   const t = useTranslations("dashboard.settings.apiKeys");
+  const isLabelService = isLabelServiceCustomer(useSelector((state) => state.auth.user));
   const { message } = AntdApp.useApp();
   const [access, setAccess] = useState(null);
   const [keys, setKeys] = useState([]);
@@ -116,7 +119,7 @@ export default function ApiKeysSection() {
         <EmptyState
           icon={<KeyOutlined />}
           title={t("disabled.title")}
-          description={t("disabled.description")}
+          description={t(isLabelService ? "labelService.disabledDescription" : "disabled.description")}
         />
       </div>
     );
@@ -134,7 +137,7 @@ export default function ApiKeysSection() {
               {t("title")}
             </h2>
             <p className="m-0 max-w-[640px] text-[13px] text-text-secondary">
-              {t("subtitle")}
+              {t(isLabelService ? "labelService.subtitle" : "subtitle")}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -193,6 +196,7 @@ export default function ApiKeysSection() {
 
         <ApiKeyTable
           keys={keys}
+          isLabelService={isLabelService}
           loading={loading}
           onRotate={handleRotate}
           onRevoke={handleRevoke}

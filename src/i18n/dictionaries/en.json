@@ -4558,7 +4558,8 @@
           "shipping:read": "Get shipping rates and order totals",
           "shipping:purchase": "Buy labels and send orders to production (charges your wallet)",
           "wallet:read": "Read wallet balance and transactions",
-          "webhooks:manage": "Manage webhook endpoints"
+          "webhooks:manage": "Manage webhook endpoints",
+          "shipping:write": "Create and update label shipments"
         },
         "summary": {
           "liveAccess": "Access",
@@ -4645,7 +4646,8 @@
             "order_shipped": "A shipment was handed to the carrier",
             "shipment_label_created": "A shipping label was created",
             "design_import_completed": "Designs from URLs were stored",
-            "design_import_failed": "A design import failed"
+            "design_import_failed": "A design import failed",
+            "label_shipment_status_changed": "The status of a label shipment changed"
           },
           "actions": {
             "create": "Add endpoint",
@@ -4694,6 +4696,15 @@
             "retryQueued": "Delivery queued again.",
             "updated": "Endpoint updated.",
             "deleted": "Endpoint deleted."
+          }
+        },
+        "labelService": {
+          "subtitle": "Connect your own system to EasyJet. Keys act on behalf of your account, limited to the scopes you choose. Test keys run in the sandbox; live keys buy real labels and charge your wallet.",
+          "disabledDescription": "The EasyJet API lets you create shipments and buy labels from your own system. Contact EasyJet to enable it for your account.",
+          "scopes": {
+            "shipping:read": "Read shipments and get prices",
+            "shipping:write": "Create, update and delete shipments, mark them as shipped",
+            "shipping:purchase": "Buy and void labels (charges your wallet)"
           }
         }
       }

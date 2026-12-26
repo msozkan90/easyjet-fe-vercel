@@ -125,7 +125,7 @@ const tr = {
             ],
           },
         },
-        { h: "Öneriler" },
+        { h: "Öneriler", id: "practice" },
         {
           list: [
             "Anahtarları yalnızca sunucunuzda tutun; tarayıcıda veya mobil uygulamada asla kullanmayın.",
@@ -172,7 +172,7 @@ const tr = {
             "Destek için `meta.request_id` (aynı zamanda `X-Request-Id` başlığı) değerini saklayın.",
           ],
         },
-        { h: "Sipariş durumları" },
+        { h: "Sipariş durumları", id: "statuses" },
         {
           table: {
             head: ["Durum", "Anlamı"],
@@ -355,7 +355,7 @@ const tr = {
           code: '{\n  "id": "9b1c…",\n  "type": "order.status_changed",\n  "created_at": "2026-10-19T12:00:00.000Z",\n  "environment": "live",\n  "data": {\n    "previous_status": "processing",\n    "status": "completed",\n    "order": { "id": "…", "order_number": "API-ERP-1001", "status": "completed", "items": [ … ], "shipments": [ … ] }\n  }\n}',
           lang: "json",
         },
-        { h: "İmzayı doğrulama" },
+        { h: "İmzayı doğrulama", id: "signature" },
         {
           p: "Her istekte `EasyJet-Signature: t=<unix zamanı>,v1=<hex>` başlığı vardır: `<t>.<ham gövde>` değerinin adres gizli anahtarınızla (`whsec_…`, oluşturma veya yenilemede bir kez gösterilir) HMAC-SHA256'sı. İmzası yanlış veya zaman damgası 5 dakikadan eski istekleri reddedin. `EasyJet-Event-Id`, `EasyJet-Event-Type` ve `EasyJet-Delivery-Id` başlıkları da gönderilir.",
         },
@@ -376,7 +376,7 @@ const tr = {
           list: [
             "10 saniye içinde herhangi bir 2xx ile yanıt verin; işi sonrasında yapın.",
             'Başarısız gönderimler yaklaşık 2 saat tekrar denenir (30sn, 1dk, 2dk … 64dk). Arka arkaya 20 başarısız gönderimden sonra adres devre dışı kalır; `PATCH /webhooks/{id}` `{"enabled": true}` ile tekrar açın.',
-            "Olaylar sırasız veya birden fazla kez gelebilir. `created_at` ve siparişin güncel `status` değerini kullanın.",
+            "Olaylar sırasız veya birden fazla kez gelebilir. `created_at` ve kaydın güncel `status` değerini kullanın.",
             "Her deneme 30 gün boyunca `GET /webhooks/{id}/deliveries` içinde listelenir; `POST …/deliveries/{deliveryId}/retry` ile tekrar gönderebilirsiniz.",
             "Adresler herkese açık https URL'leri olmalıdır (port 443).",
           ],
@@ -395,6 +395,48 @@ const tr = {
     },
   ],
   operations: {
+    "POST /label-shipments": {
+      summary: "Etiket gönderisi oluştur",
+      description:
+        "Alıcı ve paket bilgisiyle bir taslak oluşturur; para çekilmez. Yalnızca ABD adresleri. `shipping:write` gerekir.",
+    },
+    "GET /label-shipments": {
+      summary: "Etiket gönderilerini listele",
+      description: "Yeniden eskiye; panelde oluşturulanlar da dahildir. `shipping:read` gerekir.",
+    },
+    "GET /label-shipments/{id}": {
+      summary: "Etiket gönderisini getir",
+      description: "Etiket, takip numarası ve ağırlık farklarıyla birlikte. `shipping:read` gerekir.",
+    },
+    "PATCH /label-shipments/{id}": {
+      summary: "Etiket gönderisini düzelt",
+      description:
+        "Yalnızca `draft` durumunda. Daha önce aldığınız fiyatlar geçersiz olur. `shipping:write` gerekir.",
+    },
+    "DELETE /label-shipments/{id}": {
+      summary: "Etiket gönderisini sil",
+      description: "Yalnızca `draft` durumunda. `shipping:write` gerekir.",
+    },
+    "POST /label-shipments/{id}/rates": {
+      summary: "Etiket fiyatlarını al",
+      description:
+        "Bu gönderi için kargo fiyatları, ucuzdan pahalıya. Her `rate_id` 15 dakika geçerlidir. `terms.text` metnini etiketi alan kişiye gösterin. `shipping:read` gerekir.",
+    },
+    "POST /label-shipments/{id}/purchase": {
+      summary: "Etiketi satın al",
+      description:
+        "Bakiyenizden düşer. Durum normalde `label_ready` olur; `purchasing` veya `review` kargo firmasının henüz onaylamadığını gösterir: tekrar satın almayın, webhook'u bekleyin veya gönderiyi okuyun. `Idempotency-Key` başlığı zorunludur. `shipping:purchase` gerekir.",
+    },
+    "POST /label-shipments/{id}/void": {
+      summary: "Etiketi iptal et",
+      description:
+        "Yalnızca `label_ready` durumunda. Para iadesi kargo firması onaylayınca yapılır (`voided`), bu haftalar sürebilir; reddederse etiket yeniden `label_ready` olur. `shipping:purchase` gerekir.",
+    },
+    "POST /label-shipments/{id}/ship": {
+      summary: "Gönderildi olarak işaretle",
+      description:
+        '`label_ready` gönderiyi kargoya verildi olarak işaretler; `{ "shipped": false }` ile geri alınır. `shipping:write` gerekir.',
+    },
     "GET /me": {
       summary: "API anahtarını getir",
       description:
@@ -556,7 +598,7 @@ const tr = {
     "POST /sandbox/reset": {
       summary: "Sandbox verisini sıfırla",
       description:
-        "Hesabınızın tüm sandbox siparişlerini siler. Yalnızca test anahtarları.",
+        "Hesabınızın tüm sandbox verisini siler. Yalnızca test anahtarları.",
     },
     "POST /sandbox/orders/{id}/advance": {
       summary: "Sandbox siparişini ilerlet",

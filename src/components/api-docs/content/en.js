@@ -127,7 +127,7 @@ const en = {
             ],
           },
         },
-        { h: "Good practice" },
+        { h: "Good practice", id: "practice" },
         {
           list: [
             "Keep keys on your server only, never in a browser or mobile app.",
@@ -174,7 +174,7 @@ const en = {
             "Keep `meta.request_id` (also the `X-Request-Id` header) when contacting support.",
           ],
         },
-        { h: "Order statuses" },
+        { h: "Order statuses", id: "statuses" },
         {
           table: {
             head: ["Status", "Meaning"],
@@ -354,7 +354,7 @@ const en = {
           code: '{\n  "id": "9b1c…",\n  "type": "order.status_changed",\n  "created_at": "2026-10-19T12:00:00.000Z",\n  "environment": "live",\n  "data": {\n    "previous_status": "processing",\n    "status": "completed",\n    "order": { "id": "…", "order_number": "API-ERP-1001", "status": "completed", "items": [ … ], "shipments": [ … ] }\n  }\n}',
           lang: "json",
         },
-        { h: "Verifying the signature" },
+        { h: "Verifying the signature", id: "signature" },
         {
           p: "Each request has an `EasyJet-Signature: t=<unix time>,v1=<hex>` header: an HMAC-SHA256 of `<t>.<raw body>` with your endpoint secret (`whsec_…`, shown once when created or rotated). Reject requests with a wrong signature or a timestamp older than 5 minutes. `EasyJet-Event-Id`, `EasyJet-Event-Type` and `EasyJet-Delivery-Id` headers are also sent.",
         },
@@ -375,7 +375,7 @@ const en = {
           list: [
             "Answer with any 2xx status within 10 seconds; do the work afterwards.",
             'Failed deliveries are retried for about 2 hours (30s, 1m, 2m … 64m). After 20 failed deliveries in a row the endpoint is disabled; enable it again with `PATCH /webhooks/{id}` `{"enabled": true}`.',
-            "Events can arrive out of order or more than once. Use `created_at` and the order's current `status`.",
+            "Events can arrive out of order or more than once. Use `created_at` and the current `status` of the record.",
             "Every attempt is listed in `GET /webhooks/{id}/deliveries` for 30 days; resend one with `POST …/deliveries/{deliveryId}/retry`.",
             "Endpoints must be public https URLs (port 443).",
           ],

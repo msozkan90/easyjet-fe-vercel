@@ -18,6 +18,7 @@ import ApiKeysSection from "@/components/settings/api-keys/ApiKeysSection";
 import { SETTINGS_SECTIONS } from "@/components/settings/settings.constants";
 import { translateOrFallback } from "@/components/settings/settings.helpers";
 import { filterSourcesByAccess } from "@/utils/apiSourceRules";
+import { isLabelServiceCustomer } from "@/utils/labelService";
 
 const INITIAL_LOADING_STATE = {
   sources: true,
@@ -42,7 +43,10 @@ export default function SettingsPage() {
   const [isUserLoading, setIsUserLoading] = useState(!user);
   const searchParams = useSearchParams();
   const requestedSection = searchParams.get("section");
-  const [activeSection, setActiveSection] = useState(SETTINGS_SECTIONS.API_CONF);
+  const [selectedSection, setActiveSection] = useState(SETTINGS_SECTIONS.API_CONF);
+  // Label service customers have no store integrations or order notifications to set up.
+  const apiKeysOnly = isLabelServiceCustomer(user);
+  const activeSection = apiKeysOnly ? SETTINGS_SECTIONS.API_KEYS : selectedSection;
   const [apiAccessEnabled, setApiAccessEnabled] = useState(false);
   const [apiSources, setApiSources] = useState([]);
   const [activeSourceId, setActiveSourceId] = useState(null);
@@ -121,7 +125,7 @@ export default function SettingsPage() {
   }, [customerHasCompanyAssignedStore, customerHasOwnKey, isCustomerAdmin, user]);
 
   const canSeeShipStation =
-    isCompanyAdmin || isPartnerAdmin || isCustomerAdmin;
+    !apiKeysOnly && (isCompanyAdmin || isPartnerAdmin || isCustomerAdmin);
 
   // The API Keys tab is only shown once SystemAdmin has enabled API access.
   useEffect(() => {
@@ -764,7 +768,8 @@ export default function SettingsPage() {
             activeKey={activeSection}
             onChange={setActiveSection}
             tSettings={tSettings}
-            showApiKeys={isCustomerAdmin && apiAccessEnabled}
+            showApiKeys={isCustomerAdmin && (apiAccessEnabled || apiKeysOnly)}
+            apiKeysOnly={apiKeysOnly}
           />
         </div>
 
@@ -808,7 +813,8 @@ export default function SettingsPage() {
                 <IntegrationsPlaceholder tSettings={tSettings} />
               )}
             </RequireRole>
-          ) : activeSection === SETTINGS_SECTIONS.API_KEYS && apiAccessEnabled ? (
+          ) : activeSection === SETTINGS_SECTIONS.API_KEYS &&
+            (apiAccessEnabled || apiKeysOnly) ? (
             <RequireRole anyOfRoles={["customerAdmin"]}>
               <ApiKeysSection />
             </RequireRole>

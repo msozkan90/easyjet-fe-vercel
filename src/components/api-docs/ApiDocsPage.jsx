@@ -9,10 +9,12 @@ import PageHeader from "@/components/ui/PageHeader";
 import { ErrorState } from "@/components/ui/StateView";
 import { useLocaleInfo } from "@/i18n/use-translations";
 import { PublicApiDocsAPI } from "@/utils/api";
+import { isLabelServiceCustomer } from "@/utils/labelService";
 import { hasAnyRole } from "@/utils/rbac";
 import { saveBlobAsFile } from "@/utils/apiHelpers";
 import en from "./content/en";
 import tr from "./content/tr";
+import { contentFor } from "./content/labelService";
 import { CodeBlock, DocTable, MethodBadge, RichText } from "./DocsPrimitives";
 import EndpointSection from "./EndpointSection";
 import { groupOperations, operationAnchor, operationKey } from "./openapi";
@@ -88,10 +90,18 @@ function GuideBlock({ block, content, baseUrl, doc, onDownload, downloading }) {
 
 export default function ApiDocsPage() {
   const { locale } = useLocaleInfo();
-  const content = CONTENT[locale] ?? en;
-  const ui = content.ui;
   const { message } = AntdApp.useApp();
   const user = useSelector((state) => state.auth.user);
+  const audience = hasAnyRole(user, ["systemadmin"])
+    ? "all"
+    : isLabelServiceCustomer(user)
+      ? "label_service"
+      : "production";
+  const content = useMemo(
+    () => contentFor(CONTENT[locale] ?? en, locale, audience),
+    [audience, locale],
+  );
+  const ui = content.ui;
   // SystemAdmin manages access grants; customers manage their own keys in Settings.
   const keysHref = hasAnyRole(user, ["systemadmin"])
     ? "/dashboard/api-access"

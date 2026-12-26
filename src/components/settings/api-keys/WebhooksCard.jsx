@@ -32,13 +32,14 @@ import { useTranslations } from "@/i18n/use-translations";
 import { ApiKeysAPI } from "@/utils/api";
 import ApiKeySecretModal from "./ApiKeySecretModal";
 
-const EVENTS = [
+const PRODUCTION_EVENTS = [
   "order.status_changed",
   "order.shipped",
   "shipment.label_created",
   "design_import.completed",
   "design_import.failed",
 ];
+const LABEL_SERVICE_EVENTS = ["label_shipment.status_changed"];
 const DELIVERY_TONES = {
   succeeded: "success",
   pending: "waiting",
@@ -176,7 +177,7 @@ function DeliveriesDrawer({ endpoint, environment, onClose }) {
   );
 }
 
-function CreateWebhookModal({ open, environment, onClose, onCreated }) {
+function CreateWebhookModal({ open, environment, events, onClose, onCreated }) {
   const t = useTranslations("dashboard.settings.apiKeys.webhooks");
   const { message } = AntdApp.useApp();
   const [form] = Form.useForm();
@@ -185,8 +186,8 @@ function CreateWebhookModal({ open, environment, onClose, onCreated }) {
   useEffect(() => {
     if (!open) return;
     form.resetFields();
-    form.setFieldsValue({ events: EVENTS });
-  }, [form, open]);
+    form.setFieldsValue({ events });
+  }, [events, form, open]);
 
   const submit = async () => {
     const values = await form.validateFields();
@@ -255,7 +256,7 @@ function CreateWebhookModal({ open, environment, onClose, onCreated }) {
           ]}
         >
           <Checkbox.Group className="flex flex-col gap-2">
-            {EVENTS.map((event) => (
+            {events.map((event) => (
               <Checkbox key={event} value={event}>
                 <span className="flex flex-col">
                   <span className="ej-mono text-[13px]">{event}</span>
@@ -532,6 +533,7 @@ export default function WebhooksCard({ access }) {
       <CreateWebhookModal
         open={createOpen}
         environment={environment}
+        events={access?.is_label_service ? LABEL_SERVICE_EVENTS : PRODUCTION_EVENTS}
         onClose={() => setCreateOpen(false)}
         onCreated={(created) => {
           setCreateOpen(false);

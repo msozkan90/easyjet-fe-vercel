@@ -4338,7 +4338,8 @@
           "shipping:read": "Kargo ücretlerini ve sipariş toplamını alma",
           "shipping:purchase": "Etiket satın alma ve siparişi üretime gönderme (bakiyeden düşer)",
           "wallet:read": "Bakiye ve hareketleri okuma",
-          "webhooks:manage": "Webhook adreslerini yönetme"
+          "webhooks:manage": "Webhook adreslerini yönetme",
+          "shipping:write": "Etiket gönderisi oluşturma ve düzeltme"
         },
         "summary": {
           "liveAccess": "Erişim",
@@ -4425,7 +4426,8 @@
             "order_shipped": "Sevkiyat kargoya verildi",
             "shipment_label_created": "Kargo etiketi oluşturuldu",
             "design_import_completed": "URL'lerden tasarımlar kaydedildi",
-            "design_import_failed": "Tasarım importu başarısız oldu"
+            "design_import_failed": "Tasarım importu başarısız oldu",
+            "label_shipment_status_changed": "Etiket gönderisinin durumu değişti"
           },
           "actions": {
             "create": "Adres ekle",
@@ -4474,6 +4476,15 @@
             "retryQueued": "Gönderim tekrar sıraya alındı.",
             "updated": "Adres güncellendi.",
             "deleted": "Adres silindi."
+          }
+        },
+        "labelService": {
+          "subtitle": "Kendi sisteminizi EasyJet'e bağlayın. Anahtarlar hesabınız adına, seçtiğiniz yetkilerle sınırlı olarak çalışır. Test anahtarları sandbox'ta çalışır; canlı anahtarlar gerçek etiket satın alır ve bakiyenizden düşer.",
+          "disabledDescription": "EasyJet API'si ile kendi sisteminizden gönderi oluşturabilir ve etiket satın alabilirsiniz. Hesabınızda açılması için EasyJet ile iletişime geçin.",
+          "scopes": {
+            "shipping:read": "Gönderileri okuma ve fiyat alma",
+            "shipping:write": "Gönderi oluşturma, düzeltme, silme ve gönderildi işaretleme",
+            "shipping:purchase": "Etiket satın alma ve iptal (bakiyeden düşer)"
           }
         }
       }
