@@ -71,6 +71,13 @@ const TONE_BY_STATUS = {
   labelready: T.SUCCESS,
   voidpending: T.WAITING,
   review: T.DANGER,
+
+  // store orders of label service customers
+  ready: T.INFO,
+  missinginfo: T.WAITING,
+  international: T.NEUTRAL,
+  onhold: T.WAITING,
+  shippedelsewhere: T.SHIPPED,
 };
 
 export const normalizeStatusKey = (status) =>

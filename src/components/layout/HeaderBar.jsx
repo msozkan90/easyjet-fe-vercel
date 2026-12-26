@@ -102,9 +102,7 @@ export default function HeaderBar({ isMobile = false }) {
       label: <Link href="/dashboard/profile">{tNavbar("profile")}</Link>,
     },
     // Settings is only available to entity admins (see settings/page.js).
-    // The label service company has nothing to set up there; its customers have API keys.
-    ...(!isLabelServiceCompanyAdmin(user) &&
-    hasAnyRole(user, ["companyAdmin", "partnerAdmin", "customerAdmin"])
+    ...(hasAnyRole(user, ["companyAdmin", "partnerAdmin", "customerAdmin"])
       ? [
           {
             key: "settings",

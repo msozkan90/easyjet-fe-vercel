@@ -875,7 +875,8 @@
         "isMine": "Bana Ait",
         "createdAt": "Oluşturulma",
         "status": "Durum",
-        "actions": "İşlemler"
+        "actions": "İşlemler",
+        "store": "Mağaza"
       },
       "filters": {
         "searchName": "İsim ara",
@@ -920,6 +921,10 @@
         "exempt": "Muaf (maliyetine)",
         "notSet": "Tanımlı değil",
         "default": "Varsayılan (%{percent})"
+      },
+      "store": {
+        "own": "Müşterinin kendi hesabı",
+        "company": "Şirket hesabı"
       }
     },
     "customerPermissions": {
@@ -4175,6 +4180,10 @@
         "adminList": "Label Gönderileri",
         "review": "İncelenecekler",
         "all": "Tüm Gönderiler"
+      },
+      "labelOrders": {
+        "awaiting": "Gönderi Bekleyenler",
+        "all": "Tüm Siparişler"
       }
     },
     "settings": {
@@ -4301,7 +4310,9 @@
       },
       "integrations": {
         "restrictedTitle": "ShipStation hesabınız yöneticiniz tarafından yönetiliyor",
-        "restrictedDescription": "Erişim talebi için EasyJet yöneticinizle iletişime geçin."
+        "restrictedDescription": "Erişim talebi için EasyJet yöneticinizle iletişime geçin.",
+        "assignedStore": "Bu mağazayı hesabınıza şirketiniz bağladı. Siparişleri otomatik çekilir.",
+        "viewOrders": "Siparişleri gör"
       },
       "apiKeys": {
         "title": "API anahtarları",
@@ -5254,6 +5265,71 @@
         "declared": "Girilen",
         "actual": "Gerçek"
       }
+    },
+    "labelOrders": {
+      "title": "Tüm Siparişler",
+      "awaitingTitle": "Gönderi Bekleyenler",
+      "description": "Mağazanızdan çekilen siparişler.",
+      "companyDescription": "Müşterilerinizin mağazalarından çekilen siparişler.",
+      "storeSynced": "{store} · son çekilme {date}",
+      "storeNotSynced": "{store} · henüz sipariş çekilmedi; ilk çekim 10 dakika içinde başlar.",
+      "searchPlaceholder": "Sipariş no veya alıcı",
+      "companySearchPlaceholder": "Sipariş no, alıcı veya müşteri",
+      "moreItems": "+{count} ürün daha",
+      "empty": "Henüz sipariş yok",
+      "emptyAwaiting": "Etiket bekleyen sipariş yok",
+      "fields": {
+        "number": "Sipariş No",
+        "customer": "Müşteri",
+        "orderDate": "Sipariş Tarihi",
+        "shipBy": "Son Gönderim",
+        "recipient": "Alıcı",
+        "phone": "Telefon",
+        "email": "E-posta",
+        "items": "Ürünler",
+        "package": "Ağırlık / Ölçü",
+        "weight": "Ağırlık",
+        "dimensions": "Ölçüler",
+        "status": "Durum",
+        "syncedAt": "Son Çekilme",
+        "actions": "İşlemler"
+      },
+      "status": {
+        "ready": "Hazır",
+        "missing_info": "Eksik Bilgi",
+        "international": "Yurt Dışı",
+        "on_hold": "Beklemede",
+        "shipped_elsewhere": "Mağazada Gönderildi",
+        "cancelled": "İptal"
+      },
+      "issues": {
+        "international": "Yalnızca ABD adreslerine etiket alınabilir.",
+        "address": "Teslimat adresi eksik.",
+        "weight": "Mağaza ağırlık bilgisi göndermedi.",
+        "dimensions": "Mağaza paket ölçülerini göndermedi."
+      },
+      "actions": {
+        "pull": "Siparişleri Çek",
+        "detail": "Detay"
+      },
+      "messages": {
+        "pulled": "Siparişler güncel.",
+        "pullFailed": "Siparişler çekilemedi.",
+        "pullTakesLong": "Çekim hâlâ sürüyor. Birkaç dakika sonra listeyi yenileyin."
+      },
+      "errors": {
+        "CREDENTIAL_MISSING": "ShipStation hesabı artık bağlı değil; yeni siparişler çekilmiyor.",
+        "CREDENTIAL_REJECTED": "ShipStation API anahtarını reddetti; yeni siparişler çekilmiyor.",
+        "STORE_UNREACHABLE": "Son çekimde ShipStation'a ulaşılamadı. 10 dakikada bir yeniden denenir.",
+        "askCompany": "Bu bağlantıyı şirketiniz yönetiyor. Lütfen onlara haber verin.",
+        "checkSettings": "Ayarlar'dan ShipStation hesabınızı kontrol edin."
+      },
+      "noStore": {
+        "title": "Henüz mağaza bağlı değil",
+        "description": "Ayarlar'dan ShipStation hesabınızı bağlayıp mağazanızı seçin ya da şirketinizden bir mağaza bağlamasını isteyin.",
+        "askAdmin": "Hesap yöneticinizden Ayarlar'da bir mağaza bağlamasını isteyin.",
+        "action": "Mağaza bağla"
+      }
     }
   },
   "forms": {
@@ -5356,7 +5432,12 @@
       },
       "info": {
         "categoryRestriction": "Transfer kategorisi; Apparel, Engraving veya Print kategorileriyle birlikte seçilemez.",
-        "easyjetDefault": "Boş bırakılırsa şirketinizin EasyJet oranı uygulanır: %{percent}. Bu oranı System Admin belirler."
+        "easyjetDefault": "Boş bırakılırsa şirketinizin EasyJet oranı uygulanır: %{percent}. Bu oranı System Admin belirler.",
+        "storeTaken": "{store} ({customer} kullanıyor)",
+        "ownStore": "Bu müşterinin siparişleri kendi ShipStation hesabından çekiliyor. Mağaza: {store}",
+        "connectShipStation": "Bu müşteriye mağaza vermek için Ayarlar'dan ShipStation hesabınızı bağlayın.",
+        "openSettings": "Ayarlar'ı aç",
+        "labelStore": "Müşterinin siparişleri bu mağazadan çekilir."
       },
       "validation": {
         "categoryRestriction": "Transfer ile Apparel, Engraving veya Print aynı müşteride birlikte seçilemez."

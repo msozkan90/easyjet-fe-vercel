@@ -18,7 +18,8 @@ import ApiKeysSection from "@/components/settings/api-keys/ApiKeysSection";
 import { SETTINGS_SECTIONS } from "@/components/settings/settings.constants";
 import { translateOrFallback } from "@/components/settings/settings.helpers";
 import { filterSourcesByAccess } from "@/utils/apiSourceRules";
-import { isLabelServiceCustomer } from "@/utils/labelService";
+import useLabelStore from "@/components/label-orders/useLabelStore";
+import { isLabelServiceCustomer, isLabelServiceUser } from "@/utils/labelService";
 
 const INITIAL_LOADING_STATE = {
   sources: true,
@@ -43,10 +44,10 @@ export default function SettingsPage() {
   const [isUserLoading, setIsUserLoading] = useState(!user);
   const searchParams = useSearchParams();
   const requestedSection = searchParams.get("section");
-  const [selectedSection, setActiveSection] = useState(SETTINGS_SECTIONS.API_CONF);
-  // Label service customers have no store integrations or order notifications to set up.
-  const apiKeysOnly = isLabelServiceCustomer(user);
-  const activeSection = apiKeysOnly ? SETTINGS_SECTIONS.API_KEYS : selectedSection;
+  const [activeSection, setActiveSection] = useState(SETTINGS_SECTIONS.API_CONF);
+  // Label service accounts have no production, so there is nothing to be notified about.
+  const isLabelUser = isLabelServiceUser(user);
+  const isLabelCustomer = isLabelServiceCustomer(user);
   const [apiAccessEnabled, setApiAccessEnabled] = useState(false);
   const [apiSources, setApiSources] = useState([]);
   const [activeSourceId, setActiveSourceId] = useState(null);
@@ -125,7 +126,13 @@ export default function SettingsPage() {
   }, [customerHasCompanyAssignedStore, customerHasOwnKey, isCustomerAdmin, user]);
 
   const canSeeShipStation =
-    !apiKeysOnly && (isCompanyAdmin || isPartnerAdmin || isCustomerAdmin);
+    isCompanyAdmin || isPartnerAdmin || isCustomerAdmin;
+  const showApiKeys = isCustomerAdmin && (apiAccessEnabled || isLabelCustomer);
+  const { store: labelStore } = useLabelStore({
+    enabled: isLabelCustomer && Boolean(user?.entity?.store_id),
+    revision: user?.entity?.store_id,
+  });
+  const linkedStore = user?.entity?.store_id ? labelStore?.store : null;
 
   // The API Keys tab is only shown once SystemAdmin has enabled API access.
   useEffect(() => {
@@ -147,10 +154,10 @@ export default function SettingsPage() {
   }, [isCustomerAdmin]);
 
   useEffect(() => {
-    if (requestedSection === SETTINGS_SECTIONS.API_KEYS && apiAccessEnabled) {
+    if (requestedSection === SETTINGS_SECTIONS.API_KEYS && showApiKeys) {
       setActiveSection(SETTINGS_SECTIONS.API_KEYS);
     }
-  }, [apiAccessEnabled, requestedSection]);
+  }, [requestedSection, showApiKeys]);
 
   const userEntityType = useMemo(
     () => `${user?.entity?.entity_type || ""}`.toLowerCase(),
@@ -768,8 +775,8 @@ export default function SettingsPage() {
             activeKey={activeSection}
             onChange={setActiveSection}
             tSettings={tSettings}
-            showApiKeys={isCustomerAdmin && (apiAccessEnabled || apiKeysOnly)}
-            apiKeysOnly={apiKeysOnly}
+            showApiKeys={showApiKeys}
+            showNotifications={!isLabelUser}
           />
         </div>
 
@@ -786,6 +793,7 @@ export default function SettingsPage() {
                   isEditing={isEditing}
                   loading={loading}
                   storeList={storeList}
+                  linkedStore={linkedStore}
                   onEdit={handleEditShip}
                   onCancel={handleCancelShip}
                   onSave={handleSaveShipstation}
@@ -810,11 +818,13 @@ export default function SettingsPage() {
                   onRemove={handleRemoveShipstation}
                 />
               ) : (
-                <IntegrationsPlaceholder tSettings={tSettings} />
+                <IntegrationsPlaceholder
+                  tSettings={tSettings}
+                  storeName={linkedStore ? linkedStore.name || linkedStore.id : null}
+                />
               )}
             </RequireRole>
-          ) : activeSection === SETTINGS_SECTIONS.API_KEYS &&
-            (apiAccessEnabled || apiKeysOnly) ? (
+          ) : activeSection === SETTINGS_SECTIONS.API_KEYS && showApiKeys ? (
             <RequireRole anyOfRoles={["customerAdmin"]}>
               <ApiKeysSection />
             </RequireRole>

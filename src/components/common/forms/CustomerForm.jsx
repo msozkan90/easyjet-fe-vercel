@@ -1,6 +1,7 @@
 // src/components/companies/CustomerForm.jsx
 "use client";
 
+import Link from "next/link";
 import { ShipStationAPI } from "@/utils/api";
 import {
   Form,
@@ -46,12 +47,15 @@ export default function CustomerForm({
   showEasyjetMultiplier = false,
   easyjetDefaultPercent,
   isLabelService = false,
+  customerId,
+  storeName,
   onDirtyChange,
 }) {
   const [submitHandler, submitting] = useSubmitHandler(onFinish);
   const { message } = AntdApp.useApp();
   const [form] = Form.useForm();
   const [storeList, setStoreList] = useState([]);
+  const [storesLoaded, setStoresLoaded] = useState(false);
   const user = useSelector((s) => s.auth.user);
   const hasOwnKey = user?.entity?.has_own_key || false;
 
@@ -174,12 +178,29 @@ export default function CustomerForm({
         if (alive) {
           message.error(tForm("messages.storeListLoadError"));
         }
+      } finally {
+        if (alive) setStoresLoaded(true);
       }
     })();
     return () => {
       alive = false;
     };
   }, [hasOwnKey, message, tForm]);
+
+  const storeOptions = storeList.map((store) => {
+    const owner = store.assigned_customer;
+    const taken = owner && owner.id !== customerId;
+    const label = [store.storeName, store.marketplaceName].filter(Boolean).join(" - ");
+    return {
+      value: String(store.storeId),
+      label: taken ? tForm("info.storeTaken", { store: label, customer: owner.name }) : label,
+      disabled: Boolean(taken),
+    };
+  });
+  const currentStoreId = initialValues?.store_id;
+  if (storeName && !storeOptions.some((option) => option.value === currentStoreId)) {
+    storeOptions.push({ value: currentStoreId, label: storeName });
+  }
 
   return (
     <Form
@@ -254,10 +275,29 @@ export default function CustomerForm({
         </Form.Item>
       )}
 
-      {!isLabelService && hasOwnKey && !has_api_key && (
+      {isLabelService && (has_api_key || !hasOwnKey) && (
+        <Alert
+          className="mb-6!"
+          type="info"
+          showIcon
+          message={
+            has_api_key
+              ? tForm("info.ownStore", { store: storeName || currentStoreId || "-" })
+              : tForm("info.connectShipStation")
+          }
+          action={
+            has_api_key ? null : (
+              <Link href="/dashboard/settings">{tForm("info.openSettings")}</Link>
+            )
+          }
+        />
+      )}
+
+      {hasOwnKey && !has_api_key && (
         <Form.Item
           name="store_id"
           label={tForm("labels.store")}
+          extra={isLabelService ? tForm("info.labelStore") : undefined}
           rules={[
             {
               message: tCommonForms("validation.storeRequired"),
@@ -266,15 +306,13 @@ export default function CustomerForm({
         >
           <Select
             showSearch
+            allowClear={isLabelService}
             optionFilterProp="label"
             filterOption={(input, option) =>
               option?.label?.toLowerCase().includes(input.toLowerCase())
             }
-            options={storeList?.map((s) => ({
-              value: s.storeId.toString(),
-              label: `${s.storeName} - ${s.marketplaceName}`,
-            }))}
-            loading={storeList.length === 0}
+            options={storeOptions}
+            loading={!storesLoaded}
             placeholder={tCommonForms("placeholders.selectStore")}
           />
         </Form.Item>

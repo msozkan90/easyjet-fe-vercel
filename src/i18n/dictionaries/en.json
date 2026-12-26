@@ -875,7 +875,8 @@
         "isMine": "Is Mine",
         "createdAt": "Created At",
         "status": "Status",
-        "actions": "Actions"
+        "actions": "Actions",
+        "store": "Store"
       },
       "filters": {
         "searchName": "Search name",
@@ -920,6 +921,10 @@
         "exempt": "Exempt (at cost)",
         "notSet": "Not set",
         "default": "Default (%{percent})"
+      },
+      "store": {
+        "own": "Customer's own account",
+        "company": "Company account"
       }
     },
     "customerPermissions": {
@@ -4395,6 +4400,10 @@
         "adminList": "Label Shipments",
         "review": "Needs Review",
         "all": "All Shipments"
+      },
+      "labelOrders": {
+        "awaiting": "Awaiting Shipment",
+        "all": "All Orders"
       }
     },
     "settings": {
@@ -4521,7 +4530,9 @@
       },
       "integrations": {
         "restrictedTitle": "ShipStation is managed by your company",
-        "restrictedDescription": "Contact your EasyJet administrator to request access."
+        "restrictedDescription": "Contact your EasyJet administrator to request access.",
+        "assignedStore": "Your company linked this store to your account. Its orders are pulled automatically.",
+        "viewOrders": "View orders"
       },
       "apiKeys": {
         "title": "API keys",
@@ -5254,6 +5265,71 @@
         "declared": "Entered",
         "actual": "Actual"
       }
+    },
+    "labelOrders": {
+      "title": "All Orders",
+      "awaitingTitle": "Awaiting Shipment",
+      "description": "Orders pulled from your store.",
+      "companyDescription": "Orders pulled from your customers' stores.",
+      "storeSynced": "{store} · last pulled {date}",
+      "storeNotSynced": "{store} · no orders pulled yet; the first pull starts within 10 minutes.",
+      "searchPlaceholder": "Order no or recipient",
+      "companySearchPlaceholder": "Order no, recipient or customer",
+      "moreItems": "+{count} more",
+      "empty": "No orders yet",
+      "emptyAwaiting": "No orders are waiting for a label",
+      "fields": {
+        "number": "Order No",
+        "customer": "Customer",
+        "orderDate": "Order Date",
+        "shipBy": "Ship By",
+        "recipient": "Recipient",
+        "phone": "Phone",
+        "email": "Email",
+        "items": "Items",
+        "package": "Weight / Size",
+        "weight": "Weight",
+        "dimensions": "Dimensions",
+        "status": "Status",
+        "syncedAt": "Last Pulled",
+        "actions": "Actions"
+      },
+      "status": {
+        "ready": "Ready",
+        "missing_info": "Missing Info",
+        "international": "International",
+        "on_hold": "On Hold",
+        "shipped_elsewhere": "Shipped in Store",
+        "cancelled": "Cancelled"
+      },
+      "issues": {
+        "international": "Only orders to US addresses can get a label.",
+        "address": "The delivery address is incomplete.",
+        "weight": "The store sent no weight.",
+        "dimensions": "The store sent no package dimensions."
+      },
+      "actions": {
+        "pull": "Pull Orders",
+        "detail": "Detail"
+      },
+      "messages": {
+        "pulled": "Orders are up to date.",
+        "pullFailed": "Orders could not be pulled.",
+        "pullTakesLong": "The pull is still running. Refresh the list in a few minutes."
+      },
+      "errors": {
+        "CREDENTIAL_MISSING": "The ShipStation account is no longer connected, so new orders are not pulled.",
+        "CREDENTIAL_REJECTED": "ShipStation rejected the API key, so new orders are not pulled.",
+        "STORE_UNREACHABLE": "ShipStation could not be reached in the last pull. It is tried again every 10 minutes.",
+        "askCompany": "Your company manages this connection. Please let them know.",
+        "checkSettings": "Check your ShipStation account in Settings."
+      },
+      "noStore": {
+        "title": "No store is linked yet",
+        "description": "Connect your ShipStation account in Settings and pick your store, or ask your company to link one for you.",
+        "askAdmin": "Ask your account admin to link a store in Settings.",
+        "action": "Connect a store"
+      }
     }
   },
   "forms": {
@@ -5356,7 +5432,12 @@
       },
       "info": {
         "categoryRestriction": "Transfer cannot be selected together with Apparel, Engraving, or Print.",
-        "easyjetDefault": "Leave blank to use your company's EasyJet rate: {percent}%. This rate is set by the System Admin."
+        "easyjetDefault": "Leave blank to use your company's EasyJet rate: {percent}%. This rate is set by the System Admin.",
+        "storeTaken": "{store} (used by {customer})",
+        "ownStore": "This customer pulls orders from their own ShipStation account. Store: {store}",
+        "connectShipStation": "Connect your ShipStation account in Settings to give this customer a store.",
+        "openSettings": "Open Settings",
+        "labelStore": "The customer's orders are pulled from this store."
       },
       "validation": {
         "categoryRestriction": "Transfer cannot be assigned together with Apparel, Engraving, or Print for the same customer."

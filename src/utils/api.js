@@ -527,6 +527,15 @@ export const LabelShipmentsAPI = {
   addAdjustment: (id, payload) => api.post(`/label-shipments/${id}/adjustments`, payload),
 };
 
+// Store orders of label service customers.
+export const LabelOrdersAPI = {
+  list: (payload) => api.post("/label-orders/list", payload),
+  get: (id) => api.get(`/label-orders/${id}`),
+  /** The linked store and the result of its last order pull. */
+  store: () => api.get("/label-orders/store"),
+  sync: () => api.post("/label-orders/sync"),
+};
+
 // Parkbey (DHL) manifest ve bekleyen etiket yonetimi (yalnizca system admin).
 export const ParkbeyAPI = {
   listLabels: (payload) => api.post("/parkbey/labels/list", payload),

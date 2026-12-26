@@ -4,6 +4,8 @@ import { Avatar, Layout, Menu, Tooltip } from "antd";
 import {
   DashboardOutlined,
   ShoppingCartOutlined,
+  ClockCircleOutlined,
+  UnorderedListOutlined,
   SettingOutlined,
   ApartmentOutlined,
   TeamOutlined,
@@ -555,6 +557,25 @@ export default function Sidebar({ collapsed, variant = "sider", onNavigate }) {
     const isLabelCompany = isLabelServiceCompanyAdmin(user);
     const shipmentsLink = (label) =>
       menuLink("label-shipments", "/dashboard/label-shipments", <SendOutlined />, label);
+    const ordersMenuGroup = {
+      key: "label-orders-group",
+      icon: <ShoppingCartOutlined />,
+      label: tSidebar("orders.title"),
+      children: [
+        menuLink(
+          "label-orders-awaiting",
+          "/dashboard/label-orders?view=awaiting",
+          <ClockCircleOutlined />,
+          tSidebar("labelOrders.awaiting"),
+        ),
+        menuLink(
+          "label-orders",
+          "/dashboard/label-orders",
+          <UnorderedListOutlined />,
+          tSidebar("labelOrders.all"),
+        ),
+      ],
+    };
     const financialMenuGroup = {
       key: "financial",
       icon: <DollarOutlined />,
@@ -599,6 +620,7 @@ export default function Sidebar({ collapsed, variant = "sider", onNavigate }) {
     };
     if (isLabelCompany) {
       return [
+        ordersMenuGroup,
         shipmentsLink(tSidebar("labelShipments.list")),
         financialMenuGroup,
         customerMenuGroup,
@@ -607,6 +629,7 @@ export default function Sidebar({ collapsed, variant = "sider", onNavigate }) {
       ];
     }
     return [
+      ordersMenuGroup,
       {
         key: "label-shipment-group",
         icon: <SendOutlined />,

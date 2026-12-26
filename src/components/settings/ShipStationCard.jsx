@@ -30,6 +30,7 @@ export default function ShipStationCard({
   isEditing,
   loading,
   storeList,
+  linkedStore,
   onEdit,
   onCancel,
   onSave,
@@ -128,6 +129,18 @@ export default function ShipStationCard({
     </Space>
   );
 
+  const storeOptions = (storeList || []).map((store) => ({
+    value: store.storeId?.toString(),
+    label: `${store.storeName} - ${store.marketplaceName}`,
+  }));
+  // A connected key does not list its stores; without this the field shows a bare id.
+  if (linkedStore?.name && !storeOptions.some((option) => option.value === linkedStore.id)) {
+    storeOptions.push({
+      value: linkedStore.id,
+      label: [linkedStore.name, linkedStore.marketplace].filter(Boolean).join(" - "),
+    });
+  }
+
   const activeKey = activeSourceId || tabItems[0]?.key;
 
   return (
@@ -212,10 +225,7 @@ export default function ShipStationCard({
               >
                 <Select
                   disabled={!isEditing || !!credential}
-                  options={(storeList || []).map((store) => ({
-                    value: store.storeId?.toString(),
-                    label: `${store.storeName} - ${store.marketplaceName}`,
-                  }))}
+                  options={storeOptions}
                   placeholder={
                     credential
                       ? tProfile("shipStation.placeholders.storeId.edit")

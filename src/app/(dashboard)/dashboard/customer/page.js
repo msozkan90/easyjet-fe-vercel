@@ -157,7 +157,23 @@ export default function CustomersPage() {
         sorter: true,
         filter: { type: "text", placeholder: t("filters.searchDescription") },
       },
-      {
+      // Label service customers have a store instead of product categories.
+      isLabelService ? {
+        title: t("columns.store"),
+        dataIndex: "store_id",
+        width: 220,
+        render: (value, record) =>
+          value ? (
+            <div>
+              <div>{record.store_name || value}</div>
+              <div className="text-xs text-text-secondary">
+                {t(record.has_api_key ? "store.own" : "store.company")}
+              </div>
+            </div>
+          ) : (
+            t("common.none")
+          ),
+      } : {
         title: t("columns.categories"),
         dataIndex: "customer_categories",
         width: 260,
@@ -335,6 +351,7 @@ export default function CustomersPage() {
       categories,
       isMineControlEnabled,
       isPartnerEntity,
+      isLabelService,
       hasShipmentMarkup,
       hasEasyjetMarkup,
       easyjetDefaultPercent,
@@ -383,6 +400,9 @@ export default function CustomersPage() {
     } else {
       delete payload.is_mine;
     }
+
+    // A cleared field is left out of JSON; null is what takes the store away.
+    if (isLabelService && "store_id" in payload) payload.store_id ??= null;
 
     delete payload.easyjet_shipment_multiplier;
     // An exempt customer keeps the stored rate for when the exemption is removed.
@@ -548,6 +568,8 @@ export default function CustomersPage() {
             showEasyjetMultiplier={hasEasyjetMarkup && !editingRow?.partner}
             easyjetDefaultPercent={easyjetDefaultPercent}
             isLabelService={isLabelService}
+            customerId={editingRow?.id}
+            storeName={editingRow?.store_name}
             showIsMine={isMineControlEnabled}
           />
         </div>
