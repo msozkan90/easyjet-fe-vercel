@@ -18,6 +18,8 @@ export default function CompanyForm({
 }) {
   const [submitHandler, submitting] = useSubmitHandler(onFinish);
   const [form] = Form.useForm();
+  // Label service companies have no products, so product categories do not apply to them.
+  const isLabelService = Form.useWatch("is_label_service", form);
   const [searchAddress, setSearchAddress] = useState("");
   const tCommonForms = useTranslations("forms.common");
   const tForm = useTranslations("forms.company");
@@ -105,23 +107,34 @@ export default function CompanyForm({
           </Form.Item>
 
           <Form.Item
-            name="categories"
-            label={tForm("labels.categories")}
-            rules={[
-              {
-                required: true,
-                message: tCommonForms("validation.multiRequired", {
-                  field: tForm("labels.categories"),
-                }),
-              },
-            ]}
+            name="is_label_service"
+            label={tForm("labels.isLabelService")}
+            tooltip={tForm("tooltips.isLabelService")}
+            valuePropName="checked"
           >
-            <Select
-              placeholder={tForm("placeholders.categories")}
-              mode="multiple"
-              options={categories.map((c) => ({ value: c.id, label: c.name }))}
-            />
+            <Switch />
           </Form.Item>
+
+          {isLabelService ? null : (
+            <Form.Item
+              name="categories"
+              label={tForm("labels.categories")}
+              rules={[
+                {
+                  required: true,
+                  message: tCommonForms("validation.multiRequired", {
+                    field: tForm("labels.categories"),
+                  }),
+                },
+              ]}
+            >
+              <Select
+                placeholder={tForm("placeholders.categories")}
+                mode="multiple"
+                options={categories.map((c) => ({ value: c.id, label: c.name }))}
+              />
+            </Form.Item>
+          )}
 
           <Form.Item
             name="shipment_multiplier"
@@ -134,15 +147,6 @@ export default function CompanyForm({
               step={0.1}
               placeholder={tForm("placeholders.shipmentMultiplier")}
             />
-          </Form.Item>
-
-          <Form.Item
-            name="is_label_service"
-            label={tForm("labels.isLabelService")}
-            tooltip={tForm("tooltips.isLabelService")}
-            valuePropName="checked"
-          >
-            <Switch />
           </Form.Item>
 
           <Form.Item

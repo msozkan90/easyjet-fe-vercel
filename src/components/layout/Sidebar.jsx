@@ -471,6 +471,84 @@ export default function Sidebar({ collapsed, variant = "sider", onNavigate }) {
     label: <Link href={href}>{label}</Link>,
   });
 
+  // Shared by production companies, partners and the label service company.
+  const customerMenuGroup = {
+    key: "customer",
+    icon: <ApartmentOutlined />,
+    label: tSidebar("customer.title"),
+    children: [
+      {
+        key: "customer-list",
+        icon: <ApartmentOutlined />,
+        label: (
+          <Link href="/dashboard/customer">
+            {tSidebar("customer.customers")}
+          </Link>
+        ),
+      },
+      {
+        key: "customer-admins",
+        icon: <TeamOutlined />,
+        label: (
+          <Link href="/dashboard/customer/admins">
+            {tSidebar("customer.admins")}
+          </Link>
+        ),
+      },
+      // {
+      //   key: "customer-permissions",
+      //   icon: <SettingOutlined />,
+      //   label: (
+      //     <Link href="/dashboard/customer/permissions">
+      //       {tSidebar("customer.permissions")}
+      //     </Link>
+      //   ),
+      // },
+    ],
+  };
+
+  const myCompanyMenuGroup = {
+    key: "my-company",
+    icon: <ApartmentOutlined />,
+    label: tSidebar("myCompany.title"),
+    children: [
+      {
+        key: "my-company-users",
+        icon: <TeamOutlined />,
+        label: (
+          <Link href="/dashboard/company/users">
+            {tSidebar("myCompany.users")}
+          </Link>
+        ),
+      },
+      {
+        key: "my-company-settings",
+        icon: <SettingOutlined />,
+        label: (
+          <Link href="/dashboard/company/permissions">
+            {tSidebar("myCompany.settings")}
+          </Link>
+        ),
+      },
+      {
+        key: "my-company-user-metrics",
+        icon: <BarChartOutlined />,
+        label: (
+          <Link href="/dashboard/company/user-metrics">
+            {tSidebar("myCompany.userMetrics")}
+          </Link>
+        ),
+      },
+    ],
+  };
+
+  const companyAdminDivider = {
+    type: "divider",
+    key: "company-admin-divider",
+    // kalınlaştır divider
+    style: { borderBottom: "1px solid #1A3446", margin: "14px 0" },
+  };
+
   // Label service users buy shipping labels only: no products, orders or production.
   const buildLabelServiceItems = () => {
     const shipments = menuLink(
@@ -480,27 +558,7 @@ export default function Sidebar({ collapsed, variant = "sider", onNavigate }) {
       tSidebar("labelShipments.list"),
     );
     if (isLabelServiceCompanyAdmin(user)) {
-      return [
-        shipments,
-        menuLink(
-          "customer-list",
-          "/dashboard/customer",
-          <ApartmentOutlined />,
-          tSidebar("customer.customers"),
-        ),
-        menuLink(
-          "customer-admins",
-          "/dashboard/customer/admins",
-          <TeamOutlined />,
-          tSidebar("customer.admins"),
-        ),
-        menuLink(
-          "my-company-users",
-          "/dashboard/company/users",
-          <TeamOutlined />,
-          tSidebar("myCompany.users"),
-        ),
-      ];
+      return [shipments, customerMenuGroup, companyAdminDivider, myCompanyMenuGroup];
     }
     return [
       menuLink(
@@ -914,40 +972,7 @@ export default function Sidebar({ collapsed, variant = "sider", onNavigate }) {
       : []),
     ...(isCompanyAdmin
       ? [
-          {
-            key: "customer",
-            icon: <ApartmentOutlined />,
-            label: tSidebar("customer.title"),
-            children: [
-              {
-                key: "customer-list",
-                icon: <ApartmentOutlined />,
-                label: (
-                  <Link href="/dashboard/customer">
-                    {tSidebar("customer.customers")}
-                  </Link>
-                ),
-              },
-              {
-                key: "customer-admins",
-                icon: <TeamOutlined />,
-                label: (
-                  <Link href="/dashboard/customer/admins">
-                    {tSidebar("customer.admins")}
-                  </Link>
-                ),
-              },
-              // {
-              //   key: "customer-permissions",
-              //   icon: <SettingOutlined />,
-              //   label: (
-              //     <Link href="/dashboard/customer/permissions">
-              //       {tSidebar("customer.permissions")}
-              //     </Link>
-              //   ),
-              // },
-            ],
-          },
+          customerMenuGroup,
         ]
       : []),
     ...(isCustomerAdmin
@@ -1311,46 +1336,8 @@ export default function Sidebar({ collapsed, variant = "sider", onNavigate }) {
       : []),
     ...(isCompanyAdmin
       ? [
-          {
-            type: "divider",
-            key: "company-admin-divider",
-            // kalınlaştır divider
-            style: { borderBottom: "1px solid #1A3446", margin: "14px 0" },
-          },
-          {
-            key: "my-company",
-            icon: <ApartmentOutlined />,
-            label: tSidebar("myCompany.title"),
-            children: [
-              {
-                key: "my-company-users",
-                icon: <TeamOutlined />,
-                label: (
-                  <Link href="/dashboard/company/users">
-                    {tSidebar("myCompany.users")}
-                  </Link>
-                ),
-              },
-              {
-                key: "my-company-settings",
-                icon: <SettingOutlined />,
-                label: (
-                  <Link href="/dashboard/company/permissions">
-                    {tSidebar("myCompany.settings")}
-                  </Link>
-                ),
-              },
-              {
-                key: "my-company-user-metrics",
-                icon: <BarChartOutlined />,
-                label: (
-                  <Link href="/dashboard/company/user-metrics">
-                    {tSidebar("myCompany.userMetrics")}
-                  </Link>
-                ),
-              },
-            ],
-          },
+          companyAdminDivider,
+          myCompanyMenuGroup,
         ]
       : []),
     ...(isPartnerAdmin
@@ -1384,31 +1371,7 @@ export default function Sidebar({ collapsed, variant = "sider", onNavigate }) {
                 },
               ]
             : []),
-          {
-            key: "customer",
-            icon: <ApartmentOutlined />,
-            label: tSidebar("customer.title"),
-            children: [
-              {
-                key: "customer-list",
-                icon: <ApartmentOutlined />,
-                label: (
-                  <Link href="/dashboard/customer">
-                    {tSidebar("customer.customers")}
-                  </Link>
-                ),
-              },
-              {
-                key: "customer-admins",
-                icon: <TeamOutlined />,
-                label: (
-                  <Link href="/dashboard/customer/admins">
-                    {tSidebar("customer.admins")}
-                  </Link>
-                ),
-              },
-            ],
-          },
+          customerMenuGroup,
         ]
       : []),
     ...(isSystemAdmin
