@@ -103,7 +103,13 @@
       "empty": "Tanımlı yetki yok.",
       "keys": {
         "CAN_USE_SS_SHIPMENT": "ShipStation kargo",
-        "CAN_USE_NS_SHIPMENT": "NestShipper kargo"
+        "CAN_USE_NS_SHIPMENT": "NestShipper kargo",
+        "IS_MINE_CONTROL": "Kargo muafiyeti (Bana Ait)"
+      },
+      "mineControlOff": {
+        "title": "Bu yetki kapatılsın mı?",
+        "content": "Müşteriler şirketin EasyJet kargo oranına döner. Bana Ait işaretleri ve müşteri oranları silinmez, yetki yeniden açılana kadar kullanılmaz.",
+        "ok": "Kapat"
       }
     },
     "entityTypes": {
@@ -857,6 +863,8 @@
         "description": "Açıklama",
         "categories": "Kategoriler",
         "shipmentMultiplier": "Kargo Kar Oranı (%)",
+        "ownShipmentMultiplier": "ShipStation Kargo Kar Oranı (%)",
+        "easyjetShipmentMultiplier": "EasyJet Kargo Kar Oranı (%)",
         "productMultiplier": "Ürün Kar Oranı (%)",
         "isMine": "Bana Ait",
         "createdAt": "Oluşturulma",
@@ -901,6 +909,11 @@
         "none": "-",
         "yes": "Evet",
         "no": "Hayır"
+      },
+      "easyjetMarkup": {
+        "exempt": "Muaf (maliyetine)",
+        "notSet": "Tanımlı değil",
+        "default": "Varsayılan (%{percent})"
       }
     },
     "customerPermissions": {
@@ -1023,6 +1036,9 @@
       },
       "common": {
         "none": "-"
+      },
+      "permissionNames": {
+        "IS_MINE_CONTROL": "EasyJet'in kendi şirketi"
       }
     },
     "companyAdmins": {
@@ -5287,7 +5303,7 @@
         "countryCode": "Ülke kodu (örn. TR)"
       },
       "tooltips": {
-        "shipmentMultiplier": "Kargo etiket ücretine eklenecek kar yüzdesi. Boş bırakılırsa uygulanmaz.",
+        "shipmentMultiplier": "Bu şirketin EasyJet etiket ücretine eklenecek yüzde. EasyJet'in kendi şirketinde yalnızca müşterileri için varsayılandır; şirketten kesilen etiketler her zaman maliyetinedir.",
         "isLabelService": "Bu şirketin müşterileri ürün ürettirmeden yalnızca kargo etiketi satın alır. Tek bir şirket seçilebilir; partneri olan veya System şirketi seçilemez."
       }
     },
@@ -5297,6 +5313,8 @@
         "description": "Açıklama",
         "categories": "Kategori",
         "shipmentMultiplier": "Kargo Kar Oranı (%)",
+        "ownShipmentMultiplier": "ShipStation Kargo Kar Oranı (%)",
+        "easyjetShipmentMultiplier": "EasyJet Kargo Kar Oranı (%)",
         "status": "Durum",
         "store": "Mağaza",
         "productMultiplier": "Ürün Kar Oranı (%)",
@@ -5307,16 +5325,20 @@
         "description": "Açıklama girin",
         "categories": "Kategori seçin",
         "shipmentMultiplier": "örn. 15",
+        "easyjetDefault": "Varsayılan: {percent}",
         "productMultiplier": "örn. 10"
       },
       "tooltips": {
         "shipmentMultiplier": "Kargo etiket ücretine eklenecek kar yüzdesi. Boş bırakılırsa uygulanmaz.",
         "productMultiplier": "Ürün fiyatlarına eklenecek kar yüzdesi. Boş bırakılırsa uygulanmaz.",
-        "isMine": "EasyJet kargo fiyatlarında şirket kargo katsayısından muaf tutar.",
-        "labelShipmentMultiplier": "Etiket fiyatına eklenecek kar yüzdesi. Zorunludur; 0 girilirse etiket maliyetine satılır."
+        "isMine": "Müşteri EasyJet (NestShipper, Parkbey) etiketlerini kar eklenmeden, maliyetine alır.",
+        "labelShipmentMultiplier": "Bu müşterinin etiket fiyatına eklenecek yüzde. Müşteri Bana Ait değilse zorunludur; 0 girilirse etiket maliyetine satılır.",
+        "ownShipmentMultiplier": "Kendi ShipStation etiketleriniz için etiket ücretine eklenecek kar yüzdesi. EasyJet etiketlerinde ayrı olan EasyJet oranı kullanılır.",
+        "easyjetShipmentMultiplier": "Bu müşterinin EasyJet (NestShipper, Parkbey) etiket fiyatına eklenecek yüzde. Boş bırakılırsa şirket varsayılanı uygulanır. ShipStation oranından ayrıdır."
       },
       "info": {
-        "categoryRestriction": "Transfer kategorisi; Apparel, Engraving veya Print kategorileriyle birlikte seçilemez."
+        "categoryRestriction": "Transfer kategorisi; Apparel, Engraving veya Print kategorileriyle birlikte seçilemez.",
+        "easyjetDefault": "Boş bırakılırsa şirketinizin EasyJet oranı uygulanır: %{percent}. Bu oranı System Admin belirler."
       },
       "validation": {
         "categoryRestriction": "Transfer ile Apparel, Engraving veya Print aynı müşteride birlikte seçilemez."

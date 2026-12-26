@@ -33,11 +33,15 @@ export default function CustomersPage() {
   const user = useSelector((s) => s.auth.user);
   const isPartnerEntity = user?.entity?.entity_type === "partner";
   const isLabelService = Boolean(user?.entity?.is_label_service);
-  // Label customers always carry a shipment markup, whoever owns the shipping account.
-  const hasShipmentMarkup =
-    isLabelService || Boolean(user?.entity?.is_shipstation_shipping_owner);
+  const hasShipmentMarkup = Boolean(user?.entity?.is_shipstation_shipping_owner);
   const isMineControlEnabled = Boolean(
     user?.entity?.permissions?.IS_MINE_CONTROL,
+  );
+  // EasyJet's own companies price EasyJet labels per customer, apart from the ShipStation markup.
+  const hasEasyjetMarkup =
+    isMineControlEnabled && user?.entity?.entity_type === "company";
+  const easyjetDefaultPercent = multiplierToPercent(
+    user?.entity?.easyjet_default_multiplier,
   );
   const productMarkupLimit = isPartnerEntity
     ? multiplierToPercent(user?.entity?.product_markup_limit)
@@ -177,7 +181,11 @@ export default function CustomersPage() {
 
       hasShipmentMarkup
         ? {
-            title: t("columns.shipmentMultiplier"),
+            title: t(
+              hasEasyjetMarkup
+                ? "columns.ownShipmentMultiplier"
+                : "columns.shipmentMultiplier",
+            ),
             dataIndex: "shipment_multiplier",
             width: 180,
             render: (_, record) => {
@@ -187,6 +195,24 @@ export default function CustomersPage() {
                 return typeof percent === "number" ? `%${percent}` : fallback;
               }
               return t("common.none");
+            },
+          }
+        : {},
+
+      hasEasyjetMarkup
+        ? {
+            title: t("columns.easyjetShipmentMultiplier"),
+            dataIndex: "easyjet_shipment_multiplier",
+            width: 200,
+            render: (value, record) => {
+              // Partner customers keep the partner's own terms.
+              if (record.partner) return t("common.none");
+              if (record.is_mine) return t("easyjetMarkup.exempt");
+              const percent = multiplierToPercent(value);
+              if (percent !== undefined) return `%${percent}`;
+              return easyjetDefaultPercent === undefined
+                ? t("easyjetMarkup.notSet")
+                : t("easyjetMarkup.default", { percent: easyjetDefaultPercent });
             },
           }
         : {},
@@ -310,6 +336,8 @@ export default function CustomersPage() {
       isMineControlEnabled,
       isPartnerEntity,
       hasShipmentMarkup,
+      hasEasyjetMarkup,
+      easyjetDefaultPercent,
       isCompanyAdmin,
       onDelete,
       openPackageModal,
@@ -354,6 +382,13 @@ export default function CustomersPage() {
       payload.is_mine = Boolean(values?.is_mine);
     } else {
       delete payload.is_mine;
+    }
+
+    delete payload.easyjet_shipment_multiplier;
+    // An exempt customer keeps the stored rate for when the exemption is removed.
+    if (hasEasyjetMarkup && !editingRow?.partner && !payload.is_mine) {
+      payload.easyjet_shipment_multiplier =
+        percentToMultiplier(values?.easyjet_shipment_multiplier) ?? null;
     }
 
     return payload;
@@ -492,20 +527,26 @@ export default function CustomersPage() {
                           ),
                         }
                       : {}),
+                    ...(hasEasyjetMarkup
+                      ? {
+                          easyjet_shipment_multiplier: multiplierToPercent(
+                            editingRow?.easyjet_shipment_multiplier,
+                          ),
+                        }
+                      : {}),
                   }
                 : {
                     status: "active",
                     ...(isPartnerEntity ? { product_multiplier: 0 } : {}),
-                    // Left empty for label customers so the markup is a deliberate choice.
-                    ...(hasShipmentMarkup && !isLabelService
-                      ? { shipment_multiplier: 0 }
-                      : {}),
+                    ...(hasShipmentMarkup ? { shipment_multiplier: 0 } : {}),
                     ...(isMineControlEnabled ? { is_mine: false } : {}),
                   }
             }
             showProductMultiplier={isPartnerEntity}
             productMarkupLimit={productMarkupLimit}
             showShipmentMultiplier={hasShipmentMarkup}
+            showEasyjetMultiplier={hasEasyjetMarkup && !editingRow?.partner}
+            easyjetDefaultPercent={easyjetDefaultPercent}
             isLabelService={isLabelService}
             showIsMine={isMineControlEnabled}
           />

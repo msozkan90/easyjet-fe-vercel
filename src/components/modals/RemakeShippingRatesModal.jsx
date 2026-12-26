@@ -204,7 +204,7 @@ export default function RemakeShippingRatesModal({ open, order, onClose, onCreat
       };
       const response =
         activeTab === "easyjet"
-          ? await SystemLabelAPI.quoteRates(payload)
+          ? await SystemLabelAPI.quoteRates({ ...payload, charge_to: "company" })
           : await ShipStationAPI.quoteRates({
               ...payload,
               entity_type: activeTab,

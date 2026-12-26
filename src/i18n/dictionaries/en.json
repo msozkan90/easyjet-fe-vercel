@@ -103,7 +103,13 @@
       "empty": "No permissions defined.",
       "keys": {
         "CAN_USE_SS_SHIPMENT": "ShipStation shipping",
-        "CAN_USE_NS_SHIPMENT": "NestShipper shipping"
+        "CAN_USE_NS_SHIPMENT": "NestShipper shipping",
+        "IS_MINE_CONTROL": "Shipping exemption (Is Mine)"
+      },
+      "mineControlOff": {
+        "title": "Turn this permission off?",
+        "content": "Customers go back to the company's EasyJet shipping rate. Is Mine marks and customer rates are kept but not used until the permission is on again.",
+        "ok": "Turn off"
       }
     },
     "entityTypes": {
@@ -857,6 +863,8 @@
         "description": "Description",
         "categories": "Categories",
         "shipmentMultiplier": "Shipment Markup (%)",
+        "ownShipmentMultiplier": "ShipStation Shipping Markup (%)",
+        "easyjetShipmentMultiplier": "EasyJet Shipping Markup (%)",
         "productMultiplier": "Product Markup (%)",
         "isMine": "Is Mine",
         "createdAt": "Created At",
@@ -901,6 +909,11 @@
         "none": "-",
         "yes": "Yes",
         "no": "No"
+      },
+      "easyjetMarkup": {
+        "exempt": "Exempt (at cost)",
+        "notSet": "Not set",
+        "default": "Default (%{percent})"
       }
     },
     "customerPermissions": {
@@ -1023,6 +1036,9 @@
       },
       "common": {
         "none": "-"
+      },
+      "permissionNames": {
+        "IS_MINE_CONTROL": "EasyJet's own company"
       }
     },
     "companyAdmins": {
@@ -5287,7 +5303,7 @@
         "countryCode": "Country code (e.g. US)"
       },
       "tooltips": {
-        "shipmentMultiplier": "Percentage profit added on top of shipping label costs (leave blank for none).",
+        "shipmentMultiplier": "Percentage added to EasyJet label costs for this company. If it is EasyJet's own company, this is only the default for its customers: labels charged to the company itself are always at cost.",
         "isLabelService": "Customers of this company only buy shipping labels, without production. Only one company can be selected; it cannot have partners or be the System company."
       }
     },
@@ -5297,6 +5313,8 @@
         "description": "Description",
         "categories": "Category",
         "shipmentMultiplier": "Shipment Markup (%)",
+        "ownShipmentMultiplier": "ShipStation Shipping Markup (%)",
+        "easyjetShipmentMultiplier": "EasyJet Shipping Markup (%)",
         "status": "Status",
         "store": "Store",
         "productMultiplier": "Product Markup (%)",
@@ -5307,16 +5325,20 @@
         "description": "Enter description",
         "categories": "Select categories",
         "shipmentMultiplier": "e.g. 15",
+        "easyjetDefault": "Default: {percent}",
         "productMultiplier": "e.g. 10"
       },
       "tooltips": {
         "shipmentMultiplier": "Percentage profit added on top of shipping label costs (leave blank for none).",
         "productMultiplier": "Percentage profit added on top of product prices (leave blank for none).",
-        "isMine": "Exempts the customer from the company EasyJet shipment multiplier.",
-        "labelShipmentMultiplier": "Percentage profit added to the label price. Required; 0 sells labels at cost."
+        "isMine": "The customer buys EasyJet (NestShipper, Parkbey) labels at cost, without any markup.",
+        "labelShipmentMultiplier": "Percentage added to the label price for this customer. Required unless the customer is marked Is Mine; 0 sells labels at cost.",
+        "ownShipmentMultiplier": "Your own ShipStation labels: percentage profit added to the label cost. EasyJet labels use the separate EasyJet markup.",
+        "easyjetShipmentMultiplier": "Percentage added to EasyJet (NestShipper, Parkbey) label prices for this customer. Leave blank to use the company default. The ShipStation markup is separate."
       },
       "info": {
-        "categoryRestriction": "Transfer cannot be selected together with Apparel, Engraving, or Print."
+        "categoryRestriction": "Transfer cannot be selected together with Apparel, Engraving, or Print.",
+        "easyjetDefault": "Leave blank to use your company's EasyJet rate: {percent}%. This rate is set by the System Admin."
       },
       "validation": {
         "categoryRestriction": "Transfer cannot be assigned together with Apparel, Engraving, or Print for the same customer."

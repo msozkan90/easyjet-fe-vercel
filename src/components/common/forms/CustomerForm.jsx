@@ -43,6 +43,8 @@ export default function CustomerForm({
   productMarkupLimit,
   showShipmentMultiplier = false,
   showIsMine = false,
+  showEasyjetMultiplier = false,
+  easyjetDefaultPercent,
   isLabelService = false,
   onDirtyChange,
 }) {
@@ -58,6 +60,7 @@ export default function CustomerForm({
   const tStatus = useTranslations("common.status");
   const submitButtonLabel = submitText || tCommonForms("buttons.save");
   const selectedCategories = Form.useWatch("categories", form) || [];
+  const isMine = Form.useWatch("is_mine", form) ?? initialValues?.is_mine;
   const selectedCategoryIds = useMemo(
     () => new Set(selectedCategories),
     [selectedCategories],
@@ -280,42 +283,22 @@ export default function CustomerForm({
       {showShipmentMultiplier && (
         <Form.Item
           name="shipment_multiplier"
-          label={tForm("labels.shipmentMultiplier")}
+          label={tForm(
+            showEasyjetMultiplier
+              ? "labels.ownShipmentMultiplier"
+              : "labels.shipmentMultiplier",
+          )}
           tooltip={tForm(
-            isLabelService
-              ? "tooltips.labelShipmentMultiplier"
+            showEasyjetMultiplier
+              ? "tooltips.ownShipmentMultiplier"
               : "tooltips.shipmentMultiplier",
           )}
-          rules={[
-            {
-              required: isLabelService,
-              message: tCommonForms("validation.required", {
-                field: tForm("labels.shipmentMultiplier"),
-              }),
-            },
-          ]}
         >
           <InputNumber
-            className="w-full"
+            style={{ width: "100%" }}
             min={0}
             step={0.1}
             placeholder={tForm("placeholders.shipmentMultiplier")}
-          />
-        </Form.Item>
-      )}
-
-      {showProductMultiplier && (
-        <Form.Item
-          name="product_multiplier"
-          label={tForm("labels.productMultiplier")}
-          tooltip={tForm("tooltips.productMultiplier")}
-        >
-          <InputNumber
-            className="w-full"
-            min={0}
-            max={productMarkupLimit}
-            step={0.1}
-            placeholder={tForm("placeholders.productMultiplier")}
           />
         </Form.Item>
       )}
@@ -328,6 +311,60 @@ export default function CustomerForm({
           valuePropName="checked"
         >
           <Switch />
+        </Form.Item>
+      )}
+
+      {showEasyjetMultiplier && !isMine && (
+        <Form.Item
+          name="easyjet_shipment_multiplier"
+          label={tForm("labels.easyjetShipmentMultiplier")}
+          tooltip={tForm(
+            isLabelService
+              ? "tooltips.labelShipmentMultiplier"
+              : "tooltips.easyjetShipmentMultiplier",
+          )}
+          extra={
+            easyjetDefaultPercent === undefined
+              ? undefined
+              : tForm("info.easyjetDefault", { percent: easyjetDefaultPercent })
+          }
+          rules={[
+            {
+              required: isLabelService,
+              message: tCommonForms("validation.required", {
+                field: tForm("labels.easyjetShipmentMultiplier"),
+              }),
+            },
+          ]}
+        >
+          <InputNumber
+            style={{ width: "100%" }}
+            min={0}
+            step={0.1}
+            placeholder={
+              easyjetDefaultPercent === undefined
+                ? tForm("placeholders.shipmentMultiplier")
+                : tForm("placeholders.easyjetDefault", {
+                    percent: easyjetDefaultPercent,
+                  })
+            }
+          />
+        </Form.Item>
+      )}
+
+      {showProductMultiplier && (
+        <Form.Item
+          name="product_multiplier"
+          label={tForm("labels.productMultiplier")}
+          tooltip={tForm("tooltips.productMultiplier")}
+        >
+          <InputNumber
+            style={{ width: "100%" }}
+            min={0}
+            max={productMarkupLimit}
+            step={0.1}
+            placeholder={tForm("placeholders.productMultiplier")}
+          />
         </Form.Item>
       )}
 
