@@ -784,7 +784,13 @@
       "adjustmentAmount": "Ağırlık Farkı",
       "adjustmentBaseAmount": "Ham Ağırlık Farkı",
       "labelOrder": "Label Gönderisi",
-      "allOrderTypes": "Tüm türler"
+      "allOrderTypes": "Tüm türler",
+      "account": "Kargo hesabı",
+      "accounts": {
+        "shipstation": "ShipStation",
+        "easyjet": "EasyJet"
+      },
+      "easyjetSubtitle": "Müşterilerinizin EasyJet (NestShipper, Parkbey) üzerinden alınan labelları. ShipStation toplamlarına dahil değildir."
     },
     "transferOrderReport": {
       "title": "Transfer Sipariş Raporu",
@@ -4167,7 +4173,8 @@
         "list": "Gönderiler",
         "new": "Yeni Gönderi",
         "adminList": "Label Gönderileri",
-        "review": "İncelenecekler"
+        "review": "İncelenecekler",
+        "all": "Tüm Gönderiler"
       }
     },
     "settings": {

@@ -784,7 +784,13 @@
       "adjustmentAmount": "Weight Adjustments",
       "adjustmentBaseAmount": "Base Weight Adjustments",
       "labelOrder": "Label Shipment",
-      "allOrderTypes": "All types"
+      "allOrderTypes": "All types",
+      "account": "Shipping account",
+      "accounts": {
+        "shipstation": "ShipStation",
+        "easyjet": "EasyJet"
+      },
+      "easyjetSubtitle": "Your customers' labels bought through EasyJet (NestShipper, Parkbey). Not included in the ShipStation totals."
     },
     "transferOrderReport": {
       "title": "Transfer Order Report",
@@ -4387,7 +4393,8 @@
         "list": "Shipments",
         "new": "New Shipment",
         "adminList": "Label Shipments",
-        "review": "Needs Review"
+        "review": "Needs Review",
+        "all": "All Shipments"
       }
     },
     "settings": {

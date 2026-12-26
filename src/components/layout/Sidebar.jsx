@@ -550,46 +550,78 @@ export default function Sidebar({ collapsed, variant = "sider", onNavigate }) {
   };
 
   // Label service users buy shipping labels only: no products, orders or production.
+  // Their menu keeps the same groups as everyone else's.
   const buildLabelServiceItems = () => {
-    const shipments = menuLink(
-      "label-shipments",
-      "/dashboard/label-shipments",
-      <SendOutlined />,
-      tSidebar("labelShipments.list"),
-    );
-    if (isLabelServiceCompanyAdmin(user)) {
-      return [shipments, customerMenuGroup, companyAdminDivider, myCompanyMenuGroup];
+    const isLabelCompany = isLabelServiceCompanyAdmin(user);
+    const shipmentsLink = (label) =>
+      menuLink("label-shipments", "/dashboard/label-shipments", <SendOutlined />, label);
+    const financialMenuGroup = {
+      key: "financial",
+      icon: <DollarOutlined />,
+      label: tSidebar("financial.title"),
+      children: [
+        ...(isCustomerAdmin
+          ? [
+              menuLink(
+                "wallet-topups",
+                "/dashboard/financial/topups",
+                <DollarOutlined />,
+                tSidebar("financial.topupList"),
+              ),
+            ]
+          : []),
+        {
+          key: "financial-report",
+          icon: <BankOutlined />,
+          label: tSidebar("financial.report"),
+          children: [
+            {
+              key: "shipment-report",
+              label: (
+                <Link href="/dashboard/shipment-report">
+                  {tSidebar("financial.shipmentReport")}
+                </Link>
+              ),
+            },
+          ],
+        },
+        ...(isCustomerAdmin
+          ? [
+              menuLink(
+                "wallet-transactions",
+                "/dashboard/wallet-transactions",
+                <LineChartOutlined />,
+                tSidebar("financial.walletTransactions"),
+              ),
+            ]
+          : []),
+      ],
+    };
+    if (isLabelCompany) {
+      return [
+        shipmentsLink(tSidebar("labelShipments.list")),
+        financialMenuGroup,
+        customerMenuGroup,
+        companyAdminDivider,
+        myCompanyMenuGroup,
+      ];
     }
     return [
-      menuLink(
-        "label-shipment-new",
-        "/dashboard/label-shipments/new",
-        <PlusCircleOutlined />,
-        tSidebar("labelShipments.new"),
-      ),
-      shipments,
-      ...(isCustomerAdmin
-        ? [
-            menuLink(
-              "wallet-topups",
-              "/dashboard/financial/topups",
-              <DollarOutlined />,
-              tSidebar("financial.topupList"),
-            ),
-            menuLink(
-              "wallet-transactions",
-              "/dashboard/wallet-transactions",
-              <LineChartOutlined />,
-              tSidebar("financial.walletTransactions"),
-            ),
-            menuLink(
-              "shipment-report",
-              "/dashboard/shipment-report",
-              <BankOutlined />,
-              tSidebar("financial.shipmentReport"),
-            ),
-          ]
-        : []),
+      {
+        key: "label-shipment-group",
+        icon: <SendOutlined />,
+        label: tSidebar("labelShipments.list"),
+        children: [
+          menuLink(
+            "label-shipment-new",
+            "/dashboard/label-shipments/new",
+            <PlusCircleOutlined />,
+            tSidebar("labelShipments.new"),
+          ),
+          shipmentsLink(tSidebar("labelShipments.all")),
+        ],
+      },
+      ...(isCustomerAdmin ? [financialMenuGroup] : []),
     ];
   };
 

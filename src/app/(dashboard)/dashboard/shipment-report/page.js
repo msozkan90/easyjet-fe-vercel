@@ -6,9 +6,10 @@ import { useSelector } from "react-redux";
 import dayjs from "dayjs";
 import {
   App as AntdApp, Button, Card, Col, DatePicker, Drawer, Empty, Input,
-  Row, Select, Space, Table, Tag, Typography,
+  Row, Segmented, Select, Space, Table, Tag, Typography,
 } from "antd";
 import { EyeOutlined, ReloadOutlined, SearchOutlined } from "@ant-design/icons";
+import { isLabelServiceCompanyAdmin } from "@/utils/labelService";
 import RequireRole from "@/components/common/Access/RequireRole";
 import { ShipmentReportAPI } from "@/utils/api";
 import { useLocaleInfo, useTranslations } from "@/i18n/use-translations";
@@ -58,8 +59,16 @@ export default function ShipmentReportPage() {
   const isCustomer = user?.roles?.includes("customeradmin");
   const isSystem = user?.roles?.includes("systemadmin");
   const isCompany = user?.roles?.includes("companyadmin");
+  const isLabelCompany = isLabelServiceCompanyAdmin(user);
+  // EasyJet's own companies also see their customers' EasyJet labels, never added to their ShipStation totals.
+  const canSwitchAccount = Boolean(isCompany && !isLabelCompany && user?.entity?.permissions?.IS_MINE_CONTROL);
+  const [selectedAccount, setSelectedAccount] = useState("shipstation");
+  const account = isLabelCompany ? "easyjet" : canSwitchAccount ? selectedAccount : undefined;
+  const accountRef = useRef(account);
+  accountRef.current = account;
   // Weight differences only exist on label-only shipments.
-  const showAdjustments = isSystem || Boolean(isCustomer && user?.entity?.is_label_service);
+  const showAdjustments = isSystem || isLabelCompany || Boolean(isCustomer && user?.entity?.is_label_service);
+  const orderTypes = Object.entries(ORDER_TYPES).filter(([value]) => isSystem || value !== "label");
   const tGroups = useTranslations("dashboard.customerGroups");
   const t = useTranslations("dashboard.shipmentReport");
   const { locale } = useLocaleInfo();
@@ -69,7 +78,8 @@ export default function ShipmentReportPage() {
   const [customer, setCustomer] = useState(undefined);
   const [orderType, setOrderType] = useState(undefined);
   const { options: customerOptions, loading: customersLoading } = useCustomerFilterOptions({
-    enabled: isSystem || isCompany,
+    // A real boolean: undefined (user not loaded yet) would fall back to the hook's default, true.
+    enabled: Boolean(isSystem || isCompany),
     companyId,
     includePartnerCustomers: isCompany,
   });
@@ -118,7 +128,7 @@ export default function ShipmentReportPage() {
   }, [appliedPayload, locale, message, t]);
 
   useEffect(() => {
-    if (user) load(defaultRange());
+    if (user) load(defaultRange(), { account: accountRef.current });
   }, [load, user]);
 
   useEffect(() => {
@@ -147,6 +157,7 @@ export default function ShipmentReportPage() {
         customer_id: filters.customer_id,
         customer_group_id: filters.customer_group_id,
         order_type: filters.order_type,
+        account: filters.account,
       }));
       if (request === detailRequest.current) setDetail(data);
     } catch (error) {
@@ -157,6 +168,15 @@ export default function ShipmentReportPage() {
       if (request === detailRequest.current) setDetailLoading(false);
     }
   }, [appliedPayload, message, t]);
+
+  const switchAccount = (next) => {
+    setSelectedAccount(next);
+    setOrderType(undefined);
+    // Never leave one account's amounts under the other account's tab.
+    setReport({ summary: {}, daily_rows: [] });
+    setAppliedPayload(null);
+    load(range, { account: next, ...customerSelection(customer) });
+  };
 
   const dailyColumns = useMemo(() => {
     const numeric = (key, labelKey, render) => {
@@ -255,8 +275,11 @@ export default function ShipmentReportPage() {
         <PageHeader
           className=""
           title={t("title")}
-          description={t(isCustomer ? "customerSubtitle" : "subtitle")}
+          description={t(isCustomer ? "customerSubtitle" : canSwitchAccount && account === "easyjet" ? "easyjetSubtitle" : "subtitle")}
         />
+
+        {canSwitchAccount && <Segmented value={account} onChange={switchAccount} aria-label={t("account")}
+          options={["shipstation", "easyjet"].map((value) => ({ value, label: t(`accounts.${value}`) }))} />}
 
         <Row gutter={[16, 16]}>
           {cards.map((card) => <Col xs={24} md={cards.length === 4 ? 6 : 8} key={card.key}>
@@ -266,8 +289,8 @@ export default function ShipmentReportPage() {
         </Row>
 
         <Card title={t("filters")} extra={<Space>
-          <Button icon={<ReloadOutlined />} onClick={() => { const next = defaultRange(); setRange(next); setCompanyId(undefined); setCustomer(undefined); setOrderType(undefined); load(next); }}>{t("reset")}</Button>
-          <Button type="primary" icon={<SearchOutlined />} onClick={() => load(range, { company_id: companyId, order_type: orderType, ...customerSelection(customer) })}>{t("search")}</Button>
+          <Button icon={<ReloadOutlined />} onClick={() => { const next = defaultRange(); setRange(next); setCompanyId(undefined); setCustomer(undefined); setOrderType(undefined); load(next, { account }); }}>{t("reset")}</Button>
+          <Button type="primary" icon={<SearchOutlined />} onClick={() => load(range, { account, company_id: companyId, order_type: orderType, ...customerSelection(customer) })}>{t("search")}</Button>
           <ReportExportButton onExport={handleExport} loading={exportLoading}
             disabled={!appliedPayload || loading} label={t("exportReport")} />
         </Space>}>
@@ -280,8 +303,8 @@ export default function ShipmentReportPage() {
             {(isSystem || isCompany) && <Select allowClear showSearch optionFilterProp="label" style={{ width: 300 }}
               value={customer} onChange={setCustomer} options={customerOptions} loading={customersLoading}
               placeholder={tGroups("customerFilter")} aria-label={tGroups("customerFilter")} />}
-            {isSystem && <Select allowClear style={{ width: 200 }} value={orderType} onChange={setOrderType}
-              options={Object.entries(ORDER_TYPES).map(([value, label]) => ({ value, label: t(label) }))}
+            {(isSystem || (canSwitchAccount && account === "easyjet")) && <Select allowClear style={{ width: 200 }} value={orderType} onChange={setOrderType}
+              options={orderTypes.map(([value, label]) => ({ value, label: t(label) }))}
               placeholder={t("allOrderTypes")} aria-label={t("orderType")} />}
           </Space>
         </Card>
