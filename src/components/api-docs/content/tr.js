@@ -395,6 +395,20 @@ const tr = {
     },
   ],
   operations: {
+    "GET /store-orders": {
+      summary: "Mağaza siparişlerini listele",
+      description:
+        "EasyJet panelinde hesabınıza bağlanan mağazanın siparişleri, yeniden eskiye. EasyJet mağazayı 10 dakikada bir okur. `shipping:read` gerekir.",
+    },
+    "GET /store-orders/{id}": {
+      summary: "Mağaza siparişini getir",
+      description: "Etiketi ve mağazanın göndermediği bilgilerle (`issues`) birlikte. `shipping:read` gerekir.",
+    },
+    "POST /store-orders/{id}/label-shipment": {
+      summary: "Siparişin etiket gönderisini oluştur",
+      description:
+        "Siparişten doldurulmuş bir taslak oluşturur; para çekilmez. Yalnızca eksik veya farklı olanı gönderin. Bir siparişin tek etiket gönderisi olur: taslağı varsa, gönderdiğiniz alanlarla güncellenip o taslak döner. `POST /label-shipments/{id}/rates` ile devam edin. `shipping:write` gerekir.",
+    },
     "POST /label-shipments": {
       summary: "Etiket gönderisi oluştur",
       description:
@@ -425,7 +439,7 @@ const tr = {
     "POST /label-shipments/{id}/purchase": {
       summary: "Etiketi satın al",
       description:
-        "Bakiyenizden düşer. Durum normalde `label_ready` olur; `purchasing` veya `review` kargo firmasının henüz onaylamadığını gösterir: tekrar satın almayın, webhook'u bekleyin veya gönderiyi okuyun. `Idempotency-Key` başlığı zorunludur. `shipping:purchase` gerekir.",
+        "Bakiyenizden düşer. Mağaza siparişi önce mağazadan kontrol edilir. Durum normalde `label_ready` olur; `purchasing` veya `review` kargo firmasının henüz onaylamadığını gösterir: tekrar satın almayın, webhook'u bekleyin veya gönderiyi okuyun. `Idempotency-Key` başlığı zorunludur. `shipping:purchase` gerekir.",
     },
     "POST /label-shipments/{id}/void": {
       summary: "Etiketi iptal et",

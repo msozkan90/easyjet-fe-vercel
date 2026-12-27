@@ -16,6 +16,8 @@ const curl = (method, path, { body, idempotent } = {}) => ({
   lang: "bash",
 });
 
+const STORE_ORDER_BODY = '{"weight":{"value":12,"unit":"oz"},"dimensions":{"length":10,"width":8,"height":4,"unit":"in"}}';
+
 const EVENT_EXAMPLE = {
   code: '{\n  "id": "9b1c…",\n  "type": "label_shipment.status_changed",\n  "created_at": "2026-12-26T12:00:00.000Z",\n  "environment": "live",\n  "data": {\n    "label_shipment_id": "…",\n    "previous_status": "purchasing",\n    "status": "label_ready",\n    "label_shipment": { "id": "…", "number": "LS-1024", "status": "label_ready", "tracking_number": "…", "label_url": "…" }\n  }\n}',
   lang: "json",
@@ -61,8 +63,8 @@ const en = {
   scopes: {
     head: ["Scope", "Allows"],
     rows: [
-      ["`shipping:read`", "Read label shipments and get prices"],
-      ["`shipping:write`", "Create, update and delete shipments, mark them as shipped"],
+      ["`shipping:read`", "Read store orders and label shipments, get prices"],
+      ["`shipping:write`", "Create shipments (also from store orders), update and delete them, mark them as shipped"],
       ["`shipping:purchase`", "Buy and void labels (charges the wallet)"],
       ["`wallet:read`", "Balance and transactions"],
       ["`webhooks:manage`", "Webhook endpoints"],
@@ -76,6 +78,8 @@ const en = {
         "The label address is not a real file and tracking numbers start with `SANDBOX`.",
         "A sandbox wallet starts at 1000.00 USD; purchases and voids move it like the real wallet.",
         "Voids are confirmed at once. With a live key the carrier can take weeks.",
+        "`GET /store-orders` returns sample orders, one per situation: ready, missing weight and size, incomplete address, outside the US, cancelled. No store is asked.",
+        "The address of sample order `TEST-1006` changes at the first purchase, so you can try `LABEL_ORDER_ADDRESS_CHANGED`.",
         "Shipments expire 30 days after their last change; up to 500 per account. `POST /sandbox/reset` deletes them.",
       ],
     },
@@ -116,6 +120,45 @@ const en = {
       },
     ],
   },
+  storeOrders: {
+    title: "Store orders",
+    blocks: [
+      {
+        p: "If a store is linked to your account in the EasyJet panel, its orders are available here and you do not have to send addresses yourself. Stores can only be linked in the panel.",
+      },
+      {
+        steps: [
+          "List the orders that wait for a label: `GET /store-orders?status=ready,missing_info`.",
+          "Create the shipment of an order. Send only what is missing or different.",
+          "Get the prices and buy the label like any other shipment.",
+        ],
+      },
+      curl("POST", "/store-orders/{id}/label-shipment", { body: STORE_ORDER_BODY, idempotent: true }),
+      {
+        p: "`issues` names what the store did not send. EasyJet never guesses a weight: a wrong weight is charged to your wallet later. If something is still missing you get `400 VALIDATION_ERROR` with the fields.",
+      },
+      {
+        note: "One order gets one label. If the order already has a draft, you get that draft back; if it has a label, `409 LABEL_ORDER_HAS_LABEL`. Void the label to buy a new one.",
+      },
+      { h: "When the store changes something" },
+      { p: "EasyJet reads the order from the store again right before a purchase. In all these cases nothing is charged." },
+      {
+        table: {
+          head: ["Code", "What to do"],
+          rows: [
+            ["`LABEL_ORDER_ADDRESS_CHANGED`", "The shipment now has the new address. Check it, get rates again and buy. Prices can answer this too: repeat the request. If the new address is incomplete, the old one stays: correct it with `PATCH /label-shipments/{id}`."],
+            ["`LABEL_ORDER_CLOSED`", "The order is on hold, shipped or cancelled in the store. Do not retry."],
+            ["`LABEL_ORDER_INTERNATIONAL`", "The order goes outside the US. No label can be bought."],
+            ["`LABEL_STORE_UNREACHABLE`", "Temporary. Repeat the request with the same `Idempotency-Key`."],
+            ["`LABEL_STORE_DISCONNECTED`", "The store connection has to be fixed in the panel."],
+          ],
+        },
+      },
+      {
+        p: "If the order changes after the label was bought, the label stays as it is and `warnings` shows `address_changed` or `cancelled_in_store`. EasyJet does not write the tracking number to the store yet: update the order in the store yourself.",
+      },
+    ],
+  },
   webhooks: {
     table: {
       head: ["Event", "When"],
@@ -129,7 +172,7 @@ const en = {
       "Every event is a JSON POST. `data.label_shipment` is the shipment as it is when the event is sent, in the same shape as `GET /label-shipments/{id}`. The event `id` stays the same across retries: use it to ignore duplicates.",
   },
   postman:
-    "Download the collection, import it into Postman, set the `apiKey` collection variable to a test key and run the folders in order. Ids found in responses (shipment, rate, terms) are stored automatically, and POST requests get an `Idempotency-Key`.",
+    "Download the collection, import it into Postman, set the `apiKey` collection variable to a test key and run the folders in order. Ids found in responses (store order, shipment, rate, terms) are stored automatically, and POST requests get an `Idempotency-Key`.",
   reset: { summary: "Reset sandbox data", description: "Deletes all sandbox data of your account. Test keys only." },
 };
 
@@ -173,8 +216,8 @@ const tr = {
   scopes: {
     head: ["Yetki", "İzin verir"],
     rows: [
-      ["`shipping:read`", "Gönderileri okuma ve fiyat alma"],
-      ["`shipping:write`", "Gönderi oluşturma, düzeltme, silme ve gönderildi işaretleme"],
+      ["`shipping:read`", "Mağaza siparişlerini ve gönderileri okuma, fiyat alma"],
+      ["`shipping:write`", "Gönderi oluşturma (mağaza siparişinden de), düzeltme, silme ve gönderildi işaretleme"],
       ["`shipping:purchase`", "Etiket satın alma ve iptal (bakiyeden düşer)"],
       ["`wallet:read`", "Bakiye ve hareketler"],
       ["`webhooks:manage`", "Webhook adresleri"],
@@ -188,6 +231,8 @@ const tr = {
         "Etiket adresi gerçek bir dosya değildir; takip numaraları `SANDBOX` ile başlar.",
         "Sandbox bakiyesi 1000.00 USD ile başlar; satın alma ve iptaller gerçek bakiye gibi işler.",
         "İptaller hemen onaylanır. Canlı anahtarda kargo firmasının onayı haftalar sürebilir.",
+        "`GET /store-orders` her durum için bir örnek sipariş döner: hazır, ağırlığı ve ölçüsü eksik, adresi eksik, ABD dışı, iptal edilmiş. Mağazaya sorulmaz.",
+        "`TEST-1006` örnek siparişinin adresi ilk satın almada değişir; `LABEL_ORDER_ADDRESS_CHANGED` durumunu bununla deneyebilirsiniz.",
         "Gönderiler son değişiklikten 30 gün sonra silinir; hesap başına en fazla 500. `POST /sandbox/reset` hepsini siler.",
       ],
     },
@@ -228,6 +273,45 @@ const tr = {
       },
     ],
   },
+  storeOrders: {
+    title: "Mağaza siparişleri",
+    blocks: [
+      {
+        p: "EasyJet panelinde hesabınıza bir mağaza bağlıysa siparişleri buradan alırsınız, adresleri kendiniz göndermezsiniz. Mağaza yalnızca panelden bağlanır.",
+      },
+      {
+        steps: [
+          "Etiket bekleyen siparişleri listeleyin: `GET /store-orders?status=ready,missing_info`.",
+          "Siparişin gönderisini oluşturun. Yalnızca eksik veya farklı olanı gönderin.",
+          "Fiyatları alın ve etiketi diğer gönderilerdeki gibi satın alın.",
+        ],
+      },
+      curl("POST", "/store-orders/{id}/label-shipment", { body: STORE_ORDER_BODY, idempotent: true }),
+      {
+        p: "`issues`, mağazanın göndermediği bilgileri gösterir. EasyJet ağırlığı tahmin etmez: yanlış ağırlığın farkı sonradan bakiyenizden düşer. Hâlâ eksik varsa alan adlarıyla birlikte `400 VALIDATION_ERROR` döner.",
+      },
+      {
+        note: "Bir siparişe tek etiket alınır. Siparişin taslağı varsa o taslak döner; etiketi varsa `409 LABEL_ORDER_HAS_LABEL`. Yeni etiket için eskisini iptal edin.",
+      },
+      { h: "Mağazada bir şey değişirse" },
+      { p: "EasyJet satın almadan hemen önce siparişi mağazadan yeniden okur. Aşağıdaki durumların hiçbirinde para çekilmez." },
+      {
+        table: {
+          head: ["Kod", "Ne yapmalı"],
+          rows: [
+            ["`LABEL_ORDER_ADDRESS_CHANGED`", "Gönderi artık yeni adresi taşır. Kontrol edin, fiyatları yeniden alın ve satın alın. Fiyat isteği de bunu dönebilir: isteği tekrarlayın. Yeni adres eksikse eskisi kalır; `PATCH /label-shipments/{id}` ile düzeltin."],
+            ["`LABEL_ORDER_CLOSED`", "Sipariş mağazada beklemede, gönderilmiş veya iptal. Tekrar denemeyin."],
+            ["`LABEL_ORDER_INTERNATIONAL`", "Sipariş ABD dışına gidiyor. Etiket alınamaz."],
+            ["`LABEL_STORE_UNREACHABLE`", "Geçici. İsteği aynı `Idempotency-Key` ile tekrarlayın."],
+            ["`LABEL_STORE_DISCONNECTED`", "Mağaza bağlantısının panelden düzeltilmesi gerekir."],
+          ],
+        },
+      },
+      {
+        p: "Sipariş, etiket alındıktan sonra değişirse etiket olduğu gibi kalır; `warnings` alanında `address_changed` veya `cancelled_in_store` görünür. EasyJet takip numarasını henüz mağazaya yazmaz: siparişi mağazada kendiniz güncelleyin.",
+      },
+    ],
+  },
   webhooks: {
     table: {
       head: ["Olay", "Ne zaman"],
@@ -241,7 +325,7 @@ const tr = {
       "Her olay bir JSON POST'tur. `data.label_shipment`, olay gönderildiği andaki gönderiyi `GET /label-shipments/{id}` ile aynı yapıda içerir. Olayın `id` değeri tekrar denemelerde değişmez: tekrarları ayıklamak için kullanın.",
   },
   postman:
-    "Koleksiyonu indirip Postman'e aktarın, `apiKey` koleksiyon değişkenine bir test anahtarı girin ve klasörleri sırayla çalıştırın. Yanıtlardaki id'ler (gönderi, fiyat, koşul) otomatik kaydedilir ve POST isteklerine `Idempotency-Key` eklenir.",
+    "Koleksiyonu indirip Postman'e aktarın, `apiKey` koleksiyon değişkenine bir test anahtarı girin ve klasörleri sırayla çalıştırın. Yanıtlardaki id'ler (mağaza siparişi, gönderi, fiyat, koşul) otomatik kaydedilir ve POST isteklerine `Idempotency-Key` eklenir.",
   reset: { summary: "Sandbox verisini sıfırla", description: "Hesabınızın tüm sandbox verisini siler. Yalnızca test anahtarları." },
 };
 
@@ -254,12 +338,13 @@ export function contentFor(base, locale, audience) {
   if (audience === "production") return base;
   const label = LABEL_CONTENT[locale] ?? en;
   const shipments = { id: "label-shipments", ...label.shipments };
+  const storeOrders = { id: "store-orders", ...label.storeOrders };
   if (audience === "all") {
     const extra = {
       ...shipments,
       blocks: [...shipments.blocks, { table: label.scopes }, { table: label.webhooks.table }],
     };
-    const guides = base.guides.flatMap((guide) => (guide.id === "shipping" ? [guide, extra] : [guide]));
+    const guides = base.guides.flatMap((guide) => (guide.id === "shipping" ? [guide, extra, storeOrders] : [guide]));
     return { ...base, guides };
   }
 
@@ -296,10 +381,10 @@ export function contentFor(base, locale, audience) {
     operations: { ...base.operations, "POST /sandbox/reset": label.reset },
     guides: base.guides
       .filter((guide) => guide.id !== "designs")
-      .map((guide) =>
+      .flatMap((guide) =>
         guide.id === "shipping"
-          ? shipments
-          : { ...guide, blocks: change[guide.id]?.(guide.blocks) ?? guide.blocks },
+          ? [shipments, storeOrders]
+          : [{ ...guide, blocks: change[guide.id]?.(guide.blocks) ?? guide.blocks }],
       ),
   };
 }

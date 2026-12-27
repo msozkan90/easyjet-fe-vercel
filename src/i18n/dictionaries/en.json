@@ -4713,7 +4713,7 @@
           "subtitle": "Connect your own system to EasyJet. Keys act on behalf of your account, limited to the scopes you choose. Test keys run in the sandbox; live keys buy real labels and charge your wallet.",
           "disabledDescription": "The EasyJet API lets you create shipments and buy labels from your own system. Contact EasyJet to enable it for your account.",
           "scopes": {
-            "shipping:read": "Read shipments and get prices",
+            "shipping:read": "Read store orders and shipments, get prices",
             "shipping:write": "Create, update and delete shipments, mark them as shipped",
             "shipping:purchase": "Buy and void labels (charges your wallet)"
           }
