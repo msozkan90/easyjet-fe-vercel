@@ -185,7 +185,7 @@ export default function LabelShipmentsView({ initialStatus }) {
             danger: true,
             confirm: {
               title: t("confirm.voidTitle", { number: row.number }),
-              description: t("confirm.voidDescription"),
+              description: t(row.order ? "confirm.voidOrderDescription" : "confirm.voidDescription"),
               okText: t("actions.void"),
               cancelText: t("confirm.cancel"),
             },

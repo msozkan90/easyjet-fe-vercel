@@ -43,7 +43,7 @@ export const formatWeight = (weightOz) => {
 };
 
 export const toFormValues = (shipment) => {
-  const total = Number(shipment.weight_oz);
+  const total = Number(shipment.weight_oz || 0);
   const pounds = Math.floor(total / 16);
   return {
     reference: shipment.reference,
@@ -61,6 +61,21 @@ export const toFormValues = (shipment) => {
     width_in: shipment.width_in,
     height_in: shipment.height_in,
   };
+};
+
+const isUsZip = (value) => /^\d{5}(-?\d{4})?$/.test(value || "");
+
+/** What the store sent; anything it left out or got wrong stays empty for the customer to fill in. */
+export const orderToFormValues = (order) => {
+  const state = order.ship_to_state?.toUpperCase();
+  return Object.fromEntries(
+    Object.entries({
+      ...toFormValues(order),
+      reference: order.order_number.slice(0, 100),
+      ship_to_state: US_STATE_OPTIONS.some((option) => option.value === state) ? state : null,
+      ship_to_postal_code: isUsZip(order.ship_to_postal_code) ? order.ship_to_postal_code : null,
+    }).map(([key, value]) => [key, value ?? undefined]),
+  );
 };
 
 export const totalOunces = ({ weight_lb, weight_oz }) =>

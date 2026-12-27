@@ -5111,7 +5111,8 @@
         "voidedAt": "İptal",
         "actions": "İşlemler",
         "note": "Not",
-        "review": "İnceleme Kararı"
+        "review": "İnceleme Kararı",
+        "order": "Sipariş No"
       },
       "actions": {
         "new": "Yeni gönderi",
@@ -5124,13 +5125,15 @@
         "void": "Etiketi iptal et",
         "goToList": "Gönderilere git",
         "resolve": "Sonuçlandır",
-        "adjust": "Ağırlık farkı gir"
+        "adjust": "Ağırlık farkı gir",
+        "goToOrders": "Siparişlere dön"
       },
       "confirm": {
         "deleteTitle": "Bu taslak silinsin mi?",
         "voidTitle": "{number} etiketi iptal edilsin mi?",
         "voidDescription": "Etiketi kullanamazsınız. Kargo firması iptali onayladığında ücret cüzdana iade edilir; bu birkaç hafta sürebilir.",
-        "cancel": "Vazgeç"
+        "cancel": "Vazgeç",
+        "voidOrderDescription": "Etiketi artık kullanamazsınız; siparişe hemen yeni etiket alabilirsiniz. Kargo firması iptali onayladığında ücret cüzdanınıza iade edilir, bu birkaç hafta sürebilir. Firma iptali reddederse bu etiket geçerli ve ücretli kalır; yeni etiket aldıysanız ikisini de ödemiş olursunuz."
       },
       "messages": {
         "deleted": "Taslak silindi.",
@@ -5176,7 +5179,11 @@
         "ratesEmpty": "Adresi ve paketi doldurup fiyatları gösterin.",
         "deliveryDays": "{count} gün",
         "buy": "{price} öde ve etiketi al",
-        "buyDisabled": "Bir servis seçin"
+        "buyDisabled": "Bir servis seçin",
+        "ordersTitle": "Siparişler",
+        "orderTitle": "{number} siparişi için etiket",
+        "orderDescription": "Bilgiler mağazanızdan geldi. Kontrol edin, fiyatları karşılaştırın ve etiketi satın alın.",
+        "missingInfo": "Lütfen eksik bilgileri tamamlayın."
       },
       "terms": {
         "title": "Ağırlık ve ölçüleri doğru girdiğinizden emin olun.",
@@ -5191,7 +5198,13 @@
         "termsOutdated": "Ağırlık koşulları güncellendi. Sayfayı yenileyip yeni metni onaylayın.",
         "markupMissing": "Hesabınız için fiyatlar henüz ayarlanmadı. EasyJet ekibiyle iletişime geçin.",
         "purchase": "Etiket satın alınamadı ve ücret alınmadı. Bilgileri kontrol edip tekrar deneyin.",
-        "unanswered": "Bağlantı kesildi. Aşağıda gönderinin güncel durumunu görüyorsunuz."
+        "unanswered": "Bağlantı kesildi. Aşağıda gönderinin güncel durumunu görüyorsunuz.",
+        "LABEL_ORDER_ADDRESS_CHANGED": "Mağazada teslimat adresi değişti. Adresi kontrol edip yeni fiyat alın.",
+        "LABEL_ORDER_CLOSED": "Mağaza bu siparişin gönderilmesini artık beklemiyor, bu yüzden etiket alınamaz. Ücret alınmadı.",
+        "LABEL_ORDER_INTERNATIONAL": "Yalnızca ABD adreslerine etiket alınabilir. Ücret alınmadı.",
+        "LABEL_ORDER_HAS_LABEL": "Bu siparişin zaten etiketi var. Siparişler'de bulabilirsiniz.",
+        "LABEL_STORE_UNREACHABLE": "Siparişi kontrol etmek için mağazaya ulaşılamadı. Ücret alınmadı; lütfen tekrar deneyin.",
+        "LABEL_STORE_DISCONNECTED": "Mağaza bağlantısı artık çalışmıyor, bu yüzden sipariş kontrol edilemedi. Ücret alınmadı. Ayarlar'dan ShipStation hesabını kontrol edin veya şirketinize haber verin."
       },
       "result": {
         "label_ready": {
@@ -5292,7 +5305,10 @@
         "dimensions": "Ölçüler",
         "status": "Durum",
         "syncedAt": "Son Çekilme",
-        "actions": "İşlemler"
+        "actions": "İşlemler",
+        "shipment": "Gönderi No",
+        "service": "Servis",
+        "tracking": "Takip No"
       },
       "status": {
         "ready": "Hazır",
@@ -5300,7 +5316,11 @@
         "international": "Yurt Dışı",
         "on_hold": "Beklemede",
         "shipped_elsewhere": "Mağazada Gönderildi",
-        "cancelled": "İptal"
+        "cancelled": "İptal",
+        "purchasing": "Etiket Alınıyor",
+        "review": "İnceleniyor",
+        "label_ready": "Etiket Hazır",
+        "shipped": "Gönderildi"
       },
       "issues": {
         "international": "Yalnızca ABD adreslerine etiket alınabilir.",
@@ -5310,7 +5330,9 @@
       },
       "actions": {
         "pull": "Siparişleri Çek",
-        "detail": "Detay"
+        "detail": "Detay",
+        "buyLabel": "Etiket Al",
+        "print": "Yazdır"
       },
       "messages": {
         "pulled": "Siparişler güncel.",
@@ -5329,6 +5351,10 @@
         "description": "Ayarlar'dan ShipStation hesabınızı bağlayıp mağazanızı seçin ya da şirketinizden bir mağaza bağlamasını isteyin.",
         "askAdmin": "Hesap yöneticinizden Ayarlar'da bir mağaza bağlamasını isteyin.",
         "action": "Mağaza bağla"
+      },
+      "warnings": {
+        "address_changed": "Etiket alındıktan sonra mağazada teslimat adresi değişti. Etikette eski adres yazıyor.",
+        "cancelled_in_store": "Sipariş mağazada iptal edildi. Göndermediyseniz Gönderiler'den etiketi iptal edin."
       }
     }
   },

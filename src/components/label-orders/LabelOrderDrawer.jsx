@@ -1,10 +1,14 @@
 "use client";
 
 import dayjs from "dayjs";
-import { Alert, Descriptions, Drawer, Space } from "antd";
+import Link from "next/link";
+import { Alert, Button, Descriptions, Drawer, Space } from "antd";
+import { PrinterOutlined, TagOutlined } from "@ant-design/icons";
 import { formatWeight } from "@/components/label-shipments/labelShipment.helpers";
+import { TrackingNumber } from "@/components/label-shipments/LabelShipmentDrawer";
+import usePrintShipmentLabel from "@/components/label-shipments/usePrintShipmentLabel";
 import { useTranslations } from "@/i18n/use-translations";
-import { formatDimensions, orderAddressLines } from "./labelOrder.helpers";
+import { buyLabelPath, canPrintLabel, formatDimensions, orderAddressLines } from "./labelOrder.helpers";
 import LabelOrderStatusTag from "./LabelOrderStatusTag";
 
 const date = (value, format = "YYYY-MM-DD HH:mm") => (value ? dayjs(value).format(format) : null);
@@ -36,8 +40,11 @@ function OrderItem({ item }) {
   );
 }
 
-export default function LabelOrderDrawer({ order, onClose }) {
+export default function LabelOrderDrawer({ order, canBuy, onClose }) {
   const t = useTranslations("dashboard.labelOrders");
+  const { printLabel, printingId } = usePrintShipmentLabel();
+  const shipment = order?.shipment;
+  const buyPath = order && canBuy ? buyLabelPath(order) : null;
   const rows = order
     ? [
         ["status", <LabelOrderStatusTag key="status" status={order.status} />],
@@ -54,6 +61,12 @@ export default function LabelOrderDrawer({ order, onClose }) {
         ["email", order.ship_to_email],
         ["weight", order.weight_oz ? formatWeight(order.weight_oz) : null],
         ["dimensions", formatDimensions(order)],
+        ["shipment", shipment?.number],
+        ["service", [shipment?.carrier, shipment?.service_name].filter(Boolean).join(" · ")],
+        [
+          "tracking",
+          shipment?.tracking_number ? <TrackingNumber key="tracking" shipment={shipment} /> : null,
+        ],
         ["orderDate", date(order.order_date)],
         ["shipBy", date(order.ship_by_date, "YYYY-MM-DD")],
         ["syncedAt", date(order.synced_at)],
@@ -69,6 +82,23 @@ export default function LabelOrderDrawer({ order, onClose }) {
       onClose={onClose}
       width="min(560px, 100vw)"
       destroyOnHidden
+      extra={
+        buyPath ? (
+          <Link href={buyPath}>
+            <Button type="primary" icon={<TagOutlined />}>
+              {t("actions.buyLabel")}
+            </Button>
+          </Link>
+        ) : order && canPrintLabel(order) ? (
+          <Button
+            icon={<PrinterOutlined />}
+            loading={printingId === shipment.id}
+            onClick={() => printLabel(shipment)}
+          >
+            {t("actions.print")}
+          </Button>
+        ) : null
+      }
     >
       {order ? (
         <Space direction="vertical" size={16} style={{ width: "100%" }}>
@@ -78,6 +108,15 @@ export default function LabelOrderDrawer({ order, onClose }) {
               showIcon
               message={issues.map((issue) => (
                 <div key={issue}>{t(`issues.${issue}`)}</div>
+              ))}
+            />
+          ) : null}
+          {order.warnings.length ? (
+            <Alert
+              type="warning"
+              showIcon
+              message={order.warnings.map((key) => (
+                <div key={key}>{t(`warnings.${key}`)}</div>
               ))}
             />
           ) : null}

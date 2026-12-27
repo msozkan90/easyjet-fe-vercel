@@ -4,10 +4,18 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import dayjs from "dayjs";
 import { useSelector } from "react-redux";
-import { Alert, App as AntdApp, Button, Input } from "antd";
-import { ApiOutlined, EyeOutlined, SyncOutlined } from "@ant-design/icons";
+import { Alert, App as AntdApp, Button, Input, Tooltip } from "antd";
+import {
+  ApiOutlined,
+  EyeOutlined,
+  PrinterOutlined,
+  SyncOutlined,
+  TagOutlined,
+  WarningOutlined,
+} from "@ant-design/icons";
 import CrudTable from "@/components/common/table/CrudTable";
 import { apiError, formatWeight } from "@/components/label-shipments/labelShipment.helpers";
+import usePrintShipmentLabel from "@/components/label-shipments/usePrintShipmentLabel";
 import PageHeader from "@/components/ui/PageHeader";
 import RowActions from "@/components/ui/RowActions";
 import { EmptyState } from "@/components/ui/StateView";
@@ -21,6 +29,8 @@ import LabelOrderDrawer from "./LabelOrderDrawer";
 import LabelOrderStatusTag from "./LabelOrderStatusTag";
 import {
   AWAITING_ORDER_STATUSES,
+  buyLabelPath,
+  canPrintLabel,
   formatDimensions,
   LABEL_ORDER_STATUSES,
 } from "./labelOrder.helpers";
@@ -38,6 +48,7 @@ export default function LabelOrdersView({ awaiting = false }) {
   const canOpenSettings = hasRole(user, "customerAdmin");
   const tableRef = useRef(null);
   const [selected, setSelected] = useState(null);
+  const { printLabel, printingId } = usePrintShipmentLabel();
   const { store, pulling, pull } = useLabelStore({
     enabled: isCustomer,
     onPulled: (result) => {
@@ -130,7 +141,7 @@ export default function LabelOrdersView({ awaiting = false }) {
             const [first, ...rest] = items || [];
             if (!first) return "-";
             return (
-              <div className={isCustomer ? "max-w-70" : "max-w-50"}>
+              <div className="max-w-50">
                 <div className="truncate" title={first.name || first.sku || undefined}>
                   {first.quantity} × {first.name || first.sku || "-"}
                 </div>
@@ -163,7 +174,19 @@ export default function LabelOrdersView({ awaiting = false }) {
               label: t(`status.${value}`),
             })),
           },
-          render: (value) => <LabelOrderStatusTag status={value} />,
+          render: (value, row) => (
+            <span className={NO_WRAP}>
+              <LabelOrderStatusTag status={value} />
+              {row.warnings.length ? (
+                <Tooltip title={row.warnings.map((key) => t(`warnings.${key}`)).join(" ")}>
+                  <WarningOutlined
+                    className="ml-1 text-warning!"
+                    aria-label={row.warnings.map((key) => t(`warnings.${key}`)).join(" ")}
+                  />
+                </Tooltip>
+              ) : null}
+            </span>
+          ),
         },
         {
           title: t("fields.actions"),
@@ -172,6 +195,21 @@ export default function LabelOrdersView({ awaiting = false }) {
           render: (_, row) => (
             <RowActions
               actions={[
+                isCustomer &&
+                  buyLabelPath(row) && {
+                    key: "buy",
+                    icon: <TagOutlined />,
+                    label: t("actions.buyLabel"),
+                    primary: true,
+                    href: buyLabelPath(row),
+                  },
+                canPrintLabel(row) && {
+                  key: "print",
+                  icon: <PrinterOutlined />,
+                  label: t("actions.print"),
+                  loading: printingId === row.shipment.id,
+                  onClick: () => printLabel(row.shipment),
+                },
                 {
                   key: "detail",
                   icon: <EyeOutlined />,
@@ -183,7 +221,7 @@ export default function LabelOrdersView({ awaiting = false }) {
           ),
         },
       ].filter(Boolean),
-    [awaiting, customerOptions, isCustomer, t],
+    [awaiting, customerOptions, isCustomer, printLabel, printingId, t],
   );
 
   const noStore = isCustomer && store && !store.store;
@@ -262,7 +300,11 @@ export default function LabelOrdersView({ awaiting = false }) {
           }
         />
       )}
-      <LabelOrderDrawer order={selected} onClose={() => setSelected(null)} />
+      <LabelOrderDrawer
+        order={selected}
+        canBuy={isCustomer}
+        onClose={() => setSelected(null)}
+      />
     </div>
   );
 }

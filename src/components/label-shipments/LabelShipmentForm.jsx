@@ -25,7 +25,7 @@ import GooglePlacesAutocomplete from "@/components/common/forms/GooglePlacesAuto
 import PageHeader from "@/components/ui/PageHeader";
 import { ErrorState } from "@/components/ui/StateView";
 import { useTranslations } from "@/i18n/use-translations";
-import { LabelShipmentsAPI } from "@/utils/api";
+import { LabelOrdersAPI, LabelShipmentsAPI } from "@/utils/api";
 import { formatMoney } from "@/utils/formatMoney";
 import { isEntityAdmin } from "@/utils/rbac";
 import { refreshWalletBalance } from "@/utils/walletBalance";
@@ -33,6 +33,7 @@ import { TrackingNumber } from "./LabelShipmentDrawer";
 import {
   apiError,
   LABEL_TERMS_VERSION,
+  orderToFormValues,
   responseData,
   toFormValues,
   toPayload,
@@ -42,6 +43,9 @@ import {
 import usePrintShipmentLabel from "./usePrintShipmentLabel";
 
 const LIST_PATH = "/dashboard/label-shipments";
+const ORDERS_PATH = "/dashboard/label-orders?view=awaiting";
+/** The order cannot get a label from here any more, so its prices are useless. */
+const ORDER_CLOSED_CODES = ["LABEL_ORDER_CLOSED", "LABEL_ORDER_INTERNATIONAL", "LABEL_ORDER_HAS_LABEL"];
 const POLL_MS = 5000;
 
 const RESULT_STATUS = {
@@ -104,9 +108,15 @@ function PurchaseResult({ shipment, onChange, onNew }) {
               {t("actions.print")}
             </Button>
           ) : null,
-          <Button key="new" icon={<PlusOutlined />} onClick={onNew}>
-            {t("actions.new")}
-          </Button>,
+          shipment.order ? (
+            <Link key="orders" href={ORDERS_PATH}>
+              <Button>{t("actions.goToOrders")}</Button>
+            </Link>
+          ) : (
+            <Button key="new" icon={<PlusOutlined />} onClick={onNew}>
+              {t("actions.new")}
+            </Button>
+          ),
           <Link key="list" href={LIST_PATH}>
             <Button>{t("actions.goToList")}</Button>
           </Link>,
@@ -160,12 +170,17 @@ function RateList({ rates, value, onChange }) {
 export default function LabelShipmentForm() {
   const { message } = AntdApp.useApp();
   const t = useTranslations("dashboard.labelShipments");
+  const tOrders = useTranslations("dashboard.labelOrders");
   const router = useRouter();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.auth.user);
-  const requestedId = useSearchParams().get("id");
+  const searchParams = useSearchParams();
+  const requestedId = searchParams.get("id");
+  const requestedOrderId = requestedId ? null : searchParams.get("order");
   const [form] = Form.useForm();
   const [shipment, setShipment] = useState(null);
+  /** The store order a new shipment is for; a saved shipment knows its own. */
+  const [order, setOrder] = useState(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [rates, setRates] = useState(null);
   const [rateId, setRateId] = useState(null);
@@ -200,21 +215,45 @@ export default function LabelShipmentForm() {
     [form],
   );
 
+  const loadOrder = useCallback(
+    async (id) => {
+      setLoadFailed(false);
+      setOrder(null);
+      try {
+        const loaded = responseData(await LabelOrdersAPI.get(id));
+        if (openId.current !== id) return;
+        if (loaded.shipment) {
+          router.replace(`${LIST_PATH}/new?id=${loaded.shipment.id}`);
+          return;
+        }
+        setOrder(loaded);
+        form.setFieldsValue(orderToFormValues(loaded));
+      } catch {
+        if (openId.current === id) setLoadFailed(true);
+      }
+    },
+    [form, router],
+  );
+
   // The URL decides what is open: losing its id (menu or "New shipment") starts an empty form.
   useEffect(() => {
     const previousId = openId.current;
-    openId.current = requestedId;
+    openId.current = requestedId || requestedOrderId;
     if (requestedId) {
       if (requestedId !== shipment?.id) load(requestedId);
-    } else if (previousId) {
+      return;
+    }
+    if (previousId && previousId !== requestedOrderId) {
       clearRates();
       setShipment(null);
+      setOrder(null);
       setLoadFailed(false);
       setNotice(null);
       form.resetFields();
       setSearchKey((value) => value + 1);
     }
-  }, [clearRates, form, load, requestedId, shipment?.id]);
+    if (requestedOrderId && previousId !== requestedOrderId) loadOrder(requestedOrderId);
+  }, [clearRates, form, load, loadOrder, requestedId, requestedOrderId, shipment?.id]);
 
   const startNew = () => router.replace(`${LIST_PATH}/new`);
 
@@ -226,24 +265,41 @@ export default function LabelShipmentForm() {
     setRateId(result.rates[0]?.rate_id ?? null);
   };
 
+  /** The server already put the store's new address on the draft. */
+  const showStoreAddress = async (id) => {
+    clearRates();
+    await load(id);
+    setNotice(t("errors.LABEL_ORDER_ADDRESS_CHANGED"));
+  };
+
   const showPrices = async (values) => {
     clearRates();
     setNotice(null);
     setQuoting(true);
+    let savedId = shipment?.id;
     try {
       const payload = toPayload(values);
       const saved = responseData(
         shipment
           ? await LabelShipmentsAPI.update(shipment.id, payload)
-          : await LabelShipmentsAPI.create(payload),
+          : await LabelShipmentsAPI.create({
+              ...payload,
+              ...(order
+                ? { label_order_id: order.id, order_address_version: order.address_version }
+                : {}),
+            }),
       );
+      savedId = saved.id;
       setShipment(saved);
       // Keeps the draft open after a page refresh.
       if (!shipment) router.replace(`${LIST_PATH}/new?id=${saved.id}`, { scroll: false });
       await quote(saved.id);
     } catch (error) {
       const { code, message: text } = apiError(error);
-      setNotice(code === "LABEL_MARKUP_MISSING" ? t("errors.markupMissing") : text || t("errors.rates"));
+      if (code === "LABEL_MARKUP_MISSING") setNotice(t("errors.markupMissing"));
+      else if (code === "LABEL_ORDER_ADDRESS_CHANGED") await showStoreAddress(savedId);
+      else if (ORDER_CLOSED_CODES.includes(code)) setNotice(t(`errors.${code}`));
+      else setNotice(text || t("errors.rates"));
     } finally {
       setQuoting(false);
       // On phones the prices are below the form.
@@ -276,13 +332,25 @@ export default function LabelShipmentForm() {
       } else if (code === "RATE_EXPIRED") {
         clearRates();
         setNotice(t("errors.rateExpired"));
-        await quote(shipment.id).catch(() => {});
+        await quote(shipment.id).catch((failure) =>
+          apiError(failure).code === "LABEL_ORDER_ADDRESS_CHANGED"
+            ? showStoreAddress(shipment.id)
+            : undefined,
+        );
       } else if (code === "INSUFFICIENT_BALANCE") {
         setNotice(t("errors.balance"));
       } else if (code === "LABEL_TERMS_OUTDATED") {
         setNotice(t("errors.termsOutdated"));
       } else if (code === "LABEL_MARKUP_MISSING") {
         setNotice(t("errors.markupMissing"));
+      } else if (code === "LABEL_ORDER_ADDRESS_CHANGED") {
+        await showStoreAddress(shipment.id);
+      } else if (code === "LABEL_STORE_UNREACHABLE" || code === "LABEL_STORE_DISCONNECTED") {
+        // The price stays valid; the same button tries again.
+        setNotice(t(`errors.${code}`));
+      } else if (ORDER_CLOSED_CODES.includes(code)) {
+        clearRates();
+        setNotice(t(`errors.${code}`));
       } else {
         // The used price is gone after a failed purchase.
         clearRates();
@@ -309,11 +377,22 @@ export default function LabelShipmentForm() {
     clearRates();
   };
 
+  const orderNumber = shipment ? shipment.order?.number : order?.order_number;
+  const listCrumb =
+    orderNumber || requestedOrderId
+      ? { title: t("new.ordersTitle"), href: ORDERS_PATH }
+      : { title: t("title"), href: LIST_PATH };
   const header = (
     <PageHeader
-      title={shipment ? t("new.draftTitle", { number: shipment.number }) : t("new.title")}
-      description={t("new.description")}
-      breadcrumb={[{ title: t("title"), href: LIST_PATH }, { title: t("new.title") }]}
+      title={
+        orderNumber
+          ? t("new.orderTitle", { number: orderNumber })
+          : shipment
+            ? t("new.draftTitle", { number: shipment.number })
+            : t("new.title")
+      }
+      description={t(orderNumber ? "new.orderDescription" : "new.description")}
+      breadcrumb={[listCrumb, { title: orderNumber || t("new.title") }]}
     />
   );
 
@@ -321,7 +400,9 @@ export default function LabelShipmentForm() {
     return (
       <div>
         {header}
-        <ErrorState onRetry={() => load(requestedId)} />
+        <ErrorState
+          onRetry={() => (requestedId ? load(requestedId) : loadOrder(requestedOrderId))}
+        />
       </div>
     );
   }
@@ -330,7 +411,7 @@ export default function LabelShipmentForm() {
       <div>
         <PageHeader
           title={shipment.number}
-          breadcrumb={[{ title: t("title"), href: LIST_PATH }, { title: shipment.number }]}
+          breadcrumb={[listCrumb, { title: shipment.number }]}
         />
         <PurchaseResult shipment={shipment} onChange={setShipment} onNew={startNew} />
       </div>
@@ -342,7 +423,8 @@ export default function LabelShipmentForm() {
     rules: [{ required: true, message: t("new.required") }],
   };
   const selectedRate = rates?.find((rate) => rate.rate_id === rateId);
-  const loadingDraft = Boolean(requestedId) && !shipment;
+  const loadingDraft = requestedId ? !shipment : Boolean(requestedOrderId) && !order;
+  const issues = !shipment && order?.status === "missing_info" ? order.issues : [];
 
   return (
     <div>
@@ -354,6 +436,17 @@ export default function LabelShipmentForm() {
         style={loadingDraft ? { display: "none" } : undefined}
       >
         <Card>
+          {issues.length ? (
+            <Alert
+              className="mb-4!"
+              type="info"
+              showIcon
+              message={t("new.missingInfo")}
+              description={issues.map((issue) => (
+                <div key={issue}>{tOrders(`issues.${issue}`)}</div>
+              ))}
+            />
+          ) : null}
           <Form
             form={form}
             layout="vertical"

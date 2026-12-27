@@ -5111,7 +5111,8 @@
         "voidedAt": "Voided",
         "actions": "Actions",
         "note": "Note",
-        "review": "Review Decision"
+        "review": "Review Decision",
+        "order": "Order No"
       },
       "actions": {
         "new": "New shipment",
@@ -5124,13 +5125,15 @@
         "void": "Void label",
         "goToList": "Go to shipments",
         "resolve": "Resolve",
-        "adjust": "Add weight adjustment"
+        "adjust": "Add weight adjustment",
+        "goToOrders": "Back to orders"
       },
       "confirm": {
         "deleteTitle": "Delete this draft?",
         "voidTitle": "Void label {number}?",
         "voidDescription": "You can no longer use the label. Your wallet is refunded once the carrier approves the void, which can take a few weeks.",
-        "cancel": "Keep it"
+        "cancel": "Keep it",
+        "voidOrderDescription": "You can no longer use the label, and the order can get a new one right away. Your wallet is refunded once the carrier approves the void, which can take a few weeks. If the carrier refuses, this label stays valid and paid; you then pay for both labels if you bought a new one."
       },
       "messages": {
         "deleted": "Draft deleted.",
@@ -5176,7 +5179,11 @@
         "ratesEmpty": "Fill in the address and package, then show prices.",
         "deliveryDays": "{count} days",
         "buy": "Pay {price} and buy label",
-        "buyDisabled": "Select a service"
+        "buyDisabled": "Select a service",
+        "ordersTitle": "Orders",
+        "orderTitle": "Label for order {number}",
+        "orderDescription": "The details come from your store. Check them, compare prices and buy the label.",
+        "missingInfo": "Please fill in what is missing."
       },
       "terms": {
         "title": "Make sure the weight and dimensions are correct.",
@@ -5191,7 +5198,13 @@
         "termsOutdated": "The weight terms were updated. Refresh the page and accept the new text.",
         "markupMissing": "Prices are not set up for your account yet. Please contact the EasyJet team.",
         "purchase": "The label could not be bought and you were not charged. Check the details and try again.",
-        "unanswered": "The connection was lost. The current state of the shipment is shown below."
+        "unanswered": "The connection was lost. The current state of the shipment is shown below.",
+        "LABEL_ORDER_ADDRESS_CHANGED": "The delivery address changed in the store. Check the address and get new prices.",
+        "LABEL_ORDER_CLOSED": "The store no longer expects this order to be shipped, so no label can be bought. You were not charged.",
+        "LABEL_ORDER_INTERNATIONAL": "Only orders to US addresses can get a label. You were not charged.",
+        "LABEL_ORDER_HAS_LABEL": "This order already has a label. You can find it in Orders.",
+        "LABEL_STORE_UNREACHABLE": "The store could not be reached to check the order. You were not charged; please try again.",
+        "LABEL_STORE_DISCONNECTED": "The store connection no longer works, so the order could not be checked. You were not charged. Check the ShipStation account in Settings or let your company know."
       },
       "result": {
         "label_ready": {
@@ -5292,7 +5305,10 @@
         "dimensions": "Dimensions",
         "status": "Status",
         "syncedAt": "Last Pulled",
-        "actions": "Actions"
+        "actions": "Actions",
+        "shipment": "Shipment No",
+        "service": "Service",
+        "tracking": "Tracking No"
       },
       "status": {
         "ready": "Ready",
@@ -5300,7 +5316,11 @@
         "international": "International",
         "on_hold": "On Hold",
         "shipped_elsewhere": "Shipped in Store",
-        "cancelled": "Cancelled"
+        "cancelled": "Cancelled",
+        "purchasing": "Buying Label",
+        "review": "In Review",
+        "label_ready": "Label Ready",
+        "shipped": "Shipped"
       },
       "issues": {
         "international": "Only orders to US addresses can get a label.",
@@ -5310,7 +5330,9 @@
       },
       "actions": {
         "pull": "Pull Orders",
-        "detail": "Detail"
+        "detail": "Detail",
+        "buyLabel": "Buy Label",
+        "print": "Print"
       },
       "messages": {
         "pulled": "Orders are up to date.",
@@ -5329,6 +5351,10 @@
         "description": "Connect your ShipStation account in Settings and pick your store, or ask your company to link one for you.",
         "askAdmin": "Ask your account admin to link a store in Settings.",
         "action": "Connect a store"
+      },
+      "warnings": {
+        "address_changed": "The store changed the delivery address after the label was bought. The label still has the old address.",
+        "cancelled_in_store": "The order was cancelled in the store. If you have not shipped it, void the label in Shipments."
       }
     }
   },

@@ -5,10 +5,24 @@ export const LABEL_ORDER_STATUSES = [
   "on_hold",
   "shipped_elsewhere",
   "cancelled",
+  "purchasing",
+  "review",
+  "label_ready",
+  "shipped",
 ];
 
 /** Orders that wait for a label can only have these statuses. */
 export const AWAITING_ORDER_STATUSES = ["ready", "missing_info", "international"];
+
+/** Where a label is bought for the order: its draft when there is one, else a filled form. */
+export const buyLabelPath = (order) => {
+  if (!["ready", "missing_info"].includes(order.status)) return null;
+  const query = order.shipment ? `id=${order.shipment.id}` : `order=${order.id}`;
+  return `/dashboard/label-shipments/new?${query}`;
+};
+
+export const canPrintLabel = (order) =>
+  ["label_ready", "shipped"].includes(order.shipment?.status) && Boolean(order.shipment.label_url);
 
 export const formatDimensions = (order) =>
   order.length_in ? `${order.length_in} × ${order.width_in} × ${order.height_in} in` : null;

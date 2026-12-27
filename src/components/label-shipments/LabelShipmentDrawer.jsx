@@ -83,7 +83,8 @@ export default function LabelShipmentDrawer({ shipment, onClose, extra }) {
     ? [
         ["status", <LabelShipmentStatusTag key="status" status={shipment.status} />],
         ["customer", shipment.customer?.name],
-        ["reference", shipment.reference],
+        ["order", shipment.order?.number],
+        ["reference", shipment.reference === shipment.order?.number ? null : shipment.reference],
         [
           "recipient",
           <div key="recipient">
