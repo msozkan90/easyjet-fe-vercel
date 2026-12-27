@@ -532,6 +532,8 @@ export const LabelShipmentsAPI = {
 export const LabelOrdersAPI = {
   list: (payload) => api.post("/label-orders/list", payload),
   get: (id) => api.get(`/label-orders/${id}`),
+  setPackage: (id, payload) => api.put(`/label-orders/${id}/package`, payload),
+  setCancelled: (id, cancelled) => api.put(`/label-orders/${id}/cancelled`, { cancelled }),
   /** The linked store and the result of its last order pull. */
   store: () => api.get("/label-orders/store"),
   sync: () => api.post("/label-orders/sync"),

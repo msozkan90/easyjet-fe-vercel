@@ -74,6 +74,7 @@ export const toFormValues = (shipment) => {
   };
 };
 
+const isEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value || "");
 const isUsZip = (value) => /^\d{5}(-?\d{4})?$/.test(value || "");
 
 /** What the store sent; anything it left out or got wrong stays empty for the customer to fill in. */
@@ -85,12 +86,32 @@ export const orderToFormValues = (order) => {
       reference: order.order_number.slice(0, 100),
       ship_to_state: US_STATE_OPTIONS.some((option) => option.value === state) ? state : null,
       ship_to_postal_code: isUsZip(order.ship_to_postal_code) ? order.ship_to_postal_code : null,
+      ship_to_email: isEmail(order.ship_to_email) ? order.ship_to_email : null,
     }).map(([key, value]) => [key, value ?? undefined]),
   );
 };
 
 export const totalOunces = ({ weight_lb, weight_oz }) =>
   Math.round((Number(weight_lb || 0) * 16 + Number(weight_oz || 0)) * 100) / 100;
+
+export const isValidWeight = (values) => {
+  const total = totalOunces(values);
+  return total > 0 && total <= 2400;
+};
+
+/** Everything a label needs; the API checks the details. */
+export const isCompleteShipment = (values) =>
+  isValidWeight(values) &&
+  [
+    "ship_to_name",
+    "ship_to_street1",
+    "ship_to_city",
+    "ship_to_state",
+    "ship_to_postal_code",
+    "length_in",
+    "width_in",
+    "height_in",
+  ].every((field) => values[field]);
 
 export const toPayload = ({ weight_lb, weight_oz, ...values }) => ({
   ...values,

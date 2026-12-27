@@ -6,6 +6,7 @@ import Sidebar, { SIDEBAR_WIDTH } from "@/components/layout/Sidebar";
 import PageContainer from "@/components/layout/PageContainer";
 import RouteHeader from "@/components/layout/RouteHeader";
 import ScrollToTopButton from "@/components/layout/ScrollToTopButton";
+import TableOverflowTooltip from "@/components/ui/TableOverflowTooltip";
 import { useDispatch, useSelector } from "react-redux";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef } from "react";
@@ -84,6 +85,7 @@ export default function DashboardLayout({ children }) {
           </PageContainer>
         </Content>
         <ScrollToTopButton targetRef={contentRef} />
+        <TableOverflowTooltip />
       </Layout>
     </Layout>
   );

@@ -4403,7 +4403,8 @@
       },
       "labelOrders": {
         "awaiting": "Awaiting Shipment",
-        "all": "All Orders"
+        "all": "All Orders",
+        "cancelled": "Cancelled"
       }
     },
     "settings": {
@@ -5127,7 +5128,6 @@
         "goToList": "Go to shipments",
         "resolve": "Resolve",
         "adjust": "Add weight adjustment",
-        "goToOrders": "Back to orders",
         "retryStore": "Retry store",
         "shipSelected": "Mark {count} as shipped"
       },
@@ -5191,10 +5191,11 @@
         "deliveryDays": "{count} days",
         "buy": "Pay {price} and buy label",
         "buyDisabled": "Select a service",
-        "ordersTitle": "Orders",
-        "orderTitle": "Label for order {number}",
-        "orderDescription": "The details come from your store. Check them, compare prices and buy the label.",
-        "missingInfo": "Please fill in what is missing."
+        "missingInfo": "Please fill in what is missing.",
+        "incomplete": "Complete the missing address, weight and dimensions to get prices.",
+        "confirmTitle": "Buy this label?",
+        "confirmDescription": "{price} will be taken from your wallet.",
+        "confirmOk": "Yes, buy it"
       },
       "terms": {
         "title": "Make sure the weight and dimensions are correct.",
@@ -5211,7 +5212,7 @@
         "purchase": "The label could not be bought and you were not charged. Check the details and try again.",
         "unanswered": "The connection was lost. The current state of the shipment is shown below.",
         "LABEL_ORDER_ADDRESS_CHANGED": "The delivery address changed in the store. Check the address and get new prices.",
-        "LABEL_ORDER_CLOSED": "The store no longer expects this order to be shipped, so no label can be bought. You were not charged.",
+        "LABEL_ORDER_CLOSED": "This order was cancelled or is closed in the store, so no label can be bought. You were not charged.",
         "LABEL_ORDER_INTERNATIONAL": "Only orders to US addresses can get a label. You were not charged.",
         "LABEL_ORDER_HAS_LABEL": "This order already has a label. You can find it in Orders.",
         "LABEL_STORE_UNREACHABLE": "The store could not be reached to check the order. You were not charged; please try again.",
@@ -5361,12 +5362,19 @@
         "pull": "Pull Orders",
         "detail": "Detail",
         "buyLabel": "Buy Label",
-        "print": "Print"
+        "print": "Print",
+        "cancel": "Cancel order",
+        "restore": "Restore",
+        "savePackage": "Save package"
       },
       "messages": {
         "pulled": "Orders are up to date.",
         "pullFailed": "Orders could not be pulled.",
-        "pullTakesLong": "The pull is still running. Refresh the list in a few minutes."
+        "pullTakesLong": "The pull is still running. Refresh the list in a few minutes.",
+        "cancelled": "The order was cancelled.",
+        "restored": "The order was restored.",
+        "packageSaved": "The package was saved.",
+        "actionFailed": "This could not be completed. Please try again."
       },
       "errors": {
         "CREDENTIAL_MISSING": "The ShipStation account is no longer connected, so new orders are not pulled.",
@@ -5385,6 +5393,16 @@
         "address_changed": "The store changed the delivery address after the label was bought. The label still has the old address.",
         "cancelled_in_store": "The order was cancelled in the store. If you have not shipped it, void the label in Shipments.",
         "store_update_failed": "The tracking number could not be sent to the store. See the shipment for the reason."
+      },
+      "cancelledTitle": "Cancelled Orders",
+      "emptyCancelled": "No cancelled orders",
+      "cancelledHere": "Cancelled in EasyJet",
+      "cancelledInStore": "Cancelled in the store",
+      "cancelledHint": "You cancelled this order in EasyJet. It stays open in ShipStation; restore it to move it back to Awaiting Shipment.",
+      "confirm": {
+        "cancelTitle": "Cancel order {number}?",
+        "cancelDescription": "The order moves to the Cancelled list and you can restore it any time. The order in ShipStation does not change.",
+        "back": "Go back"
       }
     }
   },

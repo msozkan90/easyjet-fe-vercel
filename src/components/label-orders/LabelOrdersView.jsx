@@ -9,13 +9,16 @@ import {
   ApiOutlined,
   EyeOutlined,
   PrinterOutlined,
+  StopOutlined,
   SyncOutlined,
   TagOutlined,
+  UndoOutlined,
   WarningOutlined,
 } from "@ant-design/icons";
 import CrudTable from "@/components/common/table/CrudTable";
 import { apiError, formatWeight } from "@/components/label-shipments/labelShipment.helpers";
 import usePrintShipmentLabel from "@/components/label-shipments/usePrintShipmentLabel";
+import LabelRatesModal from "@/components/modals/LabelRatesModal";
 import PageHeader from "@/components/ui/PageHeader";
 import RowActions from "@/components/ui/RowActions";
 import { EmptyState } from "@/components/ui/StateView";
@@ -29,17 +32,28 @@ import LabelOrderDrawer from "./LabelOrderDrawer";
 import LabelOrderStatusTag from "./LabelOrderStatusTag";
 import {
   AWAITING_ORDER_STATUSES,
-  buyLabelPath,
+  canBuyLabel,
+  canCancelOrder,
   canPrintLabel,
+  canRestoreOrder,
   formatDimensions,
   LABEL_ORDER_STATUSES,
 } from "./labelOrder.helpers";
 import useLabelStore from "./useLabelStore";
 
 const NO_WRAP = "whitespace-nowrap";
+/** Long texts are cut in the table and wrap on phone cards; the full text is in the tooltip. */
+const CUT = "md:truncate";
+const TEXTS = {
+  all: { title: "title", empty: "empty" },
+  awaiting: { title: "awaitingTitle", empty: "emptyAwaiting" },
+  cancelled: { title: "cancelledTitle", empty: "emptyCancelled" },
+};
 
 /** Store orders: customers see their own, the label company sees those of all its customers. */
-export default function LabelOrdersView({ awaiting = false }) {
+export default function LabelOrdersView({ view = "all" }) {
+  const awaiting = view === "awaiting";
+  const cancelled = view === "cancelled";
   const { message } = AntdApp.useApp();
   const t = useTranslations("dashboard.labelOrders");
   const user = useSelector((state) => state.auth.user);
@@ -48,6 +62,7 @@ export default function LabelOrdersView({ awaiting = false }) {
   const canOpenSettings = hasRole(user, "customerAdmin");
   const tableRef = useRef(null);
   const [selected, setSelected] = useState(null);
+  const [buyingId, setBuyingId] = useState(null);
   const { printLabel, printingId } = usePrintShipmentLabel();
   const { store, pulling, pull } = useLabelStore({
     enabled: isCustomer,
@@ -65,7 +80,11 @@ export default function LabelOrdersView({ awaiting = false }) {
         page,
         page_size: pageSize,
         ...(awaiting ? { awaiting: true } : {}),
-        ...(filters.status?.length ? { status: filters.status } : {}),
+        ...(cancelled
+          ? { status: ["cancelled"] }
+          : filters.status?.length
+            ? { status: filters.status }
+            : {}),
         ...customerSelection(filters.customer),
         ...(filters.search ? { search: filters.search } : {}),
         ...(ordered?.gte ? { order_from: ordered.gte } : {}),
@@ -73,7 +92,7 @@ export default function LabelOrdersView({ awaiting = false }) {
       });
       return normalizeListAndMeta(response);
     },
-    [awaiting],
+    [awaiting, cancelled],
   );
 
   const onPull = async () => {
@@ -83,6 +102,20 @@ export default function LabelOrdersView({ awaiting = false }) {
       message.error(apiError(error).message || t("messages.pullFailed"));
     }
   };
+
+  const setOrderCancelled = useCallback(
+    async (order, value) => {
+      try {
+        await LabelOrdersAPI.setCancelled(order.id, value);
+        message.success(t(value ? "messages.cancelled" : "messages.restored"));
+      } catch (error) {
+        message.error(apiError(error).message || t("messages.actionFailed"));
+      } finally {
+        tableRef.current?.reload();
+      }
+    },
+    [message, t],
+  );
 
   const columns = useMemo(
     () =>
@@ -104,7 +137,7 @@ export default function LabelOrdersView({ awaiting = false }) {
           title: t("fields.customer"),
           dataIndex: "customer",
           filter: { type: "select", options: customerOptions },
-          render: (customer) => customer?.name || "-",
+          render: (customer) => <div className={`md:max-w-40 ${CUT}`}>{customer?.name || "-"}</div>,
         },
         {
           title: t("fields.orderDate"),
@@ -120,9 +153,9 @@ export default function LabelOrdersView({ awaiting = false }) {
           title: t("fields.recipient"),
           dataIndex: "ship_to_name",
           render: (value, row) => (
-            <div className={NO_WRAP}>
-              <div>{value || row.ship_to_company || "-"}</div>
-              <div className="text-xs text-text-secondary">
+            <div className="md:max-w-50">
+              <div className={CUT}>{value || row.ship_to_company || "-"}</div>
+              <div className={`text-xs text-text-secondary ${CUT}`}>
                 {[
                   row.ship_to_city,
                   [row.ship_to_state, row.ship_to_postal_code].filter(Boolean).join(" "),
@@ -141,8 +174,8 @@ export default function LabelOrdersView({ awaiting = false }) {
             const [first, ...rest] = items || [];
             if (!first) return "-";
             return (
-              <div className="max-w-50">
-                <div className="truncate" title={first.name || first.sku || undefined}>
+              <div className="md:max-w-50">
+                <div className={CUT}>
                   {first.quantity} × {first.name || first.sku || "-"}
                 </div>
                 {rest.length ? (
@@ -167,16 +200,22 @@ export default function LabelOrdersView({ awaiting = false }) {
         {
           title: t("fields.status"),
           dataIndex: "status",
-          filter: {
-            type: "multi",
-            options: (awaiting ? AWAITING_ORDER_STATUSES : LABEL_ORDER_STATUSES).map((value) => ({
-              value,
-              label: t(`status.${value}`),
-            })),
-          },
+          filter: cancelled
+            ? undefined
+            : {
+                type: "multi",
+                options: (awaiting ? AWAITING_ORDER_STATUSES : LABEL_ORDER_STATUSES).map(
+                  (value) => ({ value, label: t(`status.${value}`) }),
+                ),
+              },
           render: (value, row) => (
             <span className={NO_WRAP}>
               <LabelOrderStatusTag status={value} />
+              {value === "cancelled" ? (
+                <span className="mt-1 block text-xs whitespace-normal text-text-secondary md:max-w-24">
+                  {t(row.cancelled_at ? "cancelledHere" : "cancelledInStore")}
+                </span>
+              ) : null}
               {row.warnings.length ? (
                 <Tooltip title={row.warnings.map((key) => t(`warnings.${key}`)).join(" ")}>
                   <WarningOutlined
@@ -196,12 +235,12 @@ export default function LabelOrdersView({ awaiting = false }) {
             <RowActions
               actions={[
                 isCustomer &&
-                  buyLabelPath(row) && {
+                  canBuyLabel(row) && {
                     key: "buy",
                     icon: <TagOutlined />,
                     label: t("actions.buyLabel"),
                     primary: true,
-                    href: buyLabelPath(row),
+                    onClick: () => setBuyingId(row.id),
                   },
                 canPrintLabel(row) && {
                   key: "print",
@@ -216,12 +255,35 @@ export default function LabelOrdersView({ awaiting = false }) {
                   label: t("actions.detail"),
                   onClick: () => setSelected(row),
                 },
+                isCustomer &&
+                  canRestoreOrder(row) && {
+                    key: "restore",
+                    icon: <UndoOutlined />,
+                    label: t("actions.restore"),
+                    onClick: () => setOrderCancelled(row, false),
+                  },
+              ]}
+              menuItems={[
+                isCustomer &&
+                  canCancelOrder(row) && {
+                    key: "cancel",
+                    icon: <StopOutlined />,
+                    label: t("actions.cancel"),
+                    danger: true,
+                    confirm: {
+                      title: t("confirm.cancelTitle", { number: row.order_number }),
+                      description: t("confirm.cancelDescription"),
+                      okText: t("actions.cancel"),
+                      cancelText: t("confirm.back"),
+                    },
+                    onClick: () => setOrderCancelled(row, true),
+                  },
               ]}
             />
           ),
         },
       ].filter(Boolean),
-    [awaiting, customerOptions, isCustomer, printLabel, printingId, t],
+    [awaiting, cancelled, customerOptions, isCustomer, printLabel, printingId, setOrderCancelled, t],
   );
 
   const noStore = isCustomer && store && !store.store;
@@ -232,7 +294,7 @@ export default function LabelOrdersView({ awaiting = false }) {
   return (
     <div>
       <PageHeader
-        title={t(awaiting ? "awaitingTitle" : "title")}
+        title={t(TEXTS[view].title)}
         description={
           linkedStore
             ? store.synced_at
@@ -285,7 +347,7 @@ export default function LabelOrdersView({ awaiting = false }) {
           columns={columns}
           request={request}
           initialPageSize={20}
-          tableProps={{ locale: { emptyText: t(awaiting ? "emptyAwaiting" : "empty") } }}
+          tableProps={{ locale: { emptyText: t(TEXTS[view].empty) } }}
           toolbarLeft={
             <Input.Search
               allowClear
@@ -302,9 +364,26 @@ export default function LabelOrdersView({ awaiting = false }) {
       )}
       <LabelOrderDrawer
         order={selected}
-        canBuy={isCustomer}
+        canManage={isCustomer}
+        onBuy={(order) => {
+          setSelected(null);
+          setBuyingId(order.id);
+        }}
+        onChange={(order) => {
+          setSelected(order);
+          tableRef.current?.reload();
+        }}
         onClose={() => setSelected(null)}
       />
+      {isCustomer ? (
+        <LabelRatesModal
+          orderId={buyingId}
+          onClose={(changed) => {
+            setBuyingId(null);
+            if (changed) tableRef.current?.reload();
+          }}
+        />
+      ) : null}
     </div>
   );
 }

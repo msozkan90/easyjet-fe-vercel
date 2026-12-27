@@ -1,14 +1,28 @@
 "use client";
 
+import { useState } from "react";
 import dayjs from "dayjs";
-import Link from "next/link";
-import { Alert, Button, Descriptions, Drawer, Space } from "antd";
-import { PrinterOutlined, TagOutlined } from "@ant-design/icons";
-import { formatWeight } from "@/components/label-shipments/labelShipment.helpers";
+import { Alert, App as AntdApp, Button, Descriptions, Drawer, Form, Space } from "antd";
+import { PrinterOutlined, SaveOutlined, TagOutlined } from "@ant-design/icons";
+import {
+  apiError,
+  formatWeight,
+  orderToFormValues,
+  responseData,
+  toPayload,
+} from "@/components/label-shipments/labelShipment.helpers";
 import { TrackingNumber } from "@/components/label-shipments/LabelShipmentDrawer";
+import PackageFields from "@/components/label-shipments/PackageFields";
 import usePrintShipmentLabel from "@/components/label-shipments/usePrintShipmentLabel";
 import { useTranslations } from "@/i18n/use-translations";
-import { buyLabelPath, canPrintLabel, formatDimensions, orderAddressLines } from "./labelOrder.helpers";
+import { LabelOrdersAPI } from "@/utils/api";
+import {
+  canBuyLabel,
+  canPrintLabel,
+  canRestoreOrder,
+  formatDimensions,
+  orderAddressLines,
+} from "./labelOrder.helpers";
 import LabelOrderStatusTag from "./LabelOrderStatusTag";
 
 const date = (value, format = "YYYY-MM-DD HH:mm") => (value ? dayjs(value).format(format) : null);
@@ -40,11 +54,62 @@ function OrderItem({ item }) {
   );
 }
 
-export default function LabelOrderDrawer({ order, canBuy, onClose }) {
+/** Weight and size of an order that has no label yet; the store no longer changes them after this. */
+function PackageForm({ order, onSaved }) {
+  const { message } = AntdApp.useApp();
+  const t = useTranslations("dashboard.labelOrders");
+  const [form] = Form.useForm();
+  const [saving, setSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
+
+  const save = async (values) => {
+    setSaving(true);
+    try {
+      const saved = responseData(await LabelOrdersAPI.setPackage(order.id, toPayload(values)));
+      setDirty(false);
+      message.success(t("messages.packageSaved"));
+      onSaved(saved);
+    } catch (error) {
+      message.error(apiError(error).message || t("messages.actionFailed"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section>
+      <h2 className="mt-0 mb-2 text-sm font-semibold">{t("fields.package")}</h2>
+      <Form
+        form={form}
+        layout="vertical"
+        size="small"
+        requiredMark={false}
+        initialValues={orderToFormValues(order)}
+        disabled={saving}
+        onValuesChange={() => setDirty(true)}
+        onFinish={save}
+      >
+        <PackageFields />
+        <Button
+          type="primary"
+          size="middle"
+          htmlType="submit"
+          icon={<SaveOutlined />}
+          loading={saving}
+          disabled={!dirty}
+        >
+          {t("actions.savePackage")}
+        </Button>
+      </Form>
+    </section>
+  );
+}
+
+export default function LabelOrderDrawer({ order, canManage, onBuy, onChange, onClose }) {
   const t = useTranslations("dashboard.labelOrders");
   const { printLabel, printingId } = usePrintShipmentLabel();
   const shipment = order?.shipment;
-  const buyPath = order && canBuy ? buyLabelPath(order) : null;
+  const editable = Boolean(order) && canManage && canBuyLabel(order);
   const rows = order
     ? [
         ["status", <LabelOrderStatusTag key="status" status={order.status} />],
@@ -59,8 +124,8 @@ export default function LabelOrderDrawer({ order, canBuy, onClose }) {
         ],
         ["phone", order.ship_to_phone],
         ["email", order.ship_to_email],
-        ["weight", order.weight_oz ? formatWeight(order.weight_oz) : null],
-        ["dimensions", formatDimensions(order)],
+        ["weight", order.weight_oz && !editable ? formatWeight(order.weight_oz) : null],
+        ["dimensions", editable ? null : formatDimensions(order)],
         ["shipment", shipment?.number],
         ["service", [shipment?.carrier, shipment?.service_name].filter(Boolean).join(" · ")],
         [
@@ -83,12 +148,10 @@ export default function LabelOrderDrawer({ order, canBuy, onClose }) {
       width="min(560px, 100vw)"
       destroyOnHidden
       extra={
-        buyPath ? (
-          <Link href={buyPath}>
-            <Button type="primary" icon={<TagOutlined />}>
-              {t("actions.buyLabel")}
-            </Button>
-          </Link>
+        editable ? (
+          <Button type="primary" icon={<TagOutlined />} onClick={() => onBuy(order)}>
+            {t("actions.buyLabel")}
+          </Button>
         ) : order && canPrintLabel(order) ? (
           <Button
             icon={<PrinterOutlined />}
@@ -120,6 +183,10 @@ export default function LabelOrderDrawer({ order, canBuy, onClose }) {
               ))}
             />
           ) : null}
+          {canManage && canRestoreOrder(order) ? (
+            <Alert type="info" showIcon message={t("cancelledHint")} />
+          ) : null}
+          {editable ? <PackageForm key={order.id} order={order} onSaved={onChange} /> : null}
           <Descriptions
             column={1}
             size="small"

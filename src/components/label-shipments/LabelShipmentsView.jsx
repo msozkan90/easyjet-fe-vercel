@@ -18,6 +18,7 @@ import {
   UndoOutlined,
 } from "@ant-design/icons";
 import CrudTable from "@/components/common/table/CrudTable";
+import LabelRatesModal from "@/components/modals/LabelRatesModal";
 import PageHeader from "@/components/ui/PageHeader";
 import RowActions from "@/components/ui/RowActions";
 import { useTranslations } from "@/i18n/use-translations";
@@ -55,6 +56,7 @@ export default function LabelShipmentsView({ initialStatus }) {
   const tableRef = useRef(null);
   const [selected, setSelected] = useState(null);
   const [resolving, setResolving] = useState(null);
+  const [buyingOrderId, setBuyingOrderId] = useState(null);
   const [adjusting, setAdjusting] = useState(null);
   const isSystemAdmin = hasRole(user, "systemAdmin");
   const [busyId, setBusyId] = useState(null);
@@ -177,7 +179,9 @@ export default function LabelShipmentsView({ initialStatus }) {
               key: "continue",
               icon: <EditOutlined />,
               label: t("actions.continue"),
-              href: `${NEW_SHIPMENT_PATH}?id=${row.id}`,
+              ...(row.order
+                ? { onClick: () => setBuyingOrderId(row.order.id) }
+                : { href: `${NEW_SHIPMENT_PATH}?id=${row.id}` }),
             },
           ],
           menuItems: [
@@ -263,12 +267,12 @@ export default function LabelShipmentsView({ initialStatus }) {
           title: t("fields.number"),
           dataIndex: "number",
           render: (value, row) => (
-            <div className="whitespace-nowrap">
+            <div className="md:max-w-40">
               <Button type="link" className="h-auto! p-0!" onClick={() => setSelected(row)}>
                 {value}
               </Button>
               {row.reference ? (
-                <div className="text-xs text-text-secondary">{row.reference}</div>
+                <div className="text-xs text-text-secondary md:truncate">{row.reference}</div>
               ) : null}
             </div>
           ),
@@ -277,6 +281,7 @@ export default function LabelShipmentsView({ initialStatus }) {
           title: t("fields.customer"),
           dataIndex: ["customer", "name"],
           key: "customer",
+          render: (value) => <div className="md:max-w-40 md:truncate">{value || "-"}</div>,
         },
         {
           title: t("fields.status"),
@@ -307,9 +312,9 @@ export default function LabelShipmentsView({ initialStatus }) {
           title: t("fields.recipient"),
           dataIndex: "ship_to_name",
           render: (value, row) => (
-            <div className="whitespace-nowrap">
-              <div>{value}</div>
-              <div className="text-xs text-text-secondary">
+            <div className="md:max-w-50">
+              <div className="md:truncate">{value}</div>
+              <div className="text-xs text-text-secondary md:truncate">
                 {row.ship_to_city}, {row.ship_to_state} {row.ship_to_postal_code}
               </div>
             </div>
@@ -319,8 +324,8 @@ export default function LabelShipmentsView({ initialStatus }) {
           title: t("fields.service"),
           dataIndex: "service_name",
           render: (value, row) => (
-            <div className="whitespace-nowrap">
-              <div>{value || "-"}</div>
+            <div className="whitespace-nowrap md:max-w-60">
+              <div className="md:truncate">{value || "-"}</div>
               {row.tracking_number ? (
                 <div className="text-xs">
                   <TrackingNumber shipment={row} />
@@ -432,6 +437,15 @@ export default function LabelShipmentsView({ initialStatus }) {
         }
       />
       <LabelShipmentDrawer shipment={selected} onClose={() => setSelected(null)} />
+      {canManage ? (
+        <LabelRatesModal
+          orderId={buyingOrderId}
+          onClose={(changed) => {
+            setBuyingOrderId(null);
+            if (changed) tableRef.current?.reload();
+          }}
+        />
+      ) : null}
       {isSystemAdmin ? (
         <>
           <ResolveReviewModal

@@ -147,7 +147,7 @@ const en = {
           head: ["Code", "What to do"],
           rows: [
             ["`LABEL_ORDER_ADDRESS_CHANGED`", "The shipment now has the new address. Check it, get rates again and buy. Prices can answer this too: repeat the request. If the new address is incomplete, the old one stays: correct it with `PATCH /label-shipments/{id}`."],
-            ["`LABEL_ORDER_CLOSED`", "The order is on hold, shipped or cancelled in the store. Do not retry."],
+            ["`LABEL_ORDER_CLOSED`", "The order is on hold or shipped in the store, or cancelled in the store or in the panel. Do not retry."],
             ["`LABEL_ORDER_INTERNATIONAL`", "The order goes outside the US. No label can be bought."],
             ["`LABEL_STORE_UNREACHABLE`", "Temporary. Repeat the request with the same `Idempotency-Key`."],
             ["`LABEL_STORE_DISCONNECTED`", "The store connection has to be fixed in the panel."],
@@ -318,7 +318,7 @@ const tr = {
           head: ["Kod", "Ne yapmalı"],
           rows: [
             ["`LABEL_ORDER_ADDRESS_CHANGED`", "Gönderi artık yeni adresi taşır. Kontrol edin, fiyatları yeniden alın ve satın alın. Fiyat isteği de bunu dönebilir: isteği tekrarlayın. Yeni adres eksikse eskisi kalır; `PATCH /label-shipments/{id}` ile düzeltin."],
-            ["`LABEL_ORDER_CLOSED`", "Sipariş mağazada beklemede, gönderilmiş veya iptal. Tekrar denemeyin."],
+            ["`LABEL_ORDER_CLOSED`", "Sipariş mağazada beklemede veya gönderilmiş, ya da mağazada veya panelde iptal edilmiş. Tekrar denemeyin."],
             ["`LABEL_ORDER_INTERNATIONAL`", "Sipariş ABD dışına gidiyor. Etiket alınamaz."],
             ["`LABEL_STORE_UNREACHABLE`", "Geçici. İsteği aynı `Idempotency-Key` ile tekrarlayın."],
             ["`LABEL_STORE_DISCONNECTED`", "Mağaza bağlantısının panelden düzeltilmesi gerekir."],

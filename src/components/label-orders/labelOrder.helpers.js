@@ -14,12 +14,15 @@ export const LABEL_ORDER_STATUSES = [
 /** Orders that wait for a label can only have these statuses. */
 export const AWAITING_ORDER_STATUSES = ["ready", "missing_info", "international"];
 
-/** Where a label is bought for the order: its draft when there is one, else a filled form. */
-export const buyLabelPath = (order) => {
-  if (!["ready", "missing_info"].includes(order.status)) return null;
-  const query = order.shipment ? `id=${order.shipment.id}` : `order=${order.id}`;
-  return `/dashboard/label-shipments/new?${query}`;
-};
+/** A label can be bought, and until then the package can be changed. */
+export const canBuyLabel = (order) => ["ready", "missing_info"].includes(order.status);
+
+export const canCancelOrder = (order) =>
+  [...AWAITING_ORDER_STATUSES, "on_hold"].includes(order.status);
+
+/** Only what was cancelled here; the store decides about the rest. */
+export const canRestoreOrder = (order) =>
+  order.status === "cancelled" && Boolean(order.cancelled_at);
 
 export const canPrintLabel = (order) =>
   ["label_ready", "shipped"].includes(order.shipment?.status) && Boolean(order.shipment.label_url);

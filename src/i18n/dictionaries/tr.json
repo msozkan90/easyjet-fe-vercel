@@ -4183,7 +4183,8 @@
       },
       "labelOrders": {
         "awaiting": "Gönderi Bekleyenler",
-        "all": "Tüm Siparişler"
+        "all": "Tüm Siparişler",
+        "cancelled": "İptal Edilenler"
       }
     },
     "settings": {
@@ -5127,7 +5128,6 @@
         "goToList": "Gönderilere git",
         "resolve": "Sonuçlandır",
         "adjust": "Ağırlık farkı gir",
-        "goToOrders": "Siparişlere dön",
         "retryStore": "Yeniden bildir",
         "shipSelected": "{count} gönderiyi gönderildi yap"
       },
@@ -5191,10 +5191,11 @@
         "deliveryDays": "{count} gün",
         "buy": "{price} öde ve etiketi al",
         "buyDisabled": "Bir servis seçin",
-        "ordersTitle": "Siparişler",
-        "orderTitle": "{number} siparişi için etiket",
-        "orderDescription": "Bilgiler mağazanızdan geldi. Kontrol edin, fiyatları karşılaştırın ve etiketi satın alın.",
-        "missingInfo": "Lütfen eksik bilgileri tamamlayın."
+        "missingInfo": "Lütfen eksik bilgileri tamamlayın.",
+        "incomplete": "Fiyat almak için eksik adres, ağırlık ve ölçüleri tamamlayın.",
+        "confirmTitle": "Etiket satın alınsın mı?",
+        "confirmDescription": "{price} cüzdanınızdan düşülecek.",
+        "confirmOk": "Evet, satın al"
       },
       "terms": {
         "title": "Ağırlık ve ölçüleri doğru girdiğinizden emin olun.",
@@ -5211,7 +5212,7 @@
         "purchase": "Etiket satın alınamadı ve ücret alınmadı. Bilgileri kontrol edip tekrar deneyin.",
         "unanswered": "Bağlantı kesildi. Aşağıda gönderinin güncel durumunu görüyorsunuz.",
         "LABEL_ORDER_ADDRESS_CHANGED": "Mağazada teslimat adresi değişti. Adresi kontrol edip yeni fiyat alın.",
-        "LABEL_ORDER_CLOSED": "Mağaza bu siparişin gönderilmesini artık beklemiyor, bu yüzden etiket alınamaz. Ücret alınmadı.",
+        "LABEL_ORDER_CLOSED": "Bu sipariş iptal edilmiş veya mağazada kapanmış, bu yüzden etiket alınamaz. Ücret alınmadı.",
         "LABEL_ORDER_INTERNATIONAL": "Yalnızca ABD adreslerine etiket alınabilir. Ücret alınmadı.",
         "LABEL_ORDER_HAS_LABEL": "Bu siparişin zaten etiketi var. Siparişler'de bulabilirsiniz.",
         "LABEL_STORE_UNREACHABLE": "Siparişi kontrol etmek için mağazaya ulaşılamadı. Ücret alınmadı; lütfen tekrar deneyin.",
@@ -5361,12 +5362,19 @@
         "pull": "Siparişleri Çek",
         "detail": "Detay",
         "buyLabel": "Etiket Al",
-        "print": "Yazdır"
+        "print": "Yazdır",
+        "cancel": "Siparişi iptal et",
+        "restore": "Geri al",
+        "savePackage": "Paketi kaydet"
       },
       "messages": {
         "pulled": "Siparişler güncel.",
         "pullFailed": "Siparişler çekilemedi.",
-        "pullTakesLong": "Çekim hâlâ sürüyor. Birkaç dakika sonra listeyi yenileyin."
+        "pullTakesLong": "Çekim hâlâ sürüyor. Birkaç dakika sonra listeyi yenileyin.",
+        "cancelled": "Sipariş iptal edildi.",
+        "restored": "Sipariş geri alındı.",
+        "packageSaved": "Paket bilgileri kaydedildi.",
+        "actionFailed": "İşlem tamamlanamadı. Lütfen tekrar deneyin."
       },
       "errors": {
         "CREDENTIAL_MISSING": "ShipStation hesabı artık bağlı değil; yeni siparişler çekilmiyor.",
@@ -5385,6 +5393,16 @@
         "address_changed": "Etiket alındıktan sonra mağazada teslimat adresi değişti. Etikette eski adres yazıyor.",
         "cancelled_in_store": "Sipariş mağazada iptal edildi. Göndermediyseniz Gönderiler'den etiketi iptal edin.",
         "store_update_failed": "Takip numarası mağazaya yazılamadı. Nedeni gönderinin detayında."
+      },
+      "cancelledTitle": "İptal Edilenler",
+      "emptyCancelled": "İptal edilen sipariş yok",
+      "cancelledHere": "EasyJet'te iptal edildi",
+      "cancelledInStore": "Mağazada iptal edildi",
+      "cancelledHint": "Bu siparişi EasyJet'te iptal ettiniz. ShipStation'da açık kalır; geri alırsanız yeniden Gönderi Bekleyenler'e döner.",
+      "confirm": {
+        "cancelTitle": "{number} siparişi iptal edilsin mi?",
+        "cancelDescription": "Sipariş İptal Edilenler listesine taşınır, istediğinizde geri alabilirsiniz. ShipStation'daki sipariş değişmez.",
+        "back": "Vazgeç"
       }
     }
   },

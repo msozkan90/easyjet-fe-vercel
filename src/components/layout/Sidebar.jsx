@@ -30,6 +30,7 @@ import {
   InboxOutlined,
   PlusCircleOutlined,
   SendOutlined,
+  StopOutlined,
   WarningOutlined,
 } from "@ant-design/icons";
 
@@ -573,6 +574,12 @@ export default function Sidebar({ collapsed, variant = "sider", onNavigate }) {
           "/dashboard/label-orders",
           <UnorderedListOutlined />,
           tSidebar("labelOrders.all"),
+        ),
+        menuLink(
+          "label-orders-cancelled",
+          "/dashboard/label-orders?view=cancelled",
+          <StopOutlined />,
+          tSidebar("labelOrders.cancelled"),
         ),
       ],
     };
