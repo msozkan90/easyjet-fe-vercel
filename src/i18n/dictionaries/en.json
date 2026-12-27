@@ -5112,7 +5112,8 @@
         "actions": "Actions",
         "note": "Note",
         "review": "Review Decision",
-        "order": "Order No"
+        "order": "Order No",
+        "store": "Store"
       },
       "actions": {
         "new": "New shipment",
@@ -5126,14 +5127,20 @@
         "goToList": "Go to shipments",
         "resolve": "Resolve",
         "adjust": "Add weight adjustment",
-        "goToOrders": "Back to orders"
+        "goToOrders": "Back to orders",
+        "retryStore": "Retry store",
+        "shipSelected": "Mark {count} as shipped"
       },
       "confirm": {
         "deleteTitle": "Delete this draft?",
         "voidTitle": "Void label {number}?",
         "voidDescription": "You can no longer use the label. Your wallet is refunded once the carrier approves the void, which can take a few weeks.",
         "cancel": "Keep it",
-        "voidOrderDescription": "You can no longer use the label, and the order can get a new one right away. Your wallet is refunded once the carrier approves the void, which can take a few weeks. If the carrier refuses, this label stays valid and paid; you then pay for both labels if you bought a new one."
+        "voidOrderDescription": "You can no longer use the label, and the order can get a new one right away. Your wallet is refunded once the carrier approves the void, which can take a few weeks. If the carrier refuses, this label stays valid and paid; you then pay for both labels if you bought a new one.",
+        "back": "Cancel",
+        "shipManyTitle": "Mark {count} shipments as shipped?",
+        "shipManyDescription": "For store orders the tracking number goes to the store in about 5 minutes and the buyer is told. Until then you can undo it.",
+        "voidShippedDescription": "The store already has this tracking number, so undo the shipment in ShipStation too. Your wallet is refunded once the carrier approves the void, which can take a few weeks. A label that was used is not refunded."
       },
       "messages": {
         "deleted": "Draft deleted.",
@@ -5145,7 +5152,11 @@
         "printFailed": "The label could not be printed. Please try again.",
         "actionFailed": "The action could not be completed. Please try again.",
         "resolved": "Shipment resolved.",
-        "adjusted": "Weight adjustment booked."
+        "adjusted": "Weight adjustment booked.",
+        "shippedOrder": "Marked as shipped. The store and the buyer are told in about 5 minutes; until then you can undo it.",
+        "storeRetried": "The store will be updated again shortly.",
+        "manyShipped": "{count} shipments marked as shipped.",
+        "manyShippedSkipped": "{shipped} shipments marked as shipped. {skipped} were skipped because they had no ready label."
       },
       "new": {
         "title": "New Shipment",
@@ -5204,7 +5215,8 @@
         "LABEL_ORDER_INTERNATIONAL": "Only orders to US addresses can get a label. You were not charged.",
         "LABEL_ORDER_HAS_LABEL": "This order already has a label. You can find it in Orders.",
         "LABEL_STORE_UNREACHABLE": "The store could not be reached to check the order. You were not charged; please try again.",
-        "LABEL_STORE_DISCONNECTED": "The store connection no longer works, so the order could not be checked. You were not charged. Check the ShipStation account in Settings or let your company know."
+        "LABEL_STORE_DISCONNECTED": "The store connection no longer works, so the order could not be checked. You were not charged. Check the ShipStation account in Settings or let your company know.",
+        "LABEL_STORE_UPDATED": "The store already has the tracking number, so this can no longer be undone."
       },
       "result": {
         "label_ready": {
@@ -5277,6 +5289,23 @@
         "date": "Date",
         "declared": "Entered",
         "actual": "Actual"
+      },
+      "storeUpdate": {
+        "pending": "Store update waiting",
+        "sent": "Store updated",
+        "not_needed": "Already closed in store",
+        "failed": "Store not updated",
+        "onlyFailed": "Store not updated",
+        "failedHelp": "The label is not affected. Fix the problem and update the store again, or close the order in the store yourself.",
+        "retryHelp": "The label is not affected. EasyJet keeps trying.",
+        "errors": {
+          "STORE_UNREACHABLE": "ShipStation could not be reached.",
+          "STORE_DISCONNECTED": "The ShipStation account is not connected or its API key was rejected.",
+          "STORE_CHANGED": "The order belongs to a store that is no longer linked to this account.",
+          "STORE_REJECTED": "ShipStation did not accept the tracking number.",
+          "ORDER_CANCELLED": "The order was cancelled in the store.",
+          "ORDER_MISSING": "The order is no longer in the store."
+        }
       }
     },
     "labelOrders": {
@@ -5354,7 +5383,8 @@
       },
       "warnings": {
         "address_changed": "The store changed the delivery address after the label was bought. The label still has the old address.",
-        "cancelled_in_store": "The order was cancelled in the store. If you have not shipped it, void the label in Shipments."
+        "cancelled_in_store": "The order was cancelled in the store. If you have not shipped it, void the label in Shipments.",
+        "store_update_failed": "The tracking number could not be sent to the store. See the shipment for the reason."
       }
     }
   },

@@ -111,6 +111,17 @@ export default function LabelShipmentDrawer({ shipment, onClose, extra }) {
         ["createdAt", date(shipment.created_at)],
         ["purchasedAt", date(shipment.purchased_at)],
         ["shippedAt", date(shipment.shipped_at)],
+        [
+          "store",
+          shipment.store_update
+            ? [
+                t(`storeUpdate.${shipment.store_update.status}`),
+                date(shipment.store_update.updated_at),
+              ]
+                .filter(Boolean)
+                .join(" · ")
+            : null,
+        ],
         ["voidRequestedAt", date(shipment.void_requested_at)],
         ["voidedAt", date(shipment.voided_at)],
         [
@@ -149,8 +160,21 @@ export default function LabelShipmentDrawer({ shipment, onClose, extra }) {
       {shipment ? (
         <Space direction="vertical" size={16} style={{ width: "100%" }}>
           {note ? <Alert type="info" showIcon message={note} /> : null}
-          {shipment.status === "label_ready" && shipment.error_code === "VOID_REJECTED" ? (
+          {["label_ready", "shipped"].includes(shipment.status) &&
+          shipment.error_code === "VOID_REJECTED" ? (
             <Alert type="warning" showIcon message={t("statusNotes.void_rejected")} />
+          ) : null}
+          {shipment.status === "shipped" && shipment.store_update?.error_code ? (
+            <Alert
+              type={shipment.store_update.status === "failed" ? "error" : "info"}
+              showIcon
+              message={t(`storeUpdate.errors.${shipment.store_update.error_code}`)}
+              description={t(
+                shipment.store_update.status === "failed"
+                  ? "storeUpdate.failedHelp"
+                  : "storeUpdate.retryHelp",
+              )}
+            />
           ) : null}
           {internal && shipment.last_error?.message ? (
             <Alert type="error" showIcon message={shipment.last_error.message} />

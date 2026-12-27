@@ -444,12 +444,12 @@ const tr = {
     "POST /label-shipments/{id}/void": {
       summary: "Etiketi iptal et",
       description:
-        "Yalnızca `label_ready` durumunda. Para iadesi kargo firması onaylayınca yapılır (`voided`), bu haftalar sürebilir; reddederse etiket yeniden `label_ready` olur. `shipping:purchase` gerekir.",
+        "`label_ready` durumunda ya da mağazaya bildirilmiş `shipped` durumunda; ikincisinde gönderimi mağazada da geri alın. Para iadesi kargo firması onaylayınca yapılır (`voided`), bu haftalar sürebilir; reddederse etiket önceki durumuna döner. `shipping:purchase` gerekir.",
     },
     "POST /label-shipments/{id}/ship": {
       summary: "Gönderildi olarak işaretle",
       description:
-        '`label_ready` gönderiyi kargoya verildi olarak işaretler; `{ "shipped": false }` ile geri alınır. `shipping:write` gerekir.',
+        '`label_ready` gönderiyi kargoya verildi olarak işaretler; `{ "shipped": false }` ile geri alınır. Mağaza siparişinde takip numarası yaklaşık 5 dakika sonra mağazaya yazılır ve alıcıya haber gider; ondan sonra geri alınamaz. İsteği tekrarlamak, başarısız `store_update` işlemini yeniden başlatır. `shipping:write` gerekir.',
     },
     "GET /me": {
       summary: "API anahtarını getir",

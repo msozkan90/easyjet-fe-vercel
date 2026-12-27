@@ -521,6 +521,7 @@ export const LabelShipmentsAPI = {
   rates: (id) => api.post(`/label-shipments/${id}/rates`),
   purchase: (id, payload) => api.post(`/label-shipments/${id}/purchase`, payload),
   void: (id) => api.post(`/label-shipments/${id}/void`),
+  setManyShipped: (ids) => api.post("/label-shipments/shipped", { ids }),
   setShipped: (id, shipped) => api.put(`/label-shipments/${id}/shipped`, { shipped }),
   // System Admin only.
   resolve: (id, formData) => api.postMultipart(`/label-shipments/${id}/resolve`, formData),

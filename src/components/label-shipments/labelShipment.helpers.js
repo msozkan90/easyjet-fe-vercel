@@ -20,6 +20,17 @@ export const US_STATE_OPTIONS =
     .split(" ")
     .map((code) => ({ value: code, label: code }));
 
+/** "Shipped" can be taken back until the store may have told the buyer. */
+export const canUndoShipped = (shipment) =>
+  shipment.status === "shipped" && shipment.store_update?.can_undo !== false;
+
+/** Once it cannot be taken back, an unused label can still be voided directly. */
+export const canVoid = (shipment) =>
+  shipment.status === "label_ready" ||
+  (shipment.status === "shipped" &&
+    !canUndoShipped(shipment) &&
+    shipment.store_update.status !== "pending");
+
 export const responseData = (response) => response?.data ?? response ?? null;
 
 export const apiError = (error) => {

@@ -104,7 +104,7 @@ const en = {
             ["`draft`", "No label yet. Can be changed or deleted."],
             ["`purchasing`", "The carrier has not answered yet. EasyJet keeps checking; do not buy again."],
             ["`label_ready`", "The label can be printed. Can be voided."],
-            ["`shipped`", "Marked by you as handed to the carrier. Can be taken back."],
+            ["`shipped`", "Marked by you as handed to the carrier. Can be taken back until a store was told."],
             ["`void_pending`", "Waiting for the carrier to confirm the void."],
             ["`voided`", "Cancelled and refunded."],
             ["`review`", "EasyJet is checking the result with the carrier."],
@@ -155,7 +155,25 @@ const en = {
         },
       },
       {
-        p: "If the order changes after the label was bought, the label stays as it is and `warnings` shows `address_changed` or `cancelled_in_store`. EasyJet does not write the tracking number to the store yet: update the order in the store yourself.",
+        p: "If the order changes after the label was bought, the label stays as it is and `warnings` shows `address_changed` or `cancelled_in_store`.",
+      },
+      { h: "Tracking number in the store" },
+      {
+        p: "Mark the shipment as shipped with `POST /label-shipments/{id}/ship`. About 5 minutes later EasyJet sends the tracking number to the store, and the store tells the buyer. Until then `{ \"shipped\": false }` takes it back; afterwards you get `409 LABEL_STORE_UPDATED`. `store_update` of the shipment shows how it went:",
+      },
+      {
+        table: {
+          head: ["`store_update.status`", "Meaning"],
+          rows: [
+            ["`pending`", "Waiting, or trying again because the store could not be reached."],
+            ["`sent`", "The store has the tracking number. If you void this label, undo the shipment in the store too. Until then the order is `shipped_elsewhere` and cannot get another label."],
+            ["`not_needed`", "The order was already closed in the store, so no tracking number was sent."],
+            ["`failed`", "`error_code` says why. Send `POST /label-shipments/{id}/ship` again with a new `Idempotency-Key`, or close the order in the store yourself."],
+          ],
+        },
+      },
+      {
+        p: "There is no webhook for `store_update`: read the shipment. A failed update also appears in the `warnings` of the order as `store_update_failed`. Test keys get `sent` at once and no store is told.",
       },
     ],
   },
@@ -257,7 +275,7 @@ const tr = {
             ["`draft`", "Henüz etiket yok. Düzeltilebilir veya silinebilir."],
             ["`purchasing`", "Kargo firması henüz yanıt vermedi. EasyJet kontrol etmeyi sürdürür; tekrar satın almayın."],
             ["`label_ready`", "Etiket yazdırılabilir. İptal edilebilir."],
-            ["`shipped`", "Sizin kargoya verildi olarak işaretlediğiniz gönderi. Geri alınabilir."],
+            ["`shipped`", "Sizin kargoya verildi olarak işaretlediğiniz gönderi. Mağazaya bildirilene kadar geri alınabilir."],
             ["`void_pending`", "Kargo firmasının iptali onaylaması bekleniyor."],
             ["`voided`", "İptal edildi ve parası iade edildi."],
             ["`review`", "EasyJet sonucu kargo firmasıyla kontrol ediyor."],
@@ -308,7 +326,25 @@ const tr = {
         },
       },
       {
-        p: "Sipariş, etiket alındıktan sonra değişirse etiket olduğu gibi kalır; `warnings` alanında `address_changed` veya `cancelled_in_store` görünür. EasyJet takip numarasını henüz mağazaya yazmaz: siparişi mağazada kendiniz güncelleyin.",
+        p: "Sipariş, etiket alındıktan sonra değişirse etiket olduğu gibi kalır; `warnings` alanında `address_changed` veya `cancelled_in_store` görünür.",
+      },
+      { h: "Takip numarasının mağazaya yazılması" },
+      {
+        p: "Gönderiyi `POST /label-shipments/{id}/ship` ile gönderildi olarak işaretleyin. EasyJet yaklaşık 5 dakika sonra takip numarasını mağazaya yazar, mağaza da alıcıya haber verir. O zamana kadar `{ \"shipped\": false }` ile geri alabilirsiniz; sonrasında `409 LABEL_STORE_UPDATED` döner. Sonuç, gönderinin `store_update` alanındadır:",
+      },
+      {
+        table: {
+          head: ["`store_update.status`", "Anlamı"],
+          rows: [
+            ["`pending`", "Bekliyor veya mağazaya ulaşılamadığı için yeniden deneniyor."],
+            ["`sent`", "Takip numarası mağazada. Bu etiketi iptal ederseniz gönderimi mağazada da geri alın. O zamana kadar sipariş `shipped_elsewhere` durumunda kalır ve yeni etiket alamaz."],
+            ["`not_needed`", "Sipariş mağazada zaten kapalıydı, takip numarası yazılmadı."],
+            ["`failed`", "Nedeni `error_code` alanında. `POST /label-shipments/{id}/ship` isteğini yeni bir `Idempotency-Key` ile tekrarlayın ya da siparişi mağazada kendiniz kapatın."],
+          ],
+        },
+      },
+      {
+        p: "`store_update` için webhook yoktur: gönderiyi okuyun. Yazılamayan takip numarası, siparişin `warnings` alanında da `store_update_failed` olarak görünür. Test anahtarlarında durum hemen `sent` olur ve hiçbir mağazaya istek gitmez.",
       },
     ],
   },

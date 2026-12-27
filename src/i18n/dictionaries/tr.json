@@ -5112,7 +5112,8 @@
         "actions": "İşlemler",
         "note": "Not",
         "review": "İnceleme Kararı",
-        "order": "Sipariş No"
+        "order": "Sipariş No",
+        "store": "Mağaza"
       },
       "actions": {
         "new": "Yeni gönderi",
@@ -5126,14 +5127,20 @@
         "goToList": "Gönderilere git",
         "resolve": "Sonuçlandır",
         "adjust": "Ağırlık farkı gir",
-        "goToOrders": "Siparişlere dön"
+        "goToOrders": "Siparişlere dön",
+        "retryStore": "Yeniden bildir",
+        "shipSelected": "{count} gönderiyi gönderildi yap"
       },
       "confirm": {
         "deleteTitle": "Bu taslak silinsin mi?",
         "voidTitle": "{number} etiketi iptal edilsin mi?",
         "voidDescription": "Etiketi kullanamazsınız. Kargo firması iptali onayladığında ücret cüzdana iade edilir; bu birkaç hafta sürebilir.",
         "cancel": "Vazgeç",
-        "voidOrderDescription": "Etiketi artık kullanamazsınız; siparişe hemen yeni etiket alabilirsiniz. Kargo firması iptali onayladığında ücret cüzdanınıza iade edilir, bu birkaç hafta sürebilir. Firma iptali reddederse bu etiket geçerli ve ücretli kalır; yeni etiket aldıysanız ikisini de ödemiş olursunuz."
+        "voidOrderDescription": "Etiketi artık kullanamazsınız; siparişe hemen yeni etiket alabilirsiniz. Kargo firması iptali onayladığında ücret cüzdanınıza iade edilir, bu birkaç hafta sürebilir. Firma iptali reddederse bu etiket geçerli ve ücretli kalır; yeni etiket aldıysanız ikisini de ödemiş olursunuz.",
+        "back": "Vazgeç",
+        "shipManyTitle": "{count} gönderi gönderildi olarak işaretlensin mi?",
+        "shipManyDescription": "Mağaza siparişlerinde takip numarası yaklaşık 5 dakika sonra mağazaya yazılır ve alıcıya haber gider. O zamana kadar geri alabilirsiniz.",
+        "voidShippedDescription": "Takip numarası mağazaya yazıldı; gönderimi ShipStation'da da geri alın. Kargo firması iptali onayladığında ücret cüzdanınıza iade edilir, bu birkaç hafta sürebilir. Kullanılmış etiketin ücreti iade edilmez."
       },
       "messages": {
         "deleted": "Taslak silindi.",
@@ -5145,7 +5152,11 @@
         "printFailed": "Etiket yazdırılamadı. Lütfen tekrar deneyin.",
         "actionFailed": "İşlem tamamlanamadı. Lütfen tekrar deneyin.",
         "resolved": "Gönderi sonuçlandırıldı.",
-        "adjusted": "Ağırlık farkı işlendi."
+        "adjusted": "Ağırlık farkı işlendi.",
+        "shippedOrder": "Gönderildi olarak işaretlendi. Mağazaya ve alıcıya yaklaşık 5 dakika sonra haber gider; o zamana kadar geri alabilirsiniz.",
+        "storeRetried": "Mağazaya birazdan yeniden bildirilecek.",
+        "manyShipped": "{count} gönderi gönderildi olarak işaretlendi.",
+        "manyShippedSkipped": "{shipped} gönderi gönderildi olarak işaretlendi. {skipped} gönderi, etiketi hazır olmadığı için atlandı."
       },
       "new": {
         "title": "Yeni Gönderi",
@@ -5204,7 +5215,8 @@
         "LABEL_ORDER_INTERNATIONAL": "Yalnızca ABD adreslerine etiket alınabilir. Ücret alınmadı.",
         "LABEL_ORDER_HAS_LABEL": "Bu siparişin zaten etiketi var. Siparişler'de bulabilirsiniz.",
         "LABEL_STORE_UNREACHABLE": "Siparişi kontrol etmek için mağazaya ulaşılamadı. Ücret alınmadı; lütfen tekrar deneyin.",
-        "LABEL_STORE_DISCONNECTED": "Mağaza bağlantısı artık çalışmıyor, bu yüzden sipariş kontrol edilemedi. Ücret alınmadı. Ayarlar'dan ShipStation hesabını kontrol edin veya şirketinize haber verin."
+        "LABEL_STORE_DISCONNECTED": "Mağaza bağlantısı artık çalışmıyor, bu yüzden sipariş kontrol edilemedi. Ücret alınmadı. Ayarlar'dan ShipStation hesabını kontrol edin veya şirketinize haber verin.",
+        "LABEL_STORE_UPDATED": "Takip numarası mağazaya yazıldı, bu yüzden artık geri alınamaz."
       },
       "result": {
         "label_ready": {
@@ -5277,6 +5289,23 @@
         "date": "Tarih",
         "declared": "Girilen",
         "actual": "Gerçek"
+      },
+      "storeUpdate": {
+        "pending": "Mağazaya bildirilecek",
+        "sent": "Mağazaya bildirildi",
+        "not_needed": "Mağazada zaten kapalı",
+        "failed": "Mağazaya bildirilemedi",
+        "onlyFailed": "Mağazaya bildirilemeyenler",
+        "failedHelp": "Etiket bundan etkilenmez. Sorunu giderip mağazaya yeniden bildirin ya da siparişi mağazada kendiniz kapatın.",
+        "retryHelp": "Etiket bundan etkilenmez. EasyJet denemeyi sürdürüyor.",
+        "errors": {
+          "STORE_UNREACHABLE": "ShipStation'a ulaşılamadı.",
+          "STORE_DISCONNECTED": "ShipStation hesabı bağlı değil veya API anahtarı reddedildi.",
+          "STORE_CHANGED": "Sipariş, artık bu hesaba bağlı olmayan bir mağazaya ait.",
+          "STORE_REJECTED": "ShipStation takip numarasını kabul etmedi.",
+          "ORDER_CANCELLED": "Sipariş mağazada iptal edildi.",
+          "ORDER_MISSING": "Sipariş artık mağazada yok."
+        }
       }
     },
     "labelOrders": {
@@ -5354,7 +5383,8 @@
       },
       "warnings": {
         "address_changed": "Etiket alındıktan sonra mağazada teslimat adresi değişti. Etikette eski adres yazıyor.",
-        "cancelled_in_store": "Sipariş mağazada iptal edildi. Göndermediyseniz Gönderiler'den etiketi iptal edin."
+        "cancelled_in_store": "Sipariş mağazada iptal edildi. Göndermediyseniz Gönderiler'den etiketi iptal edin.",
+        "store_update_failed": "Takip numarası mağazaya yazılamadı. Nedeni gönderinin detayında."
       }
     }
   },
