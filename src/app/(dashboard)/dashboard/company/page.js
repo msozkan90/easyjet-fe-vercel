@@ -190,7 +190,8 @@ export default function CompaniesPage() {
         name: addressPayload.name,
         phone: addressPayload.phone,
         company_name: addressPayload.company_name,
-        fullfillment_location: addressPayload.fullfillment_location,
+        // Optional: the API returns null when empty but does not accept null.
+        fullfillment_location: addressPayload.fullfillment_location ?? undefined,
         address_line1: addressPayload.address_line1,
         city_locality: addressPayload.city_locality,
         state_province: addressPayload.state_province,
@@ -210,6 +211,7 @@ export default function CompaniesPage() {
             description: editingRow?.description,
             categories: (editingRow?.company_categories || []).map((c) => c.id),
             status: editingRow?.status,
+            is_label_service: Boolean(editingRow?.is_label_service),
             shipment_multiplier: multiplierToPercent(
               getPrimaryShipmentMultiplier(editingRow),
             ),
@@ -228,7 +230,12 @@ export default function CompaniesPage() {
                 }
               : {},
           }
-        : { status: "active", shipment_multiplier: 0, address: {} },
+        : {
+            status: "active",
+            shipment_multiplier: 0,
+            is_label_service: false,
+            address: {},
+          },
     [editingRow],
   );
 

@@ -1,6 +1,7 @@
 // src/components/companies/CustomerForm.jsx
 "use client";
 
+import Link from "next/link";
 import { ShipStationAPI } from "@/utils/api";
 import {
   Form,
@@ -43,12 +44,18 @@ export default function CustomerForm({
   productMarkupLimit,
   showShipmentMultiplier = false,
   showIsMine = false,
+  showEasyjetMultiplier = false,
+  easyjetDefaultPercent,
+  isLabelService = false,
+  customerId,
+  storeName,
   onDirtyChange,
 }) {
   const [submitHandler, submitting] = useSubmitHandler(onFinish);
   const { message } = AntdApp.useApp();
   const [form] = Form.useForm();
   const [storeList, setStoreList] = useState([]);
+  const [storesLoaded, setStoresLoaded] = useState(false);
   const user = useSelector((s) => s.auth.user);
   const hasOwnKey = user?.entity?.has_own_key || false;
 
@@ -57,6 +64,7 @@ export default function CustomerForm({
   const tStatus = useTranslations("common.status");
   const submitButtonLabel = submitText || tCommonForms("buttons.save");
   const selectedCategories = Form.useWatch("categories", form) || [];
+  const isMine = Form.useWatch("is_mine", form) ?? initialValues?.is_mine;
   const selectedCategoryIds = useMemo(
     () => new Set(selectedCategories),
     [selectedCategories],
@@ -170,12 +178,29 @@ export default function CustomerForm({
         if (alive) {
           message.error(tForm("messages.storeListLoadError"));
         }
+      } finally {
+        if (alive) setStoresLoaded(true);
       }
     })();
     return () => {
       alive = false;
     };
   }, [hasOwnKey, message, tForm]);
+
+  const storeOptions = storeList.map((store) => {
+    const owner = store.assigned_customer;
+    const taken = owner && owner.id !== customerId;
+    const label = [store.storeName, store.marketplaceName].filter(Boolean).join(" - ");
+    return {
+      value: String(store.storeId),
+      label: taken ? tForm("info.storeTaken", { store: label, customer: owner.name }) : label,
+      disabled: Boolean(taken),
+    };
+  });
+  const currentStoreId = initialValues?.store_id;
+  if (storeName && !storeOptions.some((option) => option.value === currentStoreId)) {
+    storeOptions.push({ value: currentStoreId, label: storeName });
+  }
 
   return (
     <Form
@@ -215,43 +240,64 @@ export default function CustomerForm({
         <Input placeholder={tForm("placeholders.description")} />
       </Form.Item>
 
-      <Form.Item
-        name="categories"
-        label={tForm("labels.categories")}
-        rules={[
-          {
-            required: true,
-            message: tCommonForms("validation.multiRequired", {
-              field: tForm("labels.categories"),
-            }),
-          },
-          { validator: validateCategoryCombination },
-        ]}
-      >
-        <Select
-          placeholder={tForm("placeholders.categories")}
-          mode="multiple"
-          options={categoryOptions}
-          onChange={handleCategoryChange}
-          dropdownRender={(menu) => (
-            <>
-              <div className="p-2">
-                <Alert
-                  type="info"
-                  showIcon
-                  message={tForm("info.categoryRestriction")}
-                />
-              </div>
-              {menu}
-            </>
-          )}
+      {!isLabelService && (
+        <Form.Item
+          name="categories"
+          label={tForm("labels.categories")}
+          rules={[
+            {
+              required: true,
+              message: tCommonForms("validation.multiRequired", {
+                field: tForm("labels.categories"),
+              }),
+            },
+            { validator: validateCategoryCombination },
+          ]}
+        >
+          <Select
+            placeholder={tForm("placeholders.categories")}
+            mode="multiple"
+            options={categoryOptions}
+            onChange={handleCategoryChange}
+            dropdownRender={(menu) => (
+              <>
+                <div className="p-2">
+                  <Alert
+                    type="info"
+                    showIcon
+                    message={tForm("info.categoryRestriction")}
+                  />
+                </div>
+                {menu}
+              </>
+            )}
+          />
+        </Form.Item>
+      )}
+
+      {isLabelService && (has_api_key || !hasOwnKey) && (
+        <Alert
+          className="mb-6!"
+          type="info"
+          showIcon
+          message={
+            has_api_key
+              ? tForm("info.ownStore", { store: storeName || currentStoreId || "-" })
+              : tForm("info.connectShipStation")
+          }
+          action={
+            has_api_key ? null : (
+              <Link href="/dashboard/settings">{tForm("info.openSettings")}</Link>
+            )
+          }
         />
-      </Form.Item>
+      )}
 
       {hasOwnKey && !has_api_key && (
         <Form.Item
           name="store_id"
           label={tForm("labels.store")}
+          extra={isLabelService ? tForm("info.labelStore") : undefined}
           rules={[
             {
               message: tCommonForms("validation.storeRequired"),
@@ -260,15 +306,13 @@ export default function CustomerForm({
         >
           <Select
             showSearch
+            allowClear={isLabelService}
             optionFilterProp="label"
             filterOption={(input, option) =>
               option?.label?.toLowerCase().includes(input.toLowerCase())
             }
-            options={storeList?.map((s) => ({
-              value: s.storeId.toString(),
-              label: `${s.storeName} - ${s.marketplaceName}`,
-            }))}
-            loading={storeList.length === 0}
+            options={storeOptions}
+            loading={!storesLoaded}
             placeholder={tCommonForms("placeholders.selectStore")}
           />
         </Form.Item>
@@ -277,30 +321,22 @@ export default function CustomerForm({
       {showShipmentMultiplier && (
         <Form.Item
           name="shipment_multiplier"
-          label={tForm("labels.shipmentMultiplier")}
-          tooltip={tForm("tooltips.shipmentMultiplier")}
+          label={tForm(
+            showEasyjetMultiplier
+              ? "labels.ownShipmentMultiplier"
+              : "labels.shipmentMultiplier",
+          )}
+          tooltip={tForm(
+            showEasyjetMultiplier
+              ? "tooltips.ownShipmentMultiplier"
+              : "tooltips.shipmentMultiplier",
+          )}
         >
           <InputNumber
-            className="w-full"
+            style={{ width: "100%" }}
             min={0}
             step={0.1}
             placeholder={tForm("placeholders.shipmentMultiplier")}
-          />
-        </Form.Item>
-      )}
-
-      {showProductMultiplier && (
-        <Form.Item
-          name="product_multiplier"
-          label={tForm("labels.productMultiplier")}
-          tooltip={tForm("tooltips.productMultiplier")}
-        >
-          <InputNumber
-            className="w-full"
-            min={0}
-            max={productMarkupLimit}
-            step={0.1}
-            placeholder={tForm("placeholders.productMultiplier")}
           />
         </Form.Item>
       )}
@@ -313,6 +349,60 @@ export default function CustomerForm({
           valuePropName="checked"
         >
           <Switch />
+        </Form.Item>
+      )}
+
+      {showEasyjetMultiplier && !isMine && (
+        <Form.Item
+          name="easyjet_shipment_multiplier"
+          label={tForm("labels.easyjetShipmentMultiplier")}
+          tooltip={tForm(
+            isLabelService
+              ? "tooltips.labelShipmentMultiplier"
+              : "tooltips.easyjetShipmentMultiplier",
+          )}
+          extra={
+            easyjetDefaultPercent === undefined
+              ? undefined
+              : tForm("info.easyjetDefault", { percent: easyjetDefaultPercent })
+          }
+          rules={[
+            {
+              required: isLabelService,
+              message: tCommonForms("validation.required", {
+                field: tForm("labels.easyjetShipmentMultiplier"),
+              }),
+            },
+          ]}
+        >
+          <InputNumber
+            style={{ width: "100%" }}
+            min={0}
+            step={0.1}
+            placeholder={
+              easyjetDefaultPercent === undefined
+                ? tForm("placeholders.shipmentMultiplier")
+                : tForm("placeholders.easyjetDefault", {
+                    percent: easyjetDefaultPercent,
+                  })
+            }
+          />
+        </Form.Item>
+      )}
+
+      {showProductMultiplier && (
+        <Form.Item
+          name="product_multiplier"
+          label={tForm("labels.productMultiplier")}
+          tooltip={tForm("tooltips.productMultiplier")}
+        >
+          <InputNumber
+            style={{ width: "100%" }}
+            min={0}
+            max={productMarkupLimit}
+            step={0.1}
+            placeholder={tForm("placeholders.productMultiplier")}
+          />
         </Form.Item>
       )}
 

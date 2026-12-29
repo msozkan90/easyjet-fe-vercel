@@ -9,6 +9,7 @@ export default function SettingsSideMenu({
   onChange,
   tSettings,
   showApiKeys = false,
+  showNotifications = true,
 }) {
   const title = translateOrFallback(tSettings, "sidebar.title", "Settings Menu");
 
@@ -23,7 +24,7 @@ export default function SettingsSideMenu({
       icon: <KeyOutlined />,
       label: translateOrFallback(tSettings, "sidebar.items.apiKeys", "API Keys"),
     },
-    {
+    showNotifications && {
       key: SETTINGS_SECTIONS.NOTIFICATION,
       icon: <BellOutlined />,
       label: translateOrFallback(

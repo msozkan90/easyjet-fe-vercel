@@ -7,12 +7,20 @@ import RowActions from "@/components/ui/RowActions";
 import StatusTag from "@/components/ui/StatusTag";
 import { DateTimeCell } from "@/components/ui/TableCells";
 import { useTranslations } from "@/i18n/use-translations";
+import { scopeLabel } from "./scopeLabel";
 
 const STATUS_TONES = { active: "success", expired: "neutral", revoked: "danger" };
 const ENVIRONMENT_TONES = { test: "waiting", live: "info" };
 
 /** API keys of one customer. Rotate/revoke actions appear when handlers are given. */
-export default function ApiKeyTable({ keys, loading, onRotate, onRevoke, emptyText }) {
+export default function ApiKeyTable({
+  keys,
+  loading,
+  onRotate,
+  onRevoke,
+  emptyText,
+  isLabelService = false,
+}) {
   const t = useTranslations("dashboard.settings.apiKeys");
 
   const columns = useMemo(
@@ -42,7 +50,7 @@ export default function ApiKeyTable({ keys, loading, onRotate, onRevoke, emptyTe
         render: (scopes = []) => (
           <span className="flex max-w-[280px] flex-wrap gap-1">
             {scopes.map((scope) => (
-              <Tooltip key={scope} title={t(`scopes.${scope}`)}>
+              <Tooltip key={scope} title={scopeLabel(t, scope, isLabelService)}>
                 <span className="ej-mono rounded border border-line px-1.5 text-[11px] leading-5 text-text-secondary">
                   {scope}
                 </span>

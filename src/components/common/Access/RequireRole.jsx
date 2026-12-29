@@ -9,6 +9,7 @@ export default function RequireRole({
   anyOfRoles = [],
   anyOfPerms = [],
   anyOfCategories = [],
+  allow,
   children,
 }) {
   const user = useSelector((s) => s.auth.user);
@@ -37,7 +38,7 @@ export default function RequireRole({
           .toLowerCase(),
       ),
     );
-  const granted = grantedByRole && grantedByPerm && grantedByCategory;
+  const granted = grantedByRole && grantedByPerm && grantedByCategory && (!allow || Boolean(allow(user)));
 
   // The session is still loading: show a placeholder instead of flashing 403.
   if (!user && authStatus !== "failed") {

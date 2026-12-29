@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { App as AntdApp, Checkbox, Form, Input, Modal, Radio, Select } from "antd";
 import { useTranslations } from "@/i18n/use-translations";
 import { ApiKeysAPI } from "@/utils/api";
+import { scopeLabel } from "./scopeLabel";
 
 const EXPIRY_OPTIONS = [30, 90, 180, 365];
 
@@ -93,7 +94,7 @@ export default function CreateApiKeyModal({ open, access, onClose, onCreated }) 
               <Checkbox key={scope} value={scope}>
                 <span className="flex flex-col">
                   <span className="ej-mono text-[13px]">{scope}</span>
-                  <span className="text-xs text-text-secondary">{t(`scopes.${scope}`)}</span>
+                  <span className="text-xs text-text-secondary">{scopeLabel(t, scope, access?.is_label_service)}</span>
                 </span>
               </Checkbox>
             ))}

@@ -4,6 +4,9 @@ import CompanyCompletedWorkerOperationsDashboard from "./CompanyCompletedWorkerO
 import NormalProductionUrgencyDashboard from "./NormalProductionUrgencyDashboard";
 import CompanyShipmentWorkerOperationsDashboard from "./CompanyShipmentWorkerOperationsDashboard";
 
+import LabelShipmentsView from "@/components/label-shipments/LabelShipmentsView";
+import { isLabelServiceUser } from "@/utils/labelService";
+
 const normalize = (value) => String(value || "").trim().toLowerCase();
 
 const categoryNames = (user) =>
@@ -18,6 +21,12 @@ const hasStandardCategory = (user) =>
   categoryNames(user).some((name) => ["print", "apparel", "engraving"].includes(name));
 
 const registry = [
+  {
+    // First: these users have no production, whatever their role.
+    key: "label_service",
+    matches: isLabelServiceUser,
+    Component: LabelShipmentsView,
+  },
   {
     key: "company_admin_normal_production",
     matches: (user) => (user?.roles || []).includes("companyadmin"),

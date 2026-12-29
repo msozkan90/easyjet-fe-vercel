@@ -324,6 +324,9 @@ const ShippingRatesModal = ({
   // Approvals and replacements buy a label for items that are already produced: no
   // production options, fulfillment choice or self-label upload.
   const isLabelOnly = isApproval || isReplacement;
+  // The quote must show the price of whoever is charged.
+  const companyPays =
+    isApproval || (isReplacement && responsibleEntity === "company");
   const [recovery, setRecovery] = useOrderPurchaseRecovery(
     open && !isApproval,
     record?.order?.order_number ?? record?.order_number,
@@ -634,7 +637,9 @@ const ShippingRatesModal = ({
       try {
         let resp;
         if (serviceKey === SERVICE_TABS.EASYJET) {
-          resp = await SystemLabelAPI.quoteRates(payload);
+          resp = await SystemLabelAPI.quoteRates(
+            companyPays ? { ...payload, charge_to: "company" } : payload,
+          );
         } else {
           resp = await ShipStationAPI.quoteRates({
             ...payload,
@@ -692,6 +697,7 @@ const ShippingRatesModal = ({
       }
     },
     [
+      companyPays,
       fulfillmentAction,
       isApproval,
       isReplacement,

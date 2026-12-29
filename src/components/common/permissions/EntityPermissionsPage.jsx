@@ -45,7 +45,7 @@ export default function EntityPermissionsPage({
   updatePermissionsApi,
   translationKey,
 }) {
-  const { message } = AntdApp.useApp();
+  const { message, modal } = AntdApp.useApp();
   const t = useTranslations(translationKey);
   const tPerm = useTranslations("common.entityPermissions");
   const tableRef = useRef(null);
@@ -70,12 +70,15 @@ export default function EntityPermissionsPage({
 
   const permissionLabel = useCallback(
     (key) => {
+      // A page can name a permission by what it means for its own entity type.
+      const own = t(`permissionNames.${key}`);
+      if (own !== `${translationKey}.permissionNames.${key}`) return own;
       const translated = tPerm(`keys.${key}`);
       return translated === `common.entityPermissions.keys.${key}`
         ? humanizeKey(key)
         : translated;
     },
-    [tPerm],
+    [t, tPerm, translationKey],
   );
 
   const columns = useMemo(
@@ -156,6 +159,20 @@ export default function EntityPermissionsPage({
       })
     );
   }, []);
+
+  const handleToggle = (perm, checked) => {
+    if (checked || perm.key !== "IS_MINE_CONTROL") {
+      updatePermissionValue(perm, checked);
+      return;
+    }
+    modal.confirm({
+      title: tPerm("mineControlOff.title"),
+      content: tPerm("mineControlOff.content"),
+      okText: tPerm("mineControlOff.ok"),
+      okButtonProps: { danger: true },
+      onOk: () => updatePermissionValue(perm, false),
+    });
+  };
 
   useEffect(() => {
     if (!open || !activeEntity?.id) return;
@@ -277,9 +294,7 @@ export default function EntityPermissionsPage({
                       <Switch
                         checked={!!perm.value_bool}
                         disabled={perm.is_locked}
-                        onChange={(checked) =>
-                          updatePermissionValue(perm, checked)
-                        }
+                        onChange={(checked) => handleToggle(perm, checked)}
                         aria-label={label}
                       />
                     </li>

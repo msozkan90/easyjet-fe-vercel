@@ -103,7 +103,13 @@
       "empty": "Tanımlı yetki yok.",
       "keys": {
         "CAN_USE_SS_SHIPMENT": "ShipStation kargo",
-        "CAN_USE_NS_SHIPMENT": "NestShipper kargo"
+        "CAN_USE_NS_SHIPMENT": "NestShipper kargo",
+        "IS_MINE_CONTROL": "Kargo muafiyeti (Bana Ait)"
+      },
+      "mineControlOff": {
+        "title": "Bu yetki kapatılsın mı?",
+        "content": "Müşteriler şirketin EasyJet kargo oranına döner. Bana Ait işaretleri ve müşteri oranları silinmez, yetki yeniden açılana kadar kullanılmaz.",
+        "ok": "Kapat"
       }
     },
     "entityTypes": {
@@ -342,7 +348,7 @@
           "amount": "Tutar",
           "status": "Durum",
           "orderId": "Sipariş ID",
-          "orderNumber": "Sipariş Numarası",
+          "orderNumber": "Sipariş / Gönderi No",
           "createdAt": "Oluşturma Tarihi"
         },
         "filters": {
@@ -355,7 +361,9 @@
           "topup": "Bakiye Yükleme",
           "order": "Sipariş",
           "shipment": "Sevkiyat",
-          "refund": "İade"
+          "refund": "İade",
+          "balance_correction": "Bakiye Düzeltmesi",
+          "weight_adjustment": "Ağırlık Farkı"
         },
         "directions": {
           "credit": "Giriş",
@@ -771,7 +779,18 @@
       "resolved": "Eşleşen",
       "empty": "Bu aralıkta label işlemi bulunamadı.",
       "loadError": "Shipment raporu yüklenemedi.",
-      "loadOptionsError": "Filtre seçenekleri yüklenemedi."
+      "loadOptionsError": "Filtre seçenekleri yüklenemedi.",
+      "adjustment": "Ağırlık Farkı",
+      "adjustmentAmount": "Ağırlık Farkı",
+      "adjustmentBaseAmount": "Ham Ağırlık Farkı",
+      "labelOrder": "Label Gönderisi",
+      "allOrderTypes": "Tüm türler",
+      "account": "Kargo hesabı",
+      "accounts": {
+        "shipstation": "ShipStation",
+        "easyjet": "EasyJet"
+      },
+      "easyjetSubtitle": "Müşterilerinizin EasyJet (NestShipper, Parkbey) üzerinden alınan labelları. ShipStation toplamlarına dahil değildir."
     },
     "transferOrderReport": {
       "title": "Transfer Sipariş Raporu",
@@ -850,11 +869,14 @@
         "description": "Açıklama",
         "categories": "Kategoriler",
         "shipmentMultiplier": "Kargo Kar Oranı (%)",
+        "ownShipmentMultiplier": "ShipStation Kargo Kar Oranı (%)",
+        "easyjetShipmentMultiplier": "EasyJet Kargo Kar Oranı (%)",
         "productMultiplier": "Ürün Kar Oranı (%)",
         "isMine": "Bana Ait",
         "createdAt": "Oluşturulma",
         "status": "Durum",
-        "actions": "İşlemler"
+        "actions": "İşlemler",
+        "store": "Mağaza"
       },
       "filters": {
         "searchName": "İsim ara",
@@ -894,6 +916,15 @@
         "none": "-",
         "yes": "Evet",
         "no": "Hayır"
+      },
+      "easyjetMarkup": {
+        "exempt": "Muaf (maliyetine)",
+        "notSet": "Tanımlı değil",
+        "default": "Varsayılan (%{percent})"
+      },
+      "store": {
+        "own": "Müşterinin kendi hesabı",
+        "company": "Şirket hesabı"
       }
     },
     "customerPermissions": {
@@ -1016,6 +1047,9 @@
       },
       "common": {
         "none": "-"
+      },
+      "permissionNames": {
+        "IS_MINE_CONTROL": "EasyJet'in kendi şirketi"
       }
     },
     "companyAdmins": {
@@ -3011,9 +3045,15 @@
           "noLabels": "Etiket bulunamadı.",
           "poolIncomplete": "Pre-order eksik: kaynak siparişte hâlâ {count} bekleyen kalem var.",
           "voidLabelSuccess": "Etiket başarıyla iptal edildi.",
-          "voidLabelError": "Etiket iptal edilemedi."
+          "voidLabelError": "Etiket iptal edilemedi.",
+          "markShippedSuccess": "Sipariş ShipStation'da gönderildi olarak işaretlendi.",
+          "markShippedError": "Sipariş gönderildi olarak işaretlenemedi."
         },
         "actions": {
+          "markShipped": "Gönderildi İşaretle",
+          "markShippedConfirmTitle": "Sipariş gönderildi olarak işaretlensin mi?",
+          "markShippedConfirmText": "Bu etiketin takip numarası ShipStation'a iletilir ve alıcıya haber verilir. Bu işlem buradan geri alınamaz.",
+          "markShippedConfirmOk": "Evet, işaretle",
           "viewLabel": "Etiketi Aç",
           "labelFilePending": "Etiket satın alındı; etiket dosyası henüz hazır değil.",
           "voidLabel": "Etiketi İptal Et",
@@ -4139,7 +4179,19 @@
       },
       "settings": "Ayarlar",
       "productCatalog": "Ürün Kataloğu",
-      "apiAccess": "API Erişimi"
+      "apiAccess": "API Erişimi",
+      "labelShipments": {
+        "list": "Gönderiler",
+        "new": "Yeni Gönderi",
+        "adminList": "Label Gönderileri",
+        "review": "İncelenecekler",
+        "all": "Tüm Gönderiler"
+      },
+      "labelOrders": {
+        "awaiting": "Gönderi Bekleyenler",
+        "all": "Tüm Siparişler",
+        "cancelled": "İptal Edilenler"
+      }
     },
     "settings": {
       "header": {
@@ -4265,7 +4317,9 @@
       },
       "integrations": {
         "restrictedTitle": "ShipStation hesabınız yöneticiniz tarafından yönetiliyor",
-        "restrictedDescription": "Erişim talebi için EasyJet yöneticinizle iletişime geçin."
+        "restrictedDescription": "Erişim talebi için EasyJet yöneticinizle iletişime geçin.",
+        "assignedStore": "Bu mağazayı hesabınıza şirketiniz bağladı. Siparişleri otomatik çekilir.",
+        "viewOrders": "Siparişleri gör"
       },
       "apiKeys": {
         "title": "API anahtarları",
@@ -4302,7 +4356,8 @@
           "shipping:read": "Kargo ücretlerini ve sipariş toplamını alma",
           "shipping:purchase": "Etiket satın alma ve siparişi üretime gönderme (bakiyeden düşer)",
           "wallet:read": "Bakiye ve hareketleri okuma",
-          "webhooks:manage": "Webhook adreslerini yönetme"
+          "webhooks:manage": "Webhook adreslerini yönetme",
+          "shipping:write": "Etiket gönderisi oluşturma ve düzeltme"
         },
         "summary": {
           "liveAccess": "Erişim",
@@ -4389,7 +4444,8 @@
             "order_shipped": "Sevkiyat kargoya verildi",
             "shipment_label_created": "Kargo etiketi oluşturuldu",
             "design_import_completed": "URL'lerden tasarımlar kaydedildi",
-            "design_import_failed": "Tasarım importu başarısız oldu"
+            "design_import_failed": "Tasarım importu başarısız oldu",
+            "label_shipment_status_changed": "Etiket gönderisinin durumu değişti"
           },
           "actions": {
             "create": "Adres ekle",
@@ -4438,6 +4494,15 @@
             "retryQueued": "Gönderim tekrar sıraya alındı.",
             "updated": "Adres güncellendi.",
             "deleted": "Adres silindi."
+          }
+        },
+        "labelService": {
+          "subtitle": "Kendi sisteminizi EasyJet'e bağlayın. Anahtarlar hesabınız adına, seçtiğiniz yetkilerle sınırlı olarak çalışır. Test anahtarları sandbox'ta çalışır; canlı anahtarlar gerçek etiket satın alır ve bakiyenizden düşer.",
+          "disabledDescription": "EasyJet API'si ile kendi sisteminizden gönderi oluşturabilir ve etiket satın alabilirsiniz. Hesabınızda açılması için EasyJet ile iletişime geçin.",
+          "scopes": {
+            "shipping:read": "Mağaza siparişlerini ve gönderileri okuma, fiyat alma",
+            "shipping:write": "Gönderi oluşturma, düzeltme, silme ve gönderildi işaretleme",
+            "shipping:purchase": "Etiket satın alma ve iptal (bakiyeden düşer)"
           }
         }
       }
@@ -5007,6 +5072,344 @@
         "revokeSuccess": "API anahtarı iptal edildi.",
         "revokeError": "API anahtarı iptal edilemedi."
       }
+    },
+    "labelShipments": {
+      "title": "Gönderiler",
+      "description": "Satın aldığınız kargo etiketleri.",
+      "adminDescription": "Müşterilerin üretim olmadan satın aldığı kargo etiketleri.",
+      "searchPlaceholder": "Gönderi no, referans, alıcı veya takip no ara",
+      "adminSearchPlaceholder": "Gönderi no, referans, alıcı, müşteri veya takip no ara",
+      "status": {
+        "draft": "Taslak",
+        "purchasing": "Satın alınıyor",
+        "label_ready": "Etiket hazır",
+        "shipped": "Gönderildi",
+        "void_pending": "İptal bekliyor",
+        "voided": "İptal edildi",
+        "review": "İnceleniyor"
+      },
+      "statusNotes": {
+        "purchasing": "Kargo firmasının yanıtı bekleniyor. Bu sayfayı kapatabilirsiniz.",
+        "void_pending": "İptal isteği kargo firmasına iletildi. Onaylandığında ücret cüzdana iade edilir.",
+        "missing_file": "Etiket dosyası gelmedi, bu yüzden etiket iptal ediliyor. Onaylandığında ücret cüzdana iade edilir.",
+        "review": "Sonuç kesinleşmedi. EasyJet ekibi kontrol ediyor.",
+        "void_rejected": "Kargo firması iptal isteğini kabul etmedi. Etiket hâlâ kullanılabilir."
+      },
+      "fields": {
+        "number": "Gönderi No",
+        "customer": "Müşteri",
+        "status": "Durum",
+        "reference": "Referans",
+        "recipient": "Alıcı",
+        "phone": "Telefon",
+        "email": "E-posta",
+        "weight": "Ağırlık",
+        "dimensions": "Ölçüler",
+        "service": "Servis",
+        "price": "Ücret",
+        "cost": "Maliyet",
+        "provider": "Sağlayıcı",
+        "providerLabelId": "Sağlayıcı Etiket ID",
+        "tracking": "Takip No",
+        "createdAt": "Oluşturma",
+        "purchasedAt": "Satın Alma",
+        "shippedAt": "Gönderilme",
+        "voidRequestedAt": "İptal İsteği",
+        "voidedAt": "İptal",
+        "actions": "İşlemler",
+        "note": "Not",
+        "review": "İnceleme Kararı",
+        "order": "Sipariş No",
+        "store": "Mağaza"
+      },
+      "actions": {
+        "new": "Yeni gönderi",
+        "detail": "Detay",
+        "print": "Yazdır",
+        "continue": "Devam et",
+        "delete": "Sil",
+        "markShipped": "Gönderildi",
+        "undoShipped": "Gönderildi işaretini kaldır",
+        "void": "Etiketi iptal et",
+        "goToList": "Gönderilere git",
+        "resolve": "Sonuçlandır",
+        "adjust": "Ağırlık farkı gir",
+        "retryStore": "Yeniden bildir",
+        "shipSelected": "{count} gönderiyi gönderildi yap"
+      },
+      "confirm": {
+        "deleteTitle": "Bu taslak silinsin mi?",
+        "voidTitle": "{number} etiketi iptal edilsin mi?",
+        "voidDescription": "Etiketi kullanamazsınız. Kargo firması iptali onayladığında ücret cüzdana iade edilir; bu birkaç hafta sürebilir.",
+        "cancel": "Vazgeç",
+        "voidOrderDescription": "Etiketi artık kullanamazsınız; siparişe hemen yeni etiket alabilirsiniz. Kargo firması iptali onayladığında ücret cüzdanınıza iade edilir, bu birkaç hafta sürebilir. Firma iptali reddederse bu etiket geçerli ve ücretli kalır; yeni etiket aldıysanız ikisini de ödemiş olursunuz.",
+        "back": "Vazgeç",
+        "shipManyTitle": "{count} gönderi gönderildi olarak işaretlensin mi?",
+        "shipManyDescription": "Mağaza siparişlerinde takip numarası yaklaşık 5 dakika sonra mağazaya yazılır ve alıcıya haber gider. O zamana kadar geri alabilirsiniz.",
+        "voidShippedDescription": "Takip numarası mağazaya yazıldı; gönderimi ShipStation'da da geri alın. Kargo firması iptali onayladığında ücret cüzdanınıza iade edilir, bu birkaç hafta sürebilir. Kullanılmış etiketin ücreti iade edilmez."
+      },
+      "messages": {
+        "deleted": "Taslak silindi.",
+        "shipped": "Gönderildi olarak işaretlendi.",
+        "unshipped": "Gönderildi işareti kaldırıldı.",
+        "voided": "Etiket iptal edildi, ücret cüzdana iade edildi.",
+        "voidRequested": "İptal isteği iletildi. Onaylandığında ücret iade edilir.",
+        "voidRejected": "Kargo firması iptal isteğini kabul etmedi. Etiket hâlâ kullanılabilir.",
+        "printFailed": "Etiket yazdırılamadı. Lütfen tekrar deneyin.",
+        "actionFailed": "İşlem tamamlanamadı. Lütfen tekrar deneyin.",
+        "resolved": "Gönderi sonuçlandırıldı.",
+        "adjusted": "Ağırlık farkı işlendi.",
+        "shippedOrder": "Gönderildi olarak işaretlendi. Mağazaya ve alıcıya yaklaşık 5 dakika sonra haber gider; o zamana kadar geri alabilirsiniz.",
+        "storeRetried": "Mağazaya birazdan yeniden bildirilecek.",
+        "manyShipped": "{count} gönderi gönderildi olarak işaretlendi.",
+        "manyShippedSkipped": "{shipped} gönderi gönderildi olarak işaretlendi. {skipped} gönderi, etiketi hazır olmadığı için atlandı."
+      },
+      "new": {
+        "title": "Yeni Gönderi",
+        "draftTitle": "{number} Taslağı",
+        "description": "Adresi ve paketi girin, fiyatları karşılaştırın, etiketi satın alın. Yalnızca ABD içi gönderiler.",
+        "recipientTitle": "Alıcı",
+        "packageTitle": "Paket",
+        "searchAddress": "Adres ara",
+        "searchAddressPlaceholder": "Adresi yazmaya başlayın",
+        "name": "Ad soyad",
+        "street1": "Adres",
+        "street2": "Daire, kat",
+        "city": "Şehir",
+        "state": "Eyalet",
+        "postalCode": "ZIP kodu",
+        "phone": "Telefon",
+        "email": "E-posta",
+        "weightLb": "Ağırlık (lb)",
+        "weightOz": "Ağırlık (oz)",
+        "length_in": "Uzunluk (in)",
+        "width_in": "Genişlik (in)",
+        "height_in": "Yükseklik (in)",
+        "reference": "Referans",
+        "referenceHint": "Kendi sipariş numaranız. Boş bırakırsanız gönderi numarası kullanılır.",
+        "required": "Bu alan zorunludur.",
+        "postalCodeInvalid": "Geçerli bir ZIP kodu girin.",
+        "emailInvalid": "Geçerli bir e-posta girin.",
+        "weightInvalid": "0 ile 150 lb arasında bir ağırlık girin.",
+        "showPrices": "Fiyatları göster",
+        "ratesTitle": "Kargo servisi",
+        "ratesEmpty": "Adresi ve paketi doldurup fiyatları gösterin.",
+        "deliveryDays": "{count} gün",
+        "buy": "{price} öde ve etiketi al",
+        "buyDisabled": "Bir servis seçin",
+        "missingInfo": "Lütfen eksik bilgileri tamamlayın.",
+        "incomplete": "Fiyat almak için eksik adres, ağırlık ve ölçüleri tamamlayın.",
+        "confirmTitle": "Etiket satın alınsın mı?",
+        "confirmDescription": "{price} cüzdanınızdan düşülecek.",
+        "confirmOk": "Evet, satın al"
+      },
+      "terms": {
+        "title": "Ağırlık ve ölçüleri doğru girdiğinizden emin olun.",
+        "body": "Etiket ücreti, girdiğiniz bilgilere göre hesaplanır. Kargo firması paketi yeniden tartıp ölçebilir. Gerçek değerler farklı çıkarsa oluşan ek ücret cüzdanınızdan otomatik olarak düşülür. Bu kesinti, etiket satın alındıktan günler veya haftalar sonra yapılabilir.",
+        "accept": "Ağırlık ve ölçülerin doğru olduğunu, oluşabilecek farkın bana yansıtılacağını kabul ediyorum."
+      },
+      "errors": {
+        "rates": "Fiyatlar alınamadı. Lütfen tekrar deneyin.",
+        "usOnly": "Şimdilik yalnızca ABD adreslerine gönderi yapılabiliyor.",
+        "rateExpired": "Fiyatların süresi doldu, yenileri getirildi. Lütfen fiyatı kontrol edip tekrar onaylayın.",
+        "balance": "Cüzdan bakiyesi bu etiket için yeterli değil. Bakiye yükledikten sonra tekrar deneyin.",
+        "termsOutdated": "Ağırlık koşulları güncellendi. Sayfayı yenileyip yeni metni onaylayın.",
+        "markupMissing": "Hesabınız için fiyatlar henüz ayarlanmadı. EasyJet ekibiyle iletişime geçin.",
+        "purchase": "Etiket satın alınamadı ve ücret alınmadı. Bilgileri kontrol edip tekrar deneyin.",
+        "unanswered": "Bağlantı kesildi. Aşağıda gönderinin güncel durumunu görüyorsunuz.",
+        "LABEL_ORDER_ADDRESS_CHANGED": "Mağazada teslimat adresi değişti. Adresi kontrol edip yeni fiyat alın.",
+        "LABEL_ORDER_CLOSED": "Bu sipariş iptal edilmiş veya mağazada kapanmış, bu yüzden etiket alınamaz. Ücret alınmadı.",
+        "LABEL_ORDER_INTERNATIONAL": "Yalnızca ABD adreslerine etiket alınabilir. Ücret alınmadı.",
+        "LABEL_ORDER_HAS_LABEL": "Bu siparişin zaten etiketi var. Siparişler'de bulabilirsiniz.",
+        "LABEL_STORE_UNREACHABLE": "Siparişi kontrol etmek için mağazaya ulaşılamadı. Ücret alınmadı; lütfen tekrar deneyin.",
+        "LABEL_STORE_DISCONNECTED": "Mağaza bağlantısı artık çalışmıyor, bu yüzden sipariş kontrol edilemedi. Ücret alınmadı. Ayarlar'dan ShipStation hesabını kontrol edin veya şirketinize haber verin.",
+        "LABEL_STORE_UPDATED": "Takip numarası mağazaya yazıldı, bu yüzden artık geri alınamaz."
+      },
+      "result": {
+        "label_ready": {
+          "title": "{number} etiketi hazır"
+        },
+        "shipped": {
+          "title": "{number} gönderildi"
+        },
+        "purchasing": {
+          "title": "Etiket satın alınıyor",
+          "description": "Kargo firmasının yanıtı bekleniyor. Sayfayı kapatabilirsiniz, sonuç Gönderiler listesinde görünür."
+        },
+        "void_pending": {
+          "title": "İptal bekleniyor",
+          "description": "Kargo firması iptali onayladığında ücret cüzdana iade edilir."
+        },
+        "missing_file": {
+          "title": "Etiket dosyası gelmedi",
+          "description": "Bu etiketi kullanmayın. Etiket iptal ediliyor; onaylandığında ücret cüzdana iade edilir. Yeni bir gönderi oluşturabilirsiniz."
+        },
+        "voided": {
+          "title": "{number} iptal edildi",
+          "description": "Ücret cüzdana iade edildi."
+        },
+        "review": {
+          "title": "Satın alma sonucu kesinleşmedi",
+          "description": "EasyJet ekibi kontrol ediyor. Aynı gönderi için ikinci bir etiket almayın."
+        }
+      },
+      "resolve": {
+        "title": "{number} İncelemesi",
+        "unknownPurchase": "{provider} satın alma sonucunu bildirmedi. Müşteriden {price} düşüldü. Karar vermeden önce etiketi sağlayıcının panelinde arayın.",
+        "stuckVoid": "{provider} etiketin iptalini onaylamadı. Müşteriden alınan {price} iade edilmedi. Karar vermeden önce etiketin durumunu sağlayıcının panelinde kontrol edin.",
+        "decision": "Karar",
+        "confirmPurchase": "Etiket satın alınmış, müşteriye ver",
+        "refundPurchase": "Etiket alınmamış, parayı iade et ve gönderiyi taslağa döndür",
+        "keepLabel": "Etiket geçerli, müşteri kullanabilir",
+        "refundVoid": "Etiket iptal, parayı iade et",
+        "providerLabelIdHint": "Boş bırakılırsa müşteri bu etiketi kendisi iptal edemez.",
+        "cost": "Sağlayıcının aldığı tutar",
+        "costHint": "Boş bırakılırsa fiyat teklifi kullanılır: {cost}",
+        "file": "Etiket dosyası",
+        "fileHint": "PDF, PNG, JPEG, WEBP veya GIF.",
+        "fileRequired": "Etiket dosyasını seçin.",
+        "chooseFile": "Dosya seç",
+        "submitConfirm": "Etiketi onayla",
+        "submitRefund": "Parayı iade et",
+        "decisions": {
+          "confirm": "Etiket onaylandı",
+          "refund": "Para iade edildi"
+        }
+      },
+      "adjust": {
+        "title": "{number} Ağırlık Farkı",
+        "summary": "{customer} · Takip no: {tracking} · Girilen ağırlık: {weight}",
+        "reference": "Sağlayıcı kayıt no",
+        "referenceHint": "Fatura veya fark kaydının numarası. Aynı kayıt bu etikete ikinci kez işlenmez.",
+        "weightLb": "Gerçek ağırlık (lb)",
+        "weightOz": "Gerçek ağırlık (oz)",
+        "direction": "Fark",
+        "charge": "Ek ücret",
+        "refund": "İade",
+        "amount": "Sağlayıcının tutarı",
+        "amountHint": "Markup eklenmemiş tutarı girin.",
+        "noteHint": "Yalnızca EasyJet ekibi görür.",
+        "previewCharge": "Müşterinin cüzdanından {amount} düşülecek (çarpan {multiplier}). Bakiye yetmezse eksiye düşer. Müşteriye e-posta gider.",
+        "previewRefund": "Müşterinin cüzdanına {amount} eklenecek (çarpan {multiplier}). Müşteriye e-posta gider.",
+        "submit": "Farkı işle",
+        "listTitle": "Ağırlık farkları",
+        "date": "Tarih",
+        "declared": "Girilen",
+        "actual": "Gerçek"
+      },
+      "storeUpdate": {
+        "pending": "Mağazaya bildirilecek",
+        "sent": "Mağazaya bildirildi",
+        "not_needed": "Mağazada zaten kapalı",
+        "failed": "Mağazaya bildirilemedi",
+        "onlyFailed": "Mağazaya bildirilemeyenler",
+        "failedHelp": "Etiket bundan etkilenmez. Sorunu giderip mağazaya yeniden bildirin ya da siparişi mağazada kendiniz kapatın.",
+        "retryHelp": "Etiket bundan etkilenmez. EasyJet denemeyi sürdürüyor.",
+        "errors": {
+          "STORE_UNREACHABLE": "ShipStation'a ulaşılamadı.",
+          "STORE_DISCONNECTED": "ShipStation hesabı bağlı değil veya API anahtarı reddedildi.",
+          "STORE_CHANGED": "Sipariş, artık bu hesaba bağlı olmayan bir mağazaya ait.",
+          "STORE_REJECTED": "ShipStation takip numarasını kabul etmedi.",
+          "ORDER_CANCELLED": "Sipariş mağazada iptal edildi.",
+          "ORDER_MISSING": "Sipariş artık mağazada yok."
+        }
+      }
+    },
+    "labelOrders": {
+      "title": "Tüm Siparişler",
+      "awaitingTitle": "Gönderi Bekleyenler",
+      "description": "Mağazanızdan çekilen siparişler.",
+      "companyDescription": "Müşterilerinizin mağazalarından çekilen siparişler.",
+      "storeSynced": "{store} · son çekilme {date}",
+      "storeNotSynced": "{store} · henüz sipariş çekilmedi; ilk çekim 10 dakika içinde başlar.",
+      "searchPlaceholder": "Sipariş no veya alıcı",
+      "companySearchPlaceholder": "Sipariş no, alıcı veya müşteri",
+      "moreItems": "+{count} ürün daha",
+      "empty": "Henüz sipariş yok",
+      "emptyAwaiting": "Etiket bekleyen sipariş yok",
+      "fields": {
+        "number": "Sipariş No",
+        "customer": "Müşteri",
+        "orderDate": "Sipariş Tarihi",
+        "shipBy": "Son Gönderim",
+        "recipient": "Alıcı",
+        "phone": "Telefon",
+        "email": "E-posta",
+        "items": "Ürünler",
+        "package": "Ağırlık / Ölçü",
+        "weight": "Ağırlık",
+        "dimensions": "Ölçüler",
+        "status": "Durum",
+        "syncedAt": "Son Çekilme",
+        "actions": "İşlemler",
+        "shipment": "Gönderi No",
+        "service": "Servis",
+        "tracking": "Takip No"
+      },
+      "status": {
+        "ready": "Hazır",
+        "missing_info": "Eksik Bilgi",
+        "international": "Yurt Dışı",
+        "on_hold": "Beklemede",
+        "shipped_elsewhere": "Mağazada Gönderildi",
+        "cancelled": "İptal",
+        "purchasing": "Etiket Alınıyor",
+        "review": "İnceleniyor",
+        "label_ready": "Etiket Hazır",
+        "shipped": "Gönderildi"
+      },
+      "issues": {
+        "international": "Yalnızca ABD adreslerine etiket alınabilir.",
+        "address": "Teslimat adresi eksik.",
+        "weight": "Mağaza ağırlık bilgisi göndermedi.",
+        "dimensions": "Mağaza paket ölçülerini göndermedi."
+      },
+      "actions": {
+        "pull": "Siparişleri Çek",
+        "detail": "Detay",
+        "buyLabel": "Etiket Al",
+        "print": "Yazdır",
+        "cancel": "Siparişi iptal et",
+        "restore": "Geri al",
+        "savePackage": "Paketi kaydet"
+      },
+      "messages": {
+        "pulled": "Siparişler güncel.",
+        "pullFailed": "Siparişler çekilemedi.",
+        "pullTakesLong": "Çekim hâlâ sürüyor. Birkaç dakika sonra listeyi yenileyin.",
+        "cancelled": "Sipariş iptal edildi.",
+        "restored": "Sipariş geri alındı.",
+        "packageSaved": "Paket bilgileri kaydedildi.",
+        "actionFailed": "İşlem tamamlanamadı. Lütfen tekrar deneyin."
+      },
+      "errors": {
+        "CREDENTIAL_MISSING": "ShipStation hesabı artık bağlı değil; yeni siparişler çekilmiyor.",
+        "CREDENTIAL_REJECTED": "ShipStation API anahtarını reddetti; yeni siparişler çekilmiyor.",
+        "STORE_UNREACHABLE": "Son çekimde ShipStation'a ulaşılamadı. 10 dakikada bir yeniden denenir.",
+        "askCompany": "Bu bağlantıyı şirketiniz yönetiyor. Lütfen onlara haber verin.",
+        "checkSettings": "Ayarlar'dan ShipStation hesabınızı kontrol edin."
+      },
+      "noStore": {
+        "title": "Henüz mağaza bağlı değil",
+        "description": "Ayarlar'dan ShipStation hesabınızı bağlayıp mağazanızı seçin ya da şirketinizden bir mağaza bağlamasını isteyin.",
+        "askAdmin": "Hesap yöneticinizden Ayarlar'da bir mağaza bağlamasını isteyin.",
+        "action": "Mağaza bağla"
+      },
+      "warnings": {
+        "address_changed": "Etiket alındıktan sonra mağazada teslimat adresi değişti. Etikette eski adres yazıyor.",
+        "cancelled_in_store": "Sipariş mağazada iptal edildi. Göndermediyseniz Gönderiler'den etiketi iptal edin.",
+        "store_update_failed": "Takip numarası mağazaya yazılamadı. Nedeni gönderinin detayında."
+      },
+      "cancelledTitle": "İptal Edilenler",
+      "emptyCancelled": "İptal edilen sipariş yok",
+      "cancelledHere": "EasyJet'te iptal edildi",
+      "cancelledInStore": "Mağazada iptal edildi",
+      "cancelledHint": "Bu siparişi EasyJet'te iptal ettiniz. ShipStation'da açık kalır; geri alırsanız yeniden Gönderi Bekleyenler'e döner.",
+      "confirm": {
+        "cancelTitle": "{number} siparişi iptal edilsin mi?",
+        "cancelDescription": "Sipariş İptal Edilenler listesine taşınır, istediğinizde geri alabilirsiniz. ShipStation'daki sipariş değişmez.",
+        "back": "Vazgeç"
+      }
     }
   },
   "forms": {
@@ -5054,7 +5457,8 @@
         "cityLocality": "Şehir / İlçe",
         "stateProvince": "Eyalet / İl",
         "postalCode": "Posta Kodu",
-        "countryCode": "Ülke Kodu"
+        "countryCode": "Ülke Kodu",
+        "isLabelService": "Etiket Hizmeti Şirketi"
       },
       "placeholders": {
         "name": "örn. ACME Inc.",
@@ -5073,7 +5477,8 @@
         "countryCode": "Ülke kodu (örn. TR)"
       },
       "tooltips": {
-        "shipmentMultiplier": "Kargo etiket ücretine eklenecek kar yüzdesi. Boş bırakılırsa uygulanmaz."
+        "shipmentMultiplier": "Bu şirketin EasyJet etiket ücretine eklenecek yüzde. EasyJet'in kendi şirketinde yalnızca müşterileri için varsayılandır; şirketten kesilen etiketler her zaman maliyetinedir.",
+        "isLabelService": "Bu şirketin müşterileri ürün ürettirmeden yalnızca kargo etiketi satın alır. Tek bir şirket seçilebilir; partneri olan veya System şirketi seçilemez."
       }
     },
     "customer": {
@@ -5082,6 +5487,8 @@
         "description": "Açıklama",
         "categories": "Kategori",
         "shipmentMultiplier": "Kargo Kar Oranı (%)",
+        "ownShipmentMultiplier": "ShipStation Kargo Kar Oranı (%)",
+        "easyjetShipmentMultiplier": "EasyJet Kargo Kar Oranı (%)",
         "status": "Durum",
         "store": "Mağaza",
         "productMultiplier": "Ürün Kar Oranı (%)",
@@ -5092,15 +5499,25 @@
         "description": "Açıklama girin",
         "categories": "Kategori seçin",
         "shipmentMultiplier": "örn. 15",
+        "easyjetDefault": "Varsayılan: {percent}",
         "productMultiplier": "örn. 10"
       },
       "tooltips": {
         "shipmentMultiplier": "Kargo etiket ücretine eklenecek kar yüzdesi. Boş bırakılırsa uygulanmaz.",
         "productMultiplier": "Ürün fiyatlarına eklenecek kar yüzdesi. Boş bırakılırsa uygulanmaz.",
-        "isMine": "EasyJet kargo fiyatlarında şirket kargo katsayısından muaf tutar."
+        "isMine": "Müşteri EasyJet (NestShipper, Parkbey) etiketlerini kar eklenmeden, maliyetine alır.",
+        "labelShipmentMultiplier": "Bu müşterinin etiket fiyatına eklenecek yüzde. Müşteri Bana Ait değilse zorunludur; 0 girilirse etiket maliyetine satılır.",
+        "ownShipmentMultiplier": "Kendi ShipStation etiketleriniz için etiket ücretine eklenecek kar yüzdesi. EasyJet etiketlerinde ayrı olan EasyJet oranı kullanılır.",
+        "easyjetShipmentMultiplier": "Bu müşterinin EasyJet (NestShipper, Parkbey) etiket fiyatına eklenecek yüzde. Boş bırakılırsa şirket varsayılanı uygulanır. ShipStation oranından ayrıdır."
       },
       "info": {
-        "categoryRestriction": "Transfer kategorisi; Apparel, Engraving veya Print kategorileriyle birlikte seçilemez."
+        "categoryRestriction": "Transfer kategorisi; Apparel, Engraving veya Print kategorileriyle birlikte seçilemez.",
+        "easyjetDefault": "Boş bırakılırsa şirketinizin EasyJet oranı uygulanır: %{percent}. Bu oranı System Admin belirler.",
+        "storeTaken": "{store} ({customer} kullanıyor)",
+        "ownStore": "Bu müşterinin siparişleri kendi ShipStation hesabından çekiliyor. Mağaza: {store}",
+        "connectShipStation": "Bu müşteriye mağaza vermek için Ayarlar'dan ShipStation hesabınızı bağlayın.",
+        "openSettings": "Ayarlar'ı aç",
+        "labelStore": "Müşterinin siparişleri bu mağazadan çekilir."
       },
       "validation": {
         "categoryRestriction": "Transfer ile Apparel, Engraving veya Print aynı müşteride birlikte seçilemez."

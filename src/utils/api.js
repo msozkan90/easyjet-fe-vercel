@@ -196,6 +196,8 @@ export const OrdersAPI = {
   details: (id) => api.get(`/orders/items/${id}`),
   orderDetail: (orderNumber) => api.get(`/orders/${encodeURIComponent(orderNumber)}`),
   purchasedLabels: (payload) => api.post("/orders/labels/list", payload),
+  shipstationStatus: (id) => api.get(`/orders/${id}/shipstation-status`),
+  markLabelShipped: (data) => api.post("/orders/labels/mark-shipped", data),
   replacePurchasedLabel: (data) => api.post("/orders/labels/replace", data),
   updateReplacementLabelAddress: (data) =>
     api.put("/orders/labels/replace/address", data),
@@ -509,6 +511,34 @@ export const AuditLogsAPI = {
 // Sistem (EasyJet) etiket fiyatlari: NestShipper + Parkbey, tek listede `provider` alaniyla.
 export const SystemLabelAPI = {
   quoteRates: (payload) => api.post("/system-labels/rates/quote", payload),
+};
+
+// Label-only shipments: customers buy shipping labels without any production order.
+export const LabelShipmentsAPI = {
+  list: (payload) => api.post("/label-shipments/list", payload),
+  get: (id) => api.get(`/label-shipments/${id}`),
+  create: (payload) => api.post("/label-shipments", payload),
+  update: (id, payload) => api.put(`/label-shipments/${id}`, payload),
+  remove: (id) => api.del(`/label-shipments/${id}`),
+  rates: (id) => api.post(`/label-shipments/${id}/rates`),
+  purchase: (id, payload) => api.post(`/label-shipments/${id}/purchase`, payload),
+  void: (id) => api.post(`/label-shipments/${id}/void`),
+  setManyShipped: (ids) => api.post("/label-shipments/shipped", { ids }),
+  setShipped: (id, shipped) => api.put(`/label-shipments/${id}/shipped`, { shipped }),
+  // System Admin only.
+  resolve: (id, formData) => api.postMultipart(`/label-shipments/${id}/resolve`, formData),
+  addAdjustment: (id, payload) => api.post(`/label-shipments/${id}/adjustments`, payload),
+};
+
+// Store orders of label service customers.
+export const LabelOrdersAPI = {
+  list: (payload) => api.post("/label-orders/list", payload),
+  get: (id) => api.get(`/label-orders/${id}`),
+  setPackage: (id, payload) => api.put(`/label-orders/${id}/package`, payload),
+  setCancelled: (id, cancelled) => api.put(`/label-orders/${id}/cancelled`, { cancelled }),
+  /** The linked store and the result of its last order pull. */
+  store: () => api.get("/label-orders/store"),
+  sync: () => api.post("/label-orders/sync"),
 };
 
 // Parkbey (DHL) manifest ve bekleyen etiket yonetimi (yalnizca system admin).

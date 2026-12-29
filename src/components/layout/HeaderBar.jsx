@@ -38,6 +38,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useLanguageMenuItem } from "@/components/common/LanguageSwitcher";
 import { useTranslations } from "@/i18n/use-translations";
+import { isLabelServiceCompanyAdmin, isLabelServiceUser } from "@/utils/labelService";
 import { hasAnyRole, isEntityAdmin } from "@/utils/rbac";
 import { useThemeMode } from "@/theme/ThemeModeProvider";
 import { THEME_MODES } from "@/theme/tokens";
@@ -54,8 +55,11 @@ export default function HeaderBar({ isMobile = false }) {
   const collapsed = useSelector((s) => s.ui.sidebarCollapsed);
   const user = useSelector((s) => s.auth.user);
   const balance = useSelector((s) => s.balance.value);
-  // Wallet balance belongs to the entity; only its admins may see it.
-  const canSeeBalance = isEntityAdmin(user);
+  // Wallet balance belongs to the entity; only its admins may see it. Label sales never
+  // touch the service company's wallet, so its admins would always see zero.
+  const canSeeBalance = isEntityAdmin(user) && !isLabelServiceCompanyAdmin(user);
+  // Order search and store integrations belong to production customers.
+  const labelServiceOnly = isLabelServiceUser(user);
   const languageMenuItem = useLanguageMenuItem();
   const [orderSearch, setOrderSearch] = useState("");
   const [orderSearchLoading, setOrderSearchLoading] = useState(false);
@@ -260,39 +264,41 @@ export default function HeaderBar({ isMobile = false }) {
         title={isMobile ? tNavbar("openNavigation") : tNavbar("toggleSidebar")}
       />
 
-      <div className="min-w-0 flex-1" style={{ maxWidth: 480 }}>
-        <Input
-          ref={searchInputRef}
-          className="ej-command-search"
-          value={orderSearch}
-          onChange={(event) => setOrderSearch(event.target.value)}
-          onPressEnter={() => handleOrderSearch(orderSearch)}
-          readOnly={orderSearchLoading}
-          prefix={<SearchOutlined className="ej-command-search__icon" />}
-          suffix={
-            orderSearchLoading ? (
-              <LoadingOutlined className="text-brand-600" />
-            ) : orderSearch.trim() ? (
-              <Button
-                type="text"
-                size="small"
-                className="ej-command-search__go"
-                icon={<ArrowRightOutlined />}
-                onClick={() => handleOrderSearch(orderSearch)}
-                aria-label={tNavbar("search")}
-                title={tNavbar("search")}
-              />
-            ) : !isMobile ? (
-              <kbd className="ej-kbd" aria-hidden="true">
-                {searchShortcut}
-              </kbd>
-            ) : null
-          }
-          placeholder={tNavbar("orderSearchPlaceholder")}
-          aria-label={tNavbar("orderSearchAria")}
-          aria-keyshortcuts="Control+K Meta+K /"
-        />
-      </div>
+      {labelServiceOnly ? null : (
+        <div className="min-w-0 flex-1" style={{ maxWidth: 480 }}>
+          <Input
+            ref={searchInputRef}
+            className="ej-command-search"
+            value={orderSearch}
+            onChange={(event) => setOrderSearch(event.target.value)}
+            onPressEnter={() => handleOrderSearch(orderSearch)}
+            readOnly={orderSearchLoading}
+            prefix={<SearchOutlined className="ej-command-search__icon" />}
+            suffix={
+              orderSearchLoading ? (
+                <LoadingOutlined className="text-brand-600" />
+              ) : orderSearch.trim() ? (
+                <Button
+                  type="text"
+                  size="small"
+                  className="ej-command-search__go"
+                  icon={<ArrowRightOutlined />}
+                  onClick={() => handleOrderSearch(orderSearch)}
+                  aria-label={tNavbar("search")}
+                  title={tNavbar("search")}
+                />
+              ) : !isMobile ? (
+                <kbd className="ej-kbd" aria-hidden="true">
+                  {searchShortcut}
+                </kbd>
+              ) : null
+            }
+            placeholder={tNavbar("orderSearchPlaceholder")}
+            aria-label={tNavbar("orderSearchAria")}
+            aria-keyshortcuts="Control+K Meta+K /"
+          />
+        </div>
+      )}
 
       <div
         className="flex shrink-0 items-center gap-2"

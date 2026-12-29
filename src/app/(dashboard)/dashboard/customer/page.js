@@ -32,9 +32,16 @@ export default function CustomersPage() {
   const t = useTranslations("dashboard.customer");
   const user = useSelector((s) => s.auth.user);
   const isPartnerEntity = user?.entity?.entity_type === "partner";
-  const isShippingOwner = user?.entity?.is_shipstation_shipping_owner || false;
+  const isLabelService = Boolean(user?.entity?.is_label_service);
+  const hasShipmentMarkup = Boolean(user?.entity?.is_shipstation_shipping_owner);
   const isMineControlEnabled = Boolean(
     user?.entity?.permissions?.IS_MINE_CONTROL,
+  );
+  // EasyJet's own companies price EasyJet labels per customer, apart from the ShipStation markup.
+  const hasEasyjetMarkup =
+    isMineControlEnabled && user?.entity?.entity_type === "company";
+  const easyjetDefaultPercent = multiplierToPercent(
+    user?.entity?.easyjet_default_multiplier,
   );
   const productMarkupLimit = isPartnerEntity
     ? multiplierToPercent(user?.entity?.product_markup_limit)
@@ -150,7 +157,23 @@ export default function CustomersPage() {
         sorter: true,
         filter: { type: "text", placeholder: t("filters.searchDescription") },
       },
-      {
+      // Label service customers have a store instead of product categories.
+      isLabelService ? {
+        title: t("columns.store"),
+        dataIndex: "store_id",
+        width: 220,
+        render: (value, record) =>
+          value ? (
+            <div>
+              <div>{record.store_name || value}</div>
+              <div className="text-xs text-text-secondary">
+                {t(record.has_api_key ? "store.own" : "store.company")}
+              </div>
+            </div>
+          ) : (
+            t("common.none")
+          ),
+      } : {
         title: t("columns.categories"),
         dataIndex: "customer_categories",
         width: 260,
@@ -172,9 +195,13 @@ export default function CustomersPage() {
           ),
       },
 
-      isShippingOwner
+      hasShipmentMarkup
         ? {
-            title: t("columns.shipmentMultiplier"),
+            title: t(
+              hasEasyjetMarkup
+                ? "columns.ownShipmentMultiplier"
+                : "columns.shipmentMultiplier",
+            ),
             dataIndex: "shipment_multiplier",
             width: 180,
             render: (_, record) => {
@@ -184,6 +211,24 @@ export default function CustomersPage() {
                 return typeof percent === "number" ? `%${percent}` : fallback;
               }
               return t("common.none");
+            },
+          }
+        : {},
+
+      hasEasyjetMarkup
+        ? {
+            title: t("columns.easyjetShipmentMultiplier"),
+            dataIndex: "easyjet_shipment_multiplier",
+            width: 200,
+            render: (value, record) => {
+              // Partner customers keep the partner's own terms.
+              if (record.partner) return t("common.none");
+              if (record.is_mine) return t("easyjetMarkup.exempt");
+              const percent = multiplierToPercent(value);
+              if (percent !== undefined) return `%${percent}`;
+              return easyjetDefaultPercent === undefined
+                ? t("easyjetMarkup.notSet")
+                : t("easyjetMarkup.default", { percent: easyjetDefaultPercent });
             },
           }
         : {},
@@ -306,7 +351,10 @@ export default function CustomersPage() {
       categories,
       isMineControlEnabled,
       isPartnerEntity,
-      isShippingOwner,
+      isLabelService,
+      hasShipmentMarkup,
+      hasEasyjetMarkup,
+      easyjetDefaultPercent,
       isCompanyAdmin,
       onDelete,
       openPackageModal,
@@ -331,7 +379,7 @@ export default function CustomersPage() {
       delete payload.product_multiplier;
     }
 
-    if (isShippingOwner) {
+    if (hasShipmentMarkup) {
       const normalizedShipmentMultiplier = percentToMultiplier(
         values?.shipment_multiplier,
       );
@@ -353,6 +401,16 @@ export default function CustomersPage() {
       delete payload.is_mine;
     }
 
+    // A cleared field is left out of JSON; null is what takes the store away.
+    if (isLabelService && "store_id" in payload) payload.store_id ??= null;
+
+    delete payload.easyjet_shipment_multiplier;
+    // An exempt customer keeps the stored rate for when the exemption is removed.
+    if (hasEasyjetMarkup && !editingRow?.partner && !payload.is_mine) {
+      payload.easyjet_shipment_multiplier =
+        percentToMultiplier(values?.easyjet_shipment_multiplier) ?? null;
+    }
+
     return payload;
   };
 
@@ -370,7 +428,7 @@ export default function CustomersPage() {
         const createdResp = await CustomersAPI.create(payload);
         const created = createdResp?.data ?? createdResp;
         message.success(t("messages.createSuccess"));
-        if (isCompanyAdmin && hasPricePackages && created?.id && !created?.partner_id) {
+        if (isCompanyAdmin && !isLabelService && hasPricePackages && created?.id && !created?.partner_id) {
           openPackageModal(
             { type: "customer", id: created.id, name: created.name },
             tPackage("assign.afterCreate", { name: created.name }),
@@ -482,10 +540,17 @@ export default function CustomersPage() {
                           ),
                         }
                       : {}),
-                    ...(isShippingOwner
+                    ...(hasShipmentMarkup
                       ? {
                           shipment_multiplier: multiplierToPercent(
                             getPrimaryShipmentMultiplier(editingRow),
+                          ),
+                        }
+                      : {}),
+                    ...(hasEasyjetMarkup
+                      ? {
+                          easyjet_shipment_multiplier: multiplierToPercent(
+                            editingRow?.easyjet_shipment_multiplier,
                           ),
                         }
                       : {}),
@@ -493,13 +558,18 @@ export default function CustomersPage() {
                 : {
                     status: "active",
                     ...(isPartnerEntity ? { product_multiplier: 0 } : {}),
-                    ...(isShippingOwner ? { shipment_multiplier: 0 } : {}),
+                    ...(hasShipmentMarkup ? { shipment_multiplier: 0 } : {}),
                     ...(isMineControlEnabled ? { is_mine: false } : {}),
                   }
             }
             showProductMultiplier={isPartnerEntity}
             productMarkupLimit={productMarkupLimit}
-            showShipmentMultiplier={isShippingOwner}
+            showShipmentMultiplier={hasShipmentMarkup}
+            showEasyjetMultiplier={hasEasyjetMarkup && !editingRow?.partner}
+            easyjetDefaultPercent={easyjetDefaultPercent}
+            isLabelService={isLabelService}
+            customerId={editingRow?.id}
+            storeName={editingRow?.store_name}
             showIsMine={isMineControlEnabled}
           />
         </div>
