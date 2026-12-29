@@ -3045,9 +3045,15 @@
           "noLabels": "Etiket bulunamadı.",
           "poolIncomplete": "Pre-order eksik: kaynak siparişte hâlâ {count} bekleyen kalem var.",
           "voidLabelSuccess": "Etiket başarıyla iptal edildi.",
-          "voidLabelError": "Etiket iptal edilemedi."
+          "voidLabelError": "Etiket iptal edilemedi.",
+          "markShippedSuccess": "Sipariş ShipStation'da gönderildi olarak işaretlendi.",
+          "markShippedError": "Sipariş gönderildi olarak işaretlenemedi."
         },
         "actions": {
+          "markShipped": "Gönderildi İşaretle",
+          "markShippedConfirmTitle": "Sipariş gönderildi olarak işaretlensin mi?",
+          "markShippedConfirmText": "Bu etiketin takip numarası ShipStation'a iletilir ve alıcıya haber verilir. Bu işlem buradan geri alınamaz.",
+          "markShippedConfirmOk": "Evet, işaretle",
           "viewLabel": "Etiketi Aç",
           "labelFilePending": "Etiket satın alındı; etiket dosyası henüz hazır değil.",
           "voidLabel": "Etiketi İptal Et",

@@ -3265,9 +3265,15 @@
           "noLabels": "No labels found.",
           "poolIncomplete": "Pre-order incomplete: {count} items are still pending in the source order.",
           "voidLabelSuccess": "Label voided successfully.",
-          "voidLabelError": "Unable to void label."
+          "voidLabelError": "Unable to void label.",
+          "markShippedSuccess": "Order marked as shipped in ShipStation.",
+          "markShippedError": "Unable to mark the order as shipped."
         },
         "actions": {
+          "markShipped": "Mark as shipped",
+          "markShippedConfirmTitle": "Mark this order as shipped?",
+          "markShippedConfirmText": "ShipStation gets this label's tracking number and lets the buyer know. This cannot be undone here.",
+          "markShippedConfirmOk": "Yes, mark as shipped",
           "viewLabel": "Open label",
           "labelFilePending": "Label purchased; the label file is not available yet.",
           "voidLabel": "Void label",

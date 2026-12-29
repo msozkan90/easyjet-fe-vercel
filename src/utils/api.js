@@ -196,6 +196,8 @@ export const OrdersAPI = {
   details: (id) => api.get(`/orders/items/${id}`),
   orderDetail: (orderNumber) => api.get(`/orders/${encodeURIComponent(orderNumber)}`),
   purchasedLabels: (payload) => api.post("/orders/labels/list", payload),
+  shipstationStatus: (id) => api.get(`/orders/${id}/shipstation-status`),
+  markLabelShipped: (data) => api.post("/orders/labels/mark-shipped", data),
   replacePurchasedLabel: (data) => api.post("/orders/labels/replace", data),
   updateReplacementLabelAddress: (data) =>
     api.put("/orders/labels/replace/address", data),

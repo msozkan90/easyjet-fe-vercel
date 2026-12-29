@@ -108,6 +108,9 @@ const LabelCard = ({
   onVoid,
   voiding,
   canManageVoid = false,
+  canMarkShipped = false,
+  markingShipped,
+  onMarkShipped,
 }) => {
   const detail = label?.label_detail || {};
   const source = label?.source;
@@ -214,7 +217,7 @@ const LabelCard = ({
           {tDesign("actions.labelFilePending")}
         </div>
       ) : null}
-      {labelUrl || canVoid ? (
+      {labelUrl || canVoid || canMarkShipped ? (
         <div className="mt-auto flex flex-wrap justify-end gap-2 border-t border-line px-4 py-3">
           {canVoid ? (
             <Popconfirm
@@ -229,16 +232,34 @@ const LabelCard = ({
               </Button>
             </Popconfirm>
           ) : null}
-          {labelUrl ? (
-            <Button
-              href={labelUrl}
-              target="_blank"
-              rel="noreferrer"
-              icon={<FileSearchOutlined />}
-            >
-              {tDesign("actions.viewLabel")}
-            </Button>
-          ) : null}
+          <div className="flex flex-wrap justify-end gap-2 empty:hidden">
+            {canMarkShipped ? (
+              <Popconfirm
+                title={tDesign("actions.markShippedConfirmTitle")}
+                description={
+                  <div className="max-w-[260px]">
+                    {tDesign("actions.markShippedConfirmText")}
+                  </div>
+                }
+                okText={tDesign("actions.markShippedConfirmOk")}
+                onConfirm={() => void onMarkShipped(label)}
+              >
+                <Button loading={markingShipped}>
+                  {tDesign("actions.markShipped")}
+                </Button>
+              </Popconfirm>
+            ) : null}
+            {labelUrl ? (
+              <Button
+                href={labelUrl}
+                target="_blank"
+                rel="noreferrer"
+                icon={<FileSearchOutlined />}
+              >
+                {tDesign("actions.viewLabel")}
+              </Button>
+            ) : null}
+          </div>
         </div>
       ) : null}
     </article>
@@ -804,6 +825,8 @@ export default function OrderDetailPage() {
   const [positionsByProductId, setPositionsByProductId] = useState({});
   const [positionsLoading, setPositionsLoading] = useState(false);
   const [voidingLabelId, setVoidingLabelId] = useState(null);
+  const [markableLabels, setMarkableLabels] = useState({ key: "", ids: [] });
+  const [markingLabelId, setMarkingLabelId] = useState(null);
   const [retryingRecoveryId, setRetryingRecoveryId] = useState(null);
   const [resolvingRecovery, setResolvingRecovery] = useState(null);
   const [resolving, setResolving] = useState(false);
@@ -937,6 +960,50 @@ export default function OrderDetailPage() {
     } finally {
       setResolving(false);
     }
+  };
+
+  // ShipStation is asked again only when the order or its labels change, not on every reload.
+  const storeStatusKey =
+    orderDetail?.id &&
+    orderDetail.external_order_id &&
+    labels.length &&
+    hasAnyRole(user, ["customeradmin"])
+      ? [orderDetail.id, ...labels.map((label) => label.id)].join()
+      : "";
+  const loadMarkableLabels = useCallback(async () => {
+    if (!storeStatusKey) return;
+    let ids = [];
+    try {
+      const response = await OrdersAPI.shipstationStatus(
+        storeStatusKey.split(",")[0],
+      );
+      ids = response?.data?.markable_label_ids || [];
+    } catch {
+      // Without an answer the button stays hidden; the rest of the page does not need it.
+    }
+    setMarkableLabels({ key: storeStatusKey, ids });
+  }, [storeStatusKey]);
+  useEffect(() => {
+    void loadMarkableLabels();
+  }, [loadMarkableLabels]);
+
+  const handleMarkShipped = async (label) => {
+    setMarkingLabelId(label.id);
+    try {
+      await OrdersAPI.markLabelShipped({
+        order_id: orderDetail.id,
+        label_id: label.id,
+      });
+      message.success(tDesign("messages.markShippedSuccess"));
+    } catch (error) {
+      message.error(
+        error?.response?.data?.error?.message ||
+          tDesign("messages.markShippedError"),
+      );
+    }
+    // ShipStation may have accepted it even when no answer arrived.
+    await Promise.all([loadMarkableLabels(), loadOrderDetail(true)]);
+    setMarkingLabelId(null);
   };
 
   const handleVoidLabel = useCallback(
@@ -1479,6 +1546,12 @@ export default function OrderDetailPage() {
                     tOrders={tOrders}
                     onVoid={handleVoidLabel}
                     canManageVoid={canManageLabelVoid(label)}
+                    canMarkShipped={
+                      markableLabels.key === storeStatusKey &&
+                      markableLabels.ids.includes(label.id)
+                    }
+                    markingShipped={markingLabelId === label.id}
+                    onMarkShipped={handleMarkShipped}
                     voiding={
                       voidingLabelId &&
                       String(
